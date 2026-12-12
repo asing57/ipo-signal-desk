@@ -831,6 +831,15 @@ $('#role').value = role;
 $('#modeline').innerHTML = MODE === 'sample'
   ? `<b>Demo data.</b> Fictional companies, snapshot ${fT(D.ASOF)} IST. Not investment advice. <button class="btn" id="mode-sw" style="min-height:32px;padding:0 10px;font-size:13px">Switch to live data</button>`
   : `<b>Live snapshot ${fT(D.ASOF)} IST.</b> Real IPOs compiled from IPO Premium and media reports; not yet exchange-verified. Not investment advice. <button class="btn" id="mode-sw" style="min-height:32px;padding:0 10px;font-size:13px">Switch to demo data</button>`;
+{ // stale-snapshot guard: dates on the page are counted from the snapshot, so warn loudly if it is old
+  const hrs = (Date.now() - NOW) / 36e5;
+  if (MODE !== 'sample' && hrs > 20) {
+    const d = Math.floor(hrs / 24), el = document.createElement('div');
+    el.className = 'stalebar'; el.setAttribute('role', 'alert');
+    el.innerHTML = `<div class="wrap"><b>Out of date:</b> this data is from ${fT(D.ASOF)} IST, ${d >= 1 ? `${d} day${d > 1 ? 's' : ''}` : `${Math.round(hrs)} hours`} ago. Status, days left and GMP shown below are as of that time, not today. The scheduled refresh has not run since then.</div>`;
+    $('.sample').after(el);
+  }
+}
 $('#mode-sw').addEventListener('click', () => { try { localStorage.setItem('isd.mode', MODE === 'sample' ? 'live' : 'sample'); } catch (e) { /* storage unavailable */ } location.hash = 'dashboard'; location.reload(); });
 render();
 }
