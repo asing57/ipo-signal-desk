@@ -24,3 +24,7 @@
 ## Path to production
 
 Replace the scheduled task with source connectors (see `PRODUCT_BLUEPRINT.md` §4): licensed exchange/vendor feed for issue and subscription data, a permitted GMP partner, and RHP ingestion from SEBI filings.
+
+## Phone popup
+
+The daily task sends a short popup through [ntfy](https://ntfy.sh) (free, open source, no account). The topic name is private and is kept only in the scheduled task, never in this public repository. To receive it, install the ntfy app and subscribe to the topic shared privately by the owner.
