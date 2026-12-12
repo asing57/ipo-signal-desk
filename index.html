@@ -163,6 +163,37 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-block:24px;font-
 .pill-row{display:flex;flex-wrap:wrap;gap:8px}
 .wt{width:5.5em}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4em}}
+/* GMP tiers + mobile cards */
+:root{--hot:#00a862;--hotbg:light-dark(#e3f8ee,#0e2a1c);--mid:light-dark(#8a6a00,#ffd23f);--midbar:#f2bf1d;--midbg:light-dark(#fff6d6,#2a2408);--low:var(--red);--lowbar:#e0482f;--lowbg:light-dark(#fde9e5,#2c1410)}
+.tier{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;letter-spacing:.01em}
+.tier.t-hot{background:var(--hot);color:#fff}
+.tier.t-mid{background:var(--midbar);color:#2b2100}
+.tier.t-low{background:var(--lowbar);color:#fff}
+.tier.t-none{background:var(--mist);color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-bottom:22px}
+.ipc{position:relative;border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px;background:var(--card);cursor:pointer;overflow:hidden;border-top:6px solid var(--grey)}
+.ipc.t-hot{border-top-color:var(--hot);background:linear-gradient(180deg,var(--hotbg),var(--card) 55%)}
+.ipc.t-mid{border-top-color:var(--midbar);background:linear-gradient(180deg,var(--midbg),var(--card) 55%)}
+.ipc.t-low{border-top-color:var(--lowbar);background:linear-gradient(180deg,var(--lowbg),var(--card) 55%)}
+.ipc:hover{box-shadow:0 6px 22px rgba(0,0,0,.08)}
+.ipc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.ipc h3{font-family:var(--h);font-size:22px;font-weight:600}.ipc h3 a{color:var(--ink);text-decoration:none}
+.ipc-gmp{display:flex;align-items:flex-end;gap:14px;margin:12px 0 8px}
+.ipc-pct{font-family:var(--h);font-size:46px;font-weight:600;line-height:.9;letter-spacing:-.02em}
+.ipc-pct small{font-size:24px}
+.t-hot .ipc-pct{color:var(--gdeep)}.t-mid .ipc-pct{color:var(--mid)}.t-low .ipc-pct{color:var(--low)}
+.meter{position:relative;height:8px;border-radius:99px;background:var(--line);margin:6px 0 14px}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--grey)}
+.t-hot .meter i{background:var(--hot)}.t-mid .meter i{background:var(--midbar)}.t-low .meter i{background:var(--lowbar)}
+.meter b{position:absolute;top:-3px;width:2px;height:14px;background:var(--card);opacity:.9}
+.ipc-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.ipc-figs dt{font-size:12px;color:var(--mute)}.ipc-figs dd{margin:0;font-weight:600;font-size:14.5px}
+.ipc-foot{display:flex;align-items:center;gap:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:13.5px}
+.ipc-foot .go{margin-left:auto;font-size:22px;color:var(--mute);line-height:1}
+.urgent{color:var(--red);font-weight:700}
+.gmpc.t-hot{border-top:6px solid var(--hot)}.gmpc.t-mid{border-top:6px solid var(--midbar)}.gmpc.t-low{border-top:6px solid var(--lowbar)}
+@media(max-width:700px){.desk{display:none}.board{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:28px}.figs b{font-size:30px}.top nav a{padding:8px 10px;font-size:14px}.role{display:none}}
 @media(prefers-reduced-motion:no-preference){button.v,nav a,.btn{transition:background .15s,border-color .15s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>

@@ -184,12 +184,53 @@ const outChip = o => `<span class="out ${o}">${OUT[o][0]}</span>`;
 /* ---------- small renderers ---------- */
 const chip = s => `<span class="chip ${s.k}">${s.t}</span>`;
 function bandText(ipo) { return ipo.band.v ? `₹${ipo.band.v[0]}–${ipo.band.v[1]}` : ''; }
+/* GMP tiers: colour bands on the implied premium (unofficial GMP ÷ upper band). A signal strength label, not advice. */
+const TIERS = {
+  hot:  { k: 'hot',  t: 'Strong GMP',   r: '20% or more',  e: '▲' },
+  mid:  { k: 'mid',  t: 'Moderate GMP', r: '10% to 20%',   e: '◆' },
+  low:  { k: 'low',  t: 'Weak GMP',     r: 'below 10%',    e: '▼' },
+  none: { k: 'none', t: 'No GMP yet',   r: 'not reported', e: '○' }
+};
+function gmpTier(ipo) {
+  const p = metrics(ipo).gmpPct;
+  if (p == null || ipo.gmp.now.st === 'conflict') return { ...TIERS.none, p: null };
+  return { ...(p >= 0.2 ? TIERS.hot : p >= 0.1 ? TIERS.mid : TIERS.low), p };
+}
+const tierPill = t => `<span class="tier t-${t.k}"><span aria-hidden="true">${t.e}</span> ${t.t}${t.p != null ? ` · ${pct(t.p)}` : ''}</span>`;
+function daysLeft(s) {
+  const d = Math.round((pd(s) - TODAY) / 864e5);
+  return d <= 0 ? 'Last day today' : d === 1 ? '1 day left' : `${d} days left`;
+}
+function ipoCard(i, s) {
+  const t = gmpTier(i), g = i.gmp.now;
+  const fill = t.p != null ? Math.max(4, Math.min(100, t.p / 0.4 * 100)) : 0;
+  const when = s.k === 'open' ? daysLeft(i.dates.close) : s.n;
+  return `<article class="ipc t-${t.k}" data-go="${i.id}">
+    <div class="ipc-top">${tierPill(t)}${starBtn(i)}</div>
+    <h3><a href="#ipo-${i.id}">${esc(i.short)}</a></h3>
+    <div class="src">${esc(i.board)} · ${esc(i.sector)}</div>
+    <div class="ipc-gmp">
+      <div class="ipc-pct">${t.p != null ? `${t.p >= 0 ? '+' : ''}${(t.p * 100).toFixed(1)}<small>%</small>` : '<span class="na">—</span>'}</div>
+      <div class="small">${g.st === 'unavailable' ? V(g, '', 'GMP', i.id) : `GMP ${V(g, '₹' + g.v, 'GMP (unofficial)', i.id)}`}<div class="src">unofficial · ${g.t ? fT(g.t) : 'awaited'}</div></div>
+    </div>
+    <div class="meter" role="img" aria-label="Implied premium ${t.p != null ? pct(t.p) : 'not available'} on a 0 to 40% scale"><i style="width:${fill}%"></i><b style="left:25%"></b><b style="left:50%"></b></div>
+    <dl class="ipc-figs">
+      <div><dt>Price band</dt><dd>${i.band.v ? V(i.band, bandText(i), 'Price band', i.id) : '<span class="na">Awaited</span>'}</dd></div>
+      <div><dt>Min. invest</dt><dd>${i.lot.v && i.band.v ? '₹' + inr(i.lot.v * i.band.v[1]) : '<span class="na">—</span>'}</dd></div>
+      <div><dt>Subscribed</dt><dd>${i.sub ? subCell(i).replace(/<div class="src">.*<\/div>$/, '') : '<span class="na">—</span>'}</dd></div>
+    </dl>
+    <div class="ipc-foot">${chip(s)}<span class="${s.k === 'open' && /today|1 day/.test(when) ? 'urgent' : 'mute'}">${esc(when)}</span><span class="go" aria-hidden="true">›</span></div>
+  </article>`;
+}
+function tierLegend() {
+  return `<div class="legend" role="note" aria-label="GMP colour bands">${['hot', 'mid', 'low'].map(k => `<span class="tier t-${k}"><span aria-hidden="true">${TIERS[k].e}</span> ${TIERS[k].t}: ${TIERS[k].r}</span>`).join('')}</div>`;
+}
 function gmpCell(ipo) {
   const g = ipo.gmp.now;
   if (g.st === 'unavailable') return V(g, '', 'GMP', ipo.id);
   const m = metrics(ipo);
-  const p = m.gmpPct != null ? ` <span class="small mute">(${pct(m.gmpPct)})</span>` : '';
-  return V(g, '₹' + g.v, 'GMP (unofficial)', ipo.id) + p;
+  const t = gmpTier(ipo);
+  return V(g, '₹' + g.v, 'GMP (unofficial)', ipo.id) + (t.p != null ? `<div>${tierPill(t)}</div>` : '');
 }
 function subCell(ipo) {
   if (!ipo.sub) return stat(ipo).k === 'up' ? `<span class="na">From opening day</span>` : `<span class="na">No data yet</span>`;
@@ -223,6 +264,8 @@ function vDashboard() {
       <td>${subCell(i)}</td>
       <td>${pub ? outChip(assess(i, pub).o) : '<span class="small mute">Not published</span>'}</td>
     </tr>`).join('');
+  const ord = { open: 0, up: 1, closed: 2, listed: 3 };
+  const cards = [...shown].sort((a, b) => ord[a.s.k] - ord[b.s.k] || (gmpTier(b.i).p ?? -9) - (gmpTier(a.i).p ?? -9)).map(({ i, s }) => ipoCard(i, s)).join('');
   // key dates
   const ev = [];
   for (const i of D.ipos) for (const [k, lab] of [['open', 'opens'], ['close', 'closes'], ['allot', 'allotment'], ['list', 'lists']]) { if (!i.dates[k]) continue; const d = pd(i.dates[k]); const dd = (d - TODAY) / 864e5; if (dd >= 0 && dd <= 12) ev.push([d, i, lab]); }
@@ -248,7 +291,9 @@ function vDashboard() {
           <input type="search" id="q" placeholder="Search company or sector" value="${esc(q)}" aria-label="Search IPOs">
         </div>
       </header>
-      <div class="scroll"><table class="stack">
+      ${tierLegend()}
+      <div class="board">${cards || '<p class="mute">No IPOs match this filter.</p>'}</div>
+      <div class="scroll desk"><table class="stack">
         <thead><tr><th><span class="mute" aria-label="Watch">★</span></th><th>Company</th><th>Status</th><th>Price band</th><th class="n">Issue size</th><th>GMP, unofficial</th><th>Subscription</th><th>Review</th></tr></thead>
         <tbody>${rows || `<tr><td colspan="8" class="mute">No IPOs match this filter.</td></tr>`}</tbody>
       </table></div>
@@ -346,7 +391,9 @@ function gmpCard(ipo) {
       ${g.hist.length > 1 ? `<svg class="spark" data-k="${sparks.length - 1}" height="120" width="100%" role="img" aria-label="GMP history: ${g.hist.map(h => h[0] + ' ₹' + h[1]).join(', ')}"></svg>` : ''}
       ${ipo.listing ? `<div class="warn gr">Listed at ${V(ipo.listing.price, '₹' + ipo.listing.price.v, 'Listing price', id)}. Last GMP implied ₹${ipo.band.v[1] + n.v}, so the listing came in ${pct((ipo.listing.price.v - (ipo.band.v[1] + n.v)) / (ipo.band.v[1] + n.v))} versus that estimate. Last close ${V(ipo.listing.last, '₹' + ipo.listing.last.v, 'Last close', id)}.</div>` : ''}`;
   }
-  return `<section class="card"><header><h3>Grey market premium</h3><span class="chip unoff">Unofficial</span></header>
+  const tt = gmpTier(ipo);
+  return `<section class="card gmpc t-${tt.k}"><header><h3>Grey market premium</h3><span class="chip unoff">Unofficial</span></header>
+    <p>${tierPill(tt)}</p>
     ${body}
     <div class="warn">GMP is an informal, unregulated quote from grey-market dealers. It is not published by any exchange, can be thin or manipulated, and often differs from the listing price. ${ipo.board.startsWith('SME') ? '<b>SME issues trade thinly; treat GMP as especially unreliable.</b>' : ''}</div>
   </section>`;
@@ -734,7 +781,7 @@ document.addEventListener('click', e => {
   const fl = t.closest('[data-flt]'); if (fl) { flt = fl.dataset.flt; return render(); }
   const ev = t.closest('[data-ev]'); if (ev) { const el = $('#ev-' + ev.dataset.ev); if (el) { $$('.ev-item.hl').forEach(x => x.classList.remove('hl')); el.classList.add('hl'); el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } return; }
   const jp = t.closest('[data-jump]'); if (jp) { e.preventDefault(); $('#' + jp.dataset.jump)?.scrollIntoView(); return; }
-  const row = t.closest('tr.row'); if (row && !t.closest('a,button,input')) { location.hash = 'ipo-' + row.dataset.go; return; }
+  const row = t.closest('tr.row,article.ipc'); if (row && !t.closest('a,button,input')) { location.hash = 'ipo-' + row.dataset.go; return; }
   if (t.id === 'b-save') { saveBrief(); return; }
   if (t.id === 'b-off') { brief.opt = false; sv('isd.brief', brief); toast('Briefing turned off. Opt-out logged.'); return render(); }
   if (t.id === 'fw-submit') { fw.status = 'pending'; fwLog('Submitted draft for approval'); saveFw(); toast('Submitted for approval'); return render(); }
