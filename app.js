@@ -573,7 +573,7 @@ function vBrief() {
   return `<div class="wrap band">
     <h1>Daily WhatsApp briefing</h1>
     <p class="mute" style="max-width:68ch">A short message at the time you choose: what is open, what closes soon, latest GMP with its timestamp, and what changed. Opt-in only; reply STOP or switch it off here at any time.</p>
-    <div class="warn" style="max-width:780px"><b>Current free delivery:</b> the owner's briefing arrives twice a day, at 8:00 AM and 12:10 PM IST, as a phone popup through the free ntfy app (tap to open this dashboard), with the full text in the Claude app. <b>WhatsApp is not connected yet:</b> it needs the WhatsApp Business Platform, an approved message template and a verified sender number, and Meta charges per business-initiated message. The preview shows exactly what would go out.</div>
+    <div class="warn" style="max-width:780px"><b>Current free delivery:</b> the owner's briefing arrives twice a day, at 8:00 AM and 8:00 PM IST, as a phone popup through the free ntfy app (tap to open this dashboard), with the full text in the Claude app. <b>WhatsApp is not connected yet:</b> it needs the WhatsApp Business Platform, an approved message template and a verified sender number, and Meta charges per business-initiated message. The preview shows exactly what would go out.</div>
     <div class="grid g2 sec" style="align-items:start">
       <section class="card"><h3>Your briefing</h3>
         <label class="chk"><input type="checkbox" id="b-opt" ${brief.opt ? 'checked' : ''}> <span>I agree to receive a daily IPO briefing on WhatsApp from IPO Signal Desk. I can opt out any time by replying STOP.</span></label>
@@ -840,6 +840,17 @@ $('#modeline').innerHTML = MODE === 'sample'
     $('.sample').after(el);
   }
 }
+// freshness line: "Updated 3 h ago · next refresh 8:00 PM", recomputed every minute
+function fresh() {
+  if (MODE === 'sample') return;
+  const now = new Date(), mins = Math.max(0, Math.round((now - NOW) / 6e4));
+  const ago = mins < 60 ? `${mins} min ago` : mins < 2880 ? `${Math.round(mins / 60)} h ago` : `${Math.floor(mins / 1440)} days ago`;
+  const h = now.getHours(), next = h < 8 ? '8:00 AM today' : h < 20 ? '8:00 PM today' : '8:00 AM tomorrow';
+  const el = $('#fresh') || Object.assign(document.createElement('span'), { id: 'fresh' });
+  el.innerHTML = `<i class="dot d-verified"></i> Updated ${ago} · next refresh ${next} IST`;
+  if (!el.isConnected) $('#modeline').after(el);
+}
+fresh(); setInterval(fresh, 60000);
 $('#mode-sw').addEventListener('click', () => { try { localStorage.setItem('isd.mode', MODE === 'sample' ? 'live' : 'sample'); } catch (e) { /* storage unavailable */ } location.hash = 'dashboard'; location.reload(); });
 render();
 }
