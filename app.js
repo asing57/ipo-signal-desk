@@ -856,7 +856,7 @@ function fresh() {
   if (MODE === 'sample') return;
   const now = new Date(), mins = Math.max(0, Math.round((now - NOW) / 6e4));
   const ago = mins < 60 ? `${mins} min ago` : mins < 2880 ? `${Math.round(mins / 60)} h ago` : `${Math.floor(mins / 1440)} days ago`;
-  const h = now.getHours(), next = h < 8 ? '8:00 AM today' : h < 20 ? '8:00 PM today' : '8:00 AM tomorrow';
+  const h = ((now.getUTCHours() * 60 + now.getUTCMinutes() + 330) % 1440) / 60, next = h < 8 ? '8:00 AM today' : h < 20 ? '8:00 PM today' : '8:00 AM tomorrow';
   const el = $('#fresh') || Object.assign(document.createElement('span'), { id: 'fresh' });
   el.innerHTML = `<i class="dot d-verified"></i> Updated ${ago} · next refresh ${next} IST`;
   if (!el.isConnected) $('#modeline').after(el);
