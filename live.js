@@ -6,8 +6,8 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-12 13:45';
-  const T = ASOF; // IPO Premium table timestamp (as viewed)
+  const ASOF = '2026-12-12 14:05';
+  const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
   const RHP = 'Financials not yet extracted from the RHP. Needs RHP parsing with page citations (pilot phase).';
@@ -20,6 +20,8 @@ window.LIVE = (() => {
     kotak: { name: 'Kotak Neo News', kind: 'Media report', url: 'https://www.kotakneo.com/news/ipos/' },
     trans: { name: 'Transique Advisors fact sheet', kind: 'Third-party research', url: 'https://www.transiqueadvisors.com/ipo-benchmarking/oravel-stays-ipo/' },
     gr: { name: 'Goodreturns', kind: 'Media report', url: 'https://www.goodreturns.in/news/upcoming-ipos-next-week-4-mainboard-issues-to-open-from-december-16-check-price-bands-dates-and-d-1553273.html' },
+    inc42: { name: 'Inc42 (BSE bid data)', kind: 'Media report', url: 'https://inc42.com/buzz/fibe-ipo-issue-subscribed-13-on-day-1-so-far/' },
+    cn: { name: 'Chanakya Nipothi review', kind: 'Third-party research', url: 'https://chanakyanipothi.com/sme-ipo-watch/govindah-nutrition-ipo-review/' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -45,7 +47,7 @@ window.LIVE = (() => {
       fresh: F(750.42, 'bt', '2026-12-10 09:00', 'estimated', { note: X1 }), ofs: F(668.39, 'bt', '2026-12-10 09:00', 'estimated', { note: X1 }),
       lead: 'Axis Capital and 3 others',
       gmp: { now: gmp(183.25, 179), alt: [], hist: [] },
-      sub: { asof: '2026-12-10 13:00', s: 'upstox', label: 'Day 1, early', st: 'stale', rows: [], total: 0.01, note: 'Only a Day 1 early figure (about 1%) was found. ' + NEEDSUB }
+      sub: { asof: '2026-12-10 17:00', s: 'inc42', label: 'Day 1 close', st: 'stale', rows: [['QIB', 1.05], ['Retail', 0.04]], total: 0.31, note: 'Day 1 close: 1.78 Cr shares bid of 5.65 Cr offered (BSE data via Inc42); a second report gives 0.32×. Day 2 figure not found. ' + NEEDSUB }
     }),
     base({
       id: 'lalbaba', name: 'Lalbaba Engineering Ltd', short: 'Lalbaba Engineering', sector: 'Engineering', board: 'Mainboard', exch: 'NSE, BSE',
@@ -62,6 +64,7 @@ window.LIVE = (() => {
       band: F([12, 13], 'ipp', T, 'verified', { note: X2 }), lot: F(1153, 'ipp', T, 'verified', { note: X2 }),
       size: F(3350, 'ipp', T, 'verified', { note: X2 }),
       fresh: F(3350, 'trans', '2026-12-09 12:00', 'estimated', { note: 'Fact sheet reports an entirely fresh issue. ' + X1 }), ofs: F(0, 'trans', '2026-12-09 12:00', 'estimated', { note: X1 }),
+      split: F({ QIB: 75, NII: 15, Retail: 10 }, 'trans', '2026-12-09 12:00', 'estimated', { note: 'Most sources give 75/15/10; one gives retail 15%, NII 10%. Confirm against RHP.' }),
       mcap: F(22957, 'trans', '2026-12-09 12:00', 'estimated', { note: 'Post-issue market cap at upper band, as reported. Not independently computed.' }),
       lead: 'Axis Capital and 7 others',
       gmp: { now: gmp(13.55, 13), alt: [], hist: [] },
@@ -80,8 +83,8 @@ window.LIVE = (() => {
     base({
       id: 'govindah', name: 'Govindah Nutrition Ltd', short: 'Govindah Nutrition', sector: 'Nutrition products', board: 'SME (BSE SME)', exch: 'BSE SME',
       dates: { open: '2026-12-11', close: '2026-12-15', allot: '2026-12-16', list: '2026-12-18' },
-      band: F([169, 178], 'ipp', T, 'estimated', { note: X1 }), lot: F(800, 'ipp', T, 'estimated', { note: X1 }),
-      size: F(72.08, 'ipp', T, 'estimated', { note: X1 }),
+      band: F([169, 178], 'ipp', T, 'verified', { note: X2 }), lot: F(800, 'ipp', T, 'verified', { note: X2 + ' Minimum application is 2 lots (1,600 shares, ₹2,84,800).' }),
+      size: F(72.08, 'ipp', T, 'verified', { note: X2 }),
       lead: 'Corpwis Advisors',
       gmp: { now: gmp(198, 178), alt: [], hist: [] }
     }),
@@ -101,6 +104,8 @@ window.LIVE = (() => {
   ];
 
   const changes = [
+    ['fibe', 'sub', 'Day 1 closed 0.31× (QIB 1.05×, retail 0.04×); Day 2 figure not yet found', 'Inc42 (BSE data)', '2026-12-10 17:00'],
+    ['govindah', 'data', 'Price band, lot and size confirmed by a second source; minimum 2 lots (₹2,84,800)', 'IPO Premium, Chanakya Nipothi', ASOF],
     ['fibe', 'data', 'Closes Monday 14 Dec; listing 17 Dec', 'IPO Premium', T],
     ['lalbaba', 'data', 'Closes Monday 14 Dec; listing 17 Dec', 'IPO Premium', T],
     ['atomberg', 'gmp', 'Unlisted price ₹186, implying a 46.5% premium', 'IPO Premium · unofficial', T],
