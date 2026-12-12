@@ -211,7 +211,7 @@ function ipoCard(i, s) {
     <div class="src">${esc(i.board)} · ${esc(i.sector)}</div>
     <div class="ipc-gmp">
       <div class="ipc-pct">${t.p != null ? `${t.p >= 0 ? '+' : ''}${(t.p * 100).toFixed(1)}<small>%</small>` : '<span class="na">—</span>'}</div>
-      <div class="small">${g.st === 'unavailable' ? V(g, '', 'GMP', i.id) : `GMP ${V(g, '₹' + g.v, 'GMP (unofficial)', i.id)}`}<div class="src">unofficial · ${g.t ? fT(g.t) : 'awaited'}</div></div>
+      <div class="small">${g.st === 'unavailable' ? V(g, '', 'GMP', i.id) : `GMP ${V(g, '₹' + g.v, 'GMP (unofficial)', i.id)}`}<div class="src">unofficial · ${g.t ? fT(g.t) : 'awaited'}</div>${checkTag(gmpCheck(i))}</div>
     </div>
     <div class="meter" role="img" aria-label="Implied premium ${t.p != null ? pct(t.p) : 'not available'} on a 0 to 40% scale"><i style="width:${fill}%"></i><b style="left:25%"></b><b style="left:50%"></b></div>
     <dl class="ipc-figs">
@@ -225,12 +225,23 @@ function ipoCard(i, s) {
 function tierLegend() {
   return `<div class="legend" role="note" aria-label="GMP colour bands">${['hot', 'mid', 'low'].map(k => `<span class="tier t-${k}"><span aria-hidden="true">${TIERS[k].e}</span> ${TIERS[k].t}: ${TIERS[k].r}</span>`).join('')}</div>`;
 }
+/* GMP cross-check: compare the main report with every other report (gmp.alt) from a different source */
+function gmpCheck(ipo) {
+  const n = ipo.gmp.now; if (n.v == null) return null;
+  const all = [n, ...(ipo.gmp.alt || [])].filter(r => r.v != null);
+  const srcs = new Set(all.map(r => r.via || r.s)).size;
+  const vs = all.map(r => r.v), spread = Math.max(...vs) - Math.min(...vs);
+  const tol = Math.max(2, Math.abs(n.v) * 0.15); // agree if within ₹2 or 15%, whichever is larger
+  if (srcs < 2) return { k: 'single', n: srcs, t: 'Single source, not cross-checked' };
+  return spread <= tol ? { k: 'agree', n: srcs, t: `${srcs} sources agree` } : { k: 'differ', n: srcs, t: `${srcs} sources differ by ₹${inr(spread, 2)}` };
+}
+const checkTag = c => c ? `<span class="chk c-${c.k}">${c.k === 'agree' ? '✓' : c.k === 'differ' ? '⚠' : '•'} ${esc(c.t)}</span>` : '';
 function gmpCell(ipo) {
   const g = ipo.gmp.now;
   if (g.st === 'unavailable') return V(g, '', 'GMP', ipo.id);
   const m = metrics(ipo);
   const t = gmpTier(ipo);
-  return V(g, '₹' + g.v, 'GMP (unofficial)', ipo.id) + (t.p != null ? `<div>${tierPill(t)}</div>` : '');
+  return V(g, '₹' + g.v, 'GMP (unofficial)', ipo.id) + (t.p != null ? `<div>${tierPill(t)}</div>` : '') + `<div>${checkTag(gmpCheck(ipo))}</div>`;
 }
 function subCell(ipo) {
   if (!ipo.sub) return stat(ipo).k === 'up' ? `<span class="na">From opening day</span>` : `<span class="na">No data yet</span>`;
@@ -387,13 +398,13 @@ function gmpCard(ipo) {
         <div><div class="small mute">Implied premium</div><div style="font-size:22px;font-weight:600">${m.gmpPct != null && n.st !== 'conflict' ? Vcalc(pct(m.gmpPct), 'Implied premium', id, [['GMP (unofficial)', '₹' + n.v, n.s, n.t], ['Upper price band', '₹' + ipo.band.v[1], ipo.band.s, ipo.band.t]], 'GMP ÷ upper band') : '<span class="na">—</span>'}</div></div>
         <div><div class="small mute">Est. listing price</div><div style="font-size:22px;font-weight:600">${est || `<span class="na small">${why}</span>`}</div></div>
       </div>
-      ${g.alt.length ? `<p class="small" style="margin-top:10px">Also reported: ${g.alt.map(a => `₹${a.v} on ${esc(D.sources[a.s].name)}, ${fT(a.t)}`).join('; ')}.</p>` : ''}
+      ${g.alt.length ? `<p class="small" style="margin-top:10px">Also reported: ${g.alt.map(a => `₹${a.v} on ${esc(D.sources[a.s]?.name || a.s)}${a.via ? ` (quoting ${esc(a.via)})` : ''}, ${fT(a.t)}`).join('; ')}.</p>` : ''}
       ${g.hist.length > 1 ? `<svg class="spark" data-k="${sparks.length - 1}" height="120" width="100%" role="img" aria-label="GMP history: ${g.hist.map(h => h[0] + ' ₹' + h[1]).join(', ')}"></svg>` : ''}
       ${ipo.listing ? `<div class="warn gr">Listed at ${V(ipo.listing.price, '₹' + ipo.listing.price.v, 'Listing price', id)}. Last GMP implied ₹${ipo.band.v[1] + n.v}, so the listing came in ${pct((ipo.listing.price.v - (ipo.band.v[1] + n.v)) / (ipo.band.v[1] + n.v))} versus that estimate. Last close ${V(ipo.listing.last, '₹' + ipo.listing.last.v, 'Last close', id)}.</div>` : ''}`;
   }
   const tt = gmpTier(ipo);
   return `<section class="card gmpc t-${tt.k}"><header><h3>Grey market premium</h3><span class="chip unoff">Unofficial</span></header>
-    <p>${tierPill(tt)}</p>
+    <p>${tierPill(tt)} ${checkTag(gmpCheck(ipo))}</p>
     ${body}
     <div class="warn">GMP is an informal, unregulated quote from grey-market dealers. It is not published by any exchange, can be thin or manipulated, and often differs from the listing price. ${ipo.board.startsWith('SME') ? '<b>SME issues trade thinly; treat GMP as especially unreliable.</b>' : ''}</div>
   </section>`;

@@ -4,7 +4,7 @@
 
 ## Current method (prototype)
 
-1. Twice a day (8:00 AM and 8:00 PM IST, each followed by a phone popup), a scheduled Claude task collects the current open, upcoming and recently closed IPOs from public pages: the IPO Premium open-IPO table, media reports, and exchange notices where reachable.
+1. Twice a day (8:00 AM and 8:00 PM IST, each followed by a phone popup), a scheduled Claude task collects the current open, upcoming and recently closed IPOs by web search of public news articles and exchange notices. Fully automated: no manual input. Chittorgarh and IPO Premium are never fetched directly (robots.txt / bot check); their figures are used only as quoted in published articles.
 2. Every value records its source, time and status:
    - **verified**: two independent sources agree (exchange confirmation still pending a licensed feed)
    - **estimated**: single third-party source
@@ -12,12 +12,28 @@
    - **stale**: older than its freshness limit (subscription: same bidding day)
    - **conflict**: sources disagree; both shown
    - **unavailable**: not yet captured; the UI names the connection needed
-3. GMP = IPO Premium unlisted price − upper price band.
+3. GMP = reported grey-market price − upper price band (or the GMP in ₹ as the article states it).
+
+## Cross-verification (the reliability rules)
+
+Every refresh runs these checks before anything is published:
+
+1. **Find every IPO.** Search at least: "IPO open today", "upcoming IPO this week", "SME IPO this week", "IPO GMP today", "IPO listing today", "IPO allotment status today", plus one search per known IPO by name. An IPO is listed only if two independent outlets mention it, or one exchange notice (NSE/BSE/SEBI).
+2. **Issue facts (price band, lot, dates, size).** Need two independent outlets agreeing to be *verified*. One outlet only → *estimated*. Disagreement → *conflict*, show both.
+3. **GMP.** Collect GMP for each IPO from **at least 3 different articles/outlets** published in the last 24 hours (e.g. Upstox, Kotak Neo, Business Today, Goodreturns, Moneycontrol, Economic Times, Livemint, Business Standard, NDTV Profit, Financial Express, Zee Business, Inc42). Note which tracker each article quotes (IPO Premium, Chittorgarh, InvestorGain, IPO Watch…); two articles quoting the same tracker on the same day count as **one** source.
+   - Main value = the most recent report; all others go into `gmp.alt` with outlet, quoted tracker (`via`) and time.
+   - The app labels it: **✓ N sources agree** (spread within ₹2 or 15%), **⚠ sources differ by ₹X**, or **• single source**.
+   - Reports older than 24 h are *stale*; never carry a GMP forward without a fresh report.
+   - Reject a report when the article date, IPO name or price band does not match, or when the implied premium is an outlier (more than 2× the median of the others) – log it in `failures`.
+4. **Subscription.** Use the latest figure with its "as of" time (Day N, time). Prefer articles citing NSE/BSE bid data; cross-check total with a second outlet when available.
+5. **Listing results.** Listing price needs two outlets (or the exchange) before it enters the GMP track record.
+6. **Sanity checks before publishing.** Dates in order (open ≤ close < allotment < listing); lot × upper band = minimum investment; no IPO shown as open after its close date; no value without a source and time. Any failure → mark the value *conflict/stale* and list it on the Data health page, never guess.
+7. **Daily GMP accuracy record.** On each listing, compare the last GMP with the actual listing price and add it to the track record, so users see how reliable GMP has been.
 4. The task updates `live.js`, republishes the app and pushes to GitHub.
 
 ## Known gaps
 
-- Chittorgarh and IPO Premium are not reachable from the cloud environment's network, and their terms for automated access are not yet reviewed, so values are entered from their public tables rather than scraped.
+- Chittorgarh (robots.txt blocks AI agents) and IPO Premium (Cloudflare bot check) are never fetched directly; their numbers appear only as quoted by news outlets, so GMP can lag those sites by a few hours.
 - Live category-wise subscription needs the NSE/BSE bid feed (licensed) or a permitted aggregator. Until then subscription comes from media reports and is usually marked stale.
 - Fundamentals and research notes for live IPOs need RHP parsing with page citations (pilot phase).
 
