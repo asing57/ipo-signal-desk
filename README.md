@@ -4,7 +4,7 @@ A clear, evidence-led view of every active Indian IPO.
 
 Clickable prototype of an IPO research dashboard: open, upcoming and recently listed issues, price bands, unofficial grey market premium (GMP), subscription by category, fundamentals, evidence-linked research notes, a configurable review framework, watchlist alerts, a daily WhatsApp briefing preview and a data-health console.
 
-> **Sample data only.** All companies and figures are fictional. Nothing here is investment advice. GMP is unofficial and often wrong.
+> **Sample data only.** Opens in **Live** mode (real IPOs, snapshot in `live.js`, see `docs/LIVE_DATA.md`); **Demo** mode uses fictional companies. Nothing here is investment advice. GMP is unofficial and often wrong.
 
 ## Run it
 

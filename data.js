@@ -1,7 +1,7 @@
 /* IPO Signal Desk — SAMPLE DATASET.
    Every company, figure and timestamp below is fictional sample data for the prototype.
    No live values. Replace via the connectors described in docs/PRODUCT_BLUEPRINT.md. */
-window.DATA = (() => {
+window.SAMPLE = (() => {
   // F(value, sourceId, retrievedAt, status, extra)
   // status: verified | estimated | unofficial | stale | conflict | unavailable
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });

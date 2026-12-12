@@ -1,6 +1,7 @@
 /* IPO Signal Desk — prototype UI. Vanilla JS, no build step. */
 {
-const D = window.DATA;
+const MODE = (() => { try { return localStorage.getItem('isd.mode') || 'live'; } catch (e) { return 'live'; } })();
+const D = MODE === 'sample' ? window.SAMPLE : window.LIVE;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,20 +22,21 @@ const ago = s => { const h = ageH(s); if (h < 1) return 'under an hour ago'; if 
 const inr = (n, dp = 0) => Number(n).toLocaleString('en-IN', { maximumFractionDigits: dp, minimumFractionDigits: 0 });
 const cr = n => `₹${inr(n, n < 100 ? 1 : 0)} Cr`;
 const pct = (x, dp = 1) => `${(x * 100).toFixed(dp)}%`;
-const times = x => `${x >= 100 ? inr(x, 0) : x.toFixed(1)}×`;
+const times = x => `${x >= 100 ? inr(x, 0) : x < 0.1 ? x.toFixed(2) : x.toFixed(1)}×`;
 const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const nowStamp = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 /* ---------- state ---------- */
 let role = ld('isd.role', 'viewer');
 const roleName = { viewer: 'Investor', analyst: 'Analyst', admin: 'Product owner' };
-let watch = ld('isd.watch', { aravali: { gmp: true, sub: true, dates: true, docs: false, gmpPct: 10 } });
+let watch = ld('isd.watch.' + MODE, { [MODE === 'sample' ? 'aravali' : 'atomberg']: { gmp: true, sub: true, dates: true, docs: false, gmpPct: 10 } });
+for (const k of Object.keys(watch)) if (!D.ipos.some(i => i.id === k)) delete watch[k];
 let alertPref = ld('isd.alertpref', { mode: 'digest', qf: '22:00', qt: '07:00' });
 let brief = ld('isd.brief', { opt: true, last3: '210', time: '08:00', tz: 'Asia/Kolkata', freq: 'open', sec: { open: true, soon: true, changes: true, review: true }, watchOnly: false, consentAt: '2026-12-02 18:42' });
 let res = ld('isd.res', {});
-let ops = ld('isd.ops', [['2026-12-12 06:00', 'System', 'Tanvi Textiles GMP marked stale (no update in 36 h)'], ['2026-12-12 09:12', 'System', 'Kaveri Agro GMP conflict detected: IPO Premium ₹9 vs Chittorgarh ₹14']]);
+let ops = ld('isd.ops.' + MODE, MODE !== 'sample' ? [[D.ASOF, 'System', 'Live snapshot compiled: 5 open, 4 upcoming IPOs; Fibe issue size conflict flagged; subscription marked stale (Day 1 media figures only)']] : [['2026-12-12 06:00', 'System', 'Tanvi Textiles GMP marked stale (no update in 36 h)'], ['2026-12-12 09:12', 'System', 'Kaveri Agro GMP conflict detected: IPO Premium ₹9 vs Chittorgarh ₹14']]);
 let refresh = ld('isd.refresh', {});
-let jobs = ld('isd.jobs', clone(D.failures));
+let jobs = ld('isd.jobs.' + MODE, clone(D.failures));
 let flt = 'all', q = '';
 
 const CRIT = [
@@ -71,10 +73,10 @@ for (const ipo of D.ipos) {
 
 const byId = id => D.ipos.find(i => i.id === id);
 function stat(ipo) {
-  const d = ipo.dates, o = pd(d.open), c = pd(d.close), l = pd(d.list);
+  const d = ipo.dates, o = pd(d.open), c = d.close ? pd(d.close) : o, l = d.list ? pd(d.list) : null;
   if (TODAY < o) return { k: 'up', t: 'Upcoming', n: `Opens ${fD(o)}` };
   if (TODAY <= c) return { k: 'open', t: 'Open', n: `Closes ${fD(c)}` };
-  if (TODAY < l) return { k: 'closed', t: 'Closed', n: `Lists ${fD(l)}` };
+  if (!l || TODAY < l) return { k: 'closed', t: 'Closed', n: l ? `Lists ${fD(l)}` : 'Listing date to be announced' };
   return { k: 'listed', t: 'Listed', n: `Listed ${fD(l)}` };
 }
 
@@ -123,21 +125,25 @@ function showProv(i) {
 
 /* ---------- metrics & review framework ---------- */
 function metrics(ipo) {
-  const f = ipo.fin, m = {};
-  m.cagr = (f.rev[2] / f.rev[0]) ** 0.5 - 1;
-  m.margin = f.pat[2] / f.rev[2];
-  m.de = f.debt[3] / f.nw[3];
-  m.cash = f.cfo[2] / f.ebitda[2];
-  m.pe = ipo.mcap.v ? ipo.mcap.v / f.pat[2] : null;
+  const f = ipo.fin, m = { cagr: null, margin: null, de: null, cash: null, pe: null };
+  if (f) {
+    m.cagr = (f.rev[2] / f.rev[0]) ** 0.5 - 1;
+    m.margin = f.pat[2] / f.rev[2];
+    m.de = f.debt[3] / f.nw[3];
+    m.cash = f.cfo[2] / f.ebitda[2];
+    m.pe = ipo.mcap.v ? ipo.mcap.v / f.pat[2] : null;
+  }
   m.peRel = m.pe && ipo.peerPE.v ? m.pe / ipo.peerPE.v : null;
-  m.fresh = ipo.size.v ? ipo.fresh.v / ipo.size.v : null;
+  m.fresh = ipo.size.v && ipo.fresh.v != null ? ipo.fresh.v / ipo.size.v : null;
   const qr = ipo.sub?.rows.find(r => r[0] === 'QIB'); m.qib = qr ? qr[1] : null;
   const rr = ipo.sub?.rows.find(r => /Retail|Individual/.test(r[0])); m.retail = rr ? rr[1] : null;
   m.gmpPct = ipo.gmp.now.v != null && ipo.band.v && ['unofficial', 'stale'].includes(ipo.gmp.now.st) ? ipo.gmp.now.v / ipo.band.v[1] : null;
   return m;
 }
 function metric(id, ipo) {
-  const m = metrics(ipo), f = ipo.fin, s = f.s, t = f.t;
+  const m = metrics(ipo), f = ipo.fin, s = f?.s, t = f?.t;
+  if (!f && ['growth', 'margin', 'lev', 'cash'].includes(id)) return { v: null, why: 'RHP financials not extracted yet' };
+  if (id === 'fresh' && m.fresh == null) return { v: null, why: 'Fresh / OFS split not captured' };
   switch (id) {
     case 'growth': return { v: m.cagr * 100, x: pct(m.cagr), in: [['Revenue FY24', cr(f.rev[0]), s, t], ['Revenue FY26', cr(f.rev[2]), s, t]] };
     case 'margin': return { v: m.margin * 100, x: pct(m.margin), in: [['PAT FY26', cr(f.pat[2]), s, t], ['Revenue FY26', cr(f.rev[2]), s, t]] };
@@ -186,8 +192,10 @@ function gmpCell(ipo) {
   return V(g, '₹' + g.v, 'GMP (unofficial)', ipo.id) + p;
 }
 function subCell(ipo) {
-  if (!ipo.sub) return `<span class="na">From opening day</span>`;
-  return Vcalc(times(ipo.sub.total), 'Total subscription', ipo.id, [[`Total (${ipo.sub.label})`, times(ipo.sub.total), ipo.sub.s, ipo.sub.asof]], `Exchange bid data, ${ipo.sub.label}`, 'verified') + `<div class="src">${esc(ipo.sub.label)} · ${fT(ipo.sub.asof)}</div>`;
+  if (!ipo.sub) return stat(ipo).k === 'up' ? `<span class="na">From opening day</span>` : `<span class="na">No data yet</span>`;
+  const sb = ipo.sub, lr = sb.rows[sb.rows.length - 1];
+  const txt = sb.total != null ? times(sb.total) : lr ? `${lr[0]} ${times(lr[1])}` : '—';
+  return V({ v: 1, s: sb.s, t: sb.asof, st: sb.st || 'verified', note: sb.note || 'Exchange consolidated bid data' }, txt, `Subscription (${sb.label})`, ipo.id) + `<div class="src">${esc(sb.label)} · ${fT(sb.asof)}</div>`;
 }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 3200); }
 const isWatched = id => !!watch[id];
@@ -217,7 +225,7 @@ function vDashboard() {
     </tr>`).join('');
   // key dates
   const ev = [];
-  for (const i of D.ipos) for (const [k, lab] of [['open', 'opens'], ['close', 'closes'], ['allot', 'allotment'], ['list', 'lists']]) { const d = pd(i.dates[k]); const dd = (d - TODAY) / 864e5; if (dd >= 0 && dd <= 12) ev.push([d, i, lab]); }
+  for (const i of D.ipos) for (const [k, lab] of [['open', 'opens'], ['close', 'closes'], ['allot', 'allotment'], ['list', 'lists']]) { if (!i.dates[k]) continue; const d = pd(i.dates[k]); const dd = (d - TODAY) / 864e5; if (dd >= 0 && dd <= 12) ev.push([d, i, lab]); }
   ev.sort((a, b) => a[0] - b[0]);
   const byDay = []; for (const e of ev) { const last = byDay[byDay.length - 1]; if (last && +last[0] === +e[0]) last[1].push(e); else byDay.push([e[0], [e]]); }
   const tr = trackStats();
@@ -266,7 +274,7 @@ function vDashboard() {
 function steps(ipo) {
   const L = [['open', 'Opens'], ['close', 'Closes'], ['allot', 'Allotment'], ['refund', 'Refunds and demat credit'], ['list', 'Listing']];
   let nowSet = false;
-  return `<div class="steps" aria-label="Issue timeline">${L.map(([k, t]) => { const d = pd(ipo.dates[k]); let c = d < TODAY ? 'done' : ''; if (!c && !nowSet) { c = 'now'; nowSet = true; } return `<div class="${c}"><b>${t}</b>${fD(d)}${c === 'now' ? ' · next' : ''}</div>`; }).join('')}</div>`;
+  return `<div class="steps" aria-label="Issue timeline">${L.map(([k, t]) => { if (!ipo.dates[k]) return `<div><b>${t}</b>To be announced</div>`; const d = pd(ipo.dates[k]); let c = d < TODAY ? 'done' : ''; if (!c && !nowSet) { c = 'now'; nowSet = true; } return `<div class="${c}"><b>${t}</b>${fD(d)}${c === 'now' ? ' · next' : ''}</div>`; }).join('')}</div>`;
 }
 
 function vIpo(id) {
@@ -295,7 +303,7 @@ function vIpo(id) {
           <dt>Issue size</dt><dd>${V(ipo.size, cr(ipo.size.v), 'Issue size', id)}</dd>
           <dt>Fresh issue</dt><dd>${V(ipo.fresh, cr(ipo.fresh.v), 'Fresh issue', id)}</dd>
           <dt>Offer for sale</dt><dd>${V(ipo.ofs, cr(ipo.ofs.v), 'Offer for sale', id)}</dd>
-          <dt>Reservation</dt><dd>${V(ipo.split, Object.entries(sp).map(([k, v]) => `${k} ${v}%`).join(' · '), 'Reservation', id)}</dd>
+          <dt>Reservation</dt><dd>${sp ? V(ipo.split, Object.entries(sp).map(([k, v]) => `${k} ${v}%`).join(' · '), 'Reservation', id) : V(ipo.split, '', 'Reservation', id)}</dd>
           <dt>Anchor investors</dt><dd>${ipo.anchor.v ? V(ipo.anchor, cr(ipo.anchor.v), 'Anchor allocation', id) : V({ ...ipo.anchor, short: 'Awaited' }, '', 'Anchor allocation', id)}</dd>
           <dt>Post-issue market cap</dt><dd>${ipo.mcap.v ? V(ipo.mcap, cr(ipo.mcap.v), 'Post-issue market cap', id) : V({ ...ipo.mcap, short: 'Needs price band' }, '', 'Post-issue market cap', id)}</dd>
           <dt>Lead managers</dt><dd class="small">${esc(ipo.lead)}</dd>
@@ -347,9 +355,11 @@ function gmpCard(ipo) {
 function subCard(ipo) {
   const sb = ipo.sub;
   if (!sb) return `<section class="card"><header><h3>Subscription</h3></header><p class="big na" style="font-size:28px">Bidding not started</p><div class="warn gr">Category-wise figures appear from the opening day, ${fD(pd(ipo.dates.open))}. Source needed: exchange bid data (NSE/BSE), refreshed every 15 minutes in bidding hours.</div></section>`;
-  const mx = Math.max(...sb.rows.map(r => r[1]));
+  const mx = Math.max(1, ...sb.rows.map(r => r[1]));
+  const sf = { v: 1, s: sb.s, t: sb.asof, st: sb.st || 'verified', note: sb.note || 'Exchange consolidated bid data' };
   return `<section class="card"><header><h3>Subscription</h3><span class="src">${esc(sb.label)} · as of ${fT(sb.asof)} · ${srcLink(sb.s)}</span></header>
-    <div style="display:flex;gap:28px;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap"><div><div class="small mute">Total</div><div class="big">${Vcalc(times(sb.total), 'Total subscription', ipo.id, [[`Total (${sb.label})`, times(sb.total), sb.s, sb.asof]], 'Exchange consolidated bid data', 'verified')}</div></div><div><div class="small mute">Applications</div><div style="font-size:22px;font-weight:600">${sb.apps} lakh</div></div></div>
+    ${sb.st === 'stale' ? `<div class="warn am"><b>Out of date.</b> ${esc(sb.note || '')}</div>` : ''}
+    <div style="display:flex;gap:28px;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap"><div><div class="small mute">Total</div><div class="big">${sb.total != null ? V(sf, times(sb.total), 'Total subscription', ipo.id) : '<span class="na" style="font-size:24px">Not reported</span>'}</div></div>${sb.apps ? `<div><div class="small mute">Applications</div><div style="font-size:22px;font-weight:600">${sb.apps} lakh</div></div>` : ''}</div>
     <div class="bars">${sb.rows.map(r => `<div class="bar"><span>${esc(r[0])}</span><span class="track"><i style="width:${Math.max(1, r[1] / mx * 100)}%"></i></span><b>${times(r[1])}</b></div>`).join('')}</div>
     <p class="small mute" style="margin-top:12px">Times subscribed by shares bid, against shares offered in each category, excluding the anchor portion.</p>
   </section>`;
@@ -378,6 +388,7 @@ function reviewCard(ipo) {
 }
 
 function finCard(ipo, m) {
+  if (!ipo.fin) return `<section class="card sec"><header><h3>Fundamentals</h3><span class="src">Unavailable</span></header><p class="na">Financial statements have not been extracted from this IPO's offer document yet.</p><div class="warn gr"><b>Connection needed:</b> RHP parsing from SEBI / exchange filings, with page citations for revenue, EBITDA, profit, net worth, borrowings and cash flow. Planned for the pilot phase. Until then, read the RHP on the <a href="https://www.sebi.gov.in/filings/public-issues.html" target="_blank" rel="noopener">SEBI public issues page</a>.</div>${ipo.mcap.v ? `<p class="small">Reported post-issue market cap: ${V(ipo.mcap, cr(ipo.mcap.v), 'Post-issue market cap', ipo.id)}</p>` : ''}</section>`;
   const f = ipo.fin, P4 = f.periods;
   const mg = (a, b) => a.map((x, k) => pct(x / b[k]));
   const row = (lab, arr, fmt = x => inr(x, Math.abs(x) < 100 ? 1 : 0)) => `<tr><td>${lab}</td>${arr.map(x => `<td class="n"${typeof x === 'number' && x < 0 ? ' style="color:var(--red)"' : ''}>${typeof x === 'number' ? fmt(x) : x}</td>`).join('')}</tr>`;
@@ -405,6 +416,7 @@ function finCard(ipo, m) {
 
 function summaryCard(ipo) {
   const S = ipo.summary, E = ipo.evidence;
+  if (!S.strengths.length && !S.risks.length) return `<section class="card sec"><header><h3>Research summary</h3></header><p class="na">No research notes yet for this IPO.</p><p class="small mute">An analyst writes strengths, risks, notable changes and open questions once the offer document is reviewed, each linked to its evidence. No notes are generated without cited evidence.</p></section>`;
   const ids = Object.keys(E);
   const li = arr => `<ul class="list">${arr.map(([t, ev]) => `<li>${esc(t)}<span class="ev">${ev.map(e => `<button data-ev="${e}" aria-label="Show evidence ${ids.indexOf(e) + 1}">E${ids.indexOf(e) + 1}</button>`).join('')}</span></li>`).join('')}</ul>`;
   return `<section class="card sec"><header><h3>Research summary</h3><span class="src">Analyst interpretation of cited evidence (sample) · not verified fact</span></header>
@@ -423,14 +435,15 @@ function allotCard(ipo, m) {
   if (m.retail == null) return `<section class="card"><header><h3>Retail allotment odds</h3></header><p class="na">Available once bidding starts.</p><p class="small mute">Uses the retail category subscription to estimate the chance that one application receives a lot.</p></section>`;
   const p = Math.min(1, 1 / m.retail);
   return `<section class="card"><header><h3>Retail allotment odds</h3><span class="chip">Rough estimate</span></header>
-    <p>At ${times(m.retail)} retail subscription (${esc(ipo.sub.label)}), roughly <b>1 in ${Math.max(1, Math.round(m.retail))}</b> minimum applications would get a lot.</p>
+    ${ipo.sub.st === 'stale' ? `<div class="warn am">Based on an out-of-date figure (${esc(ipo.sub.label)}). Final subscription will differ.</div>` : ''}
+    <p>${m.retail < 1 ? `Retail was ${times(m.retail)} subscribed (${esc(ipo.sub.label)}), so every valid application would get a lot if bidding ended now.` : `At ${times(m.retail)} retail subscription (${esc(ipo.sub.label)}), roughly <b>1 in ${Math.max(1, Math.round(m.retail))}</b> minimum applications would get a lot.`}</p>
     <label class="field"><span>Separate applications in your family (one per PAN)</span><input type="number" id="pans" min="1" max="10" value="1" inputmode="numeric"></label>
     <p class="big" id="odds" data-p="${p}">${pct(p, 0)}</p><p class="small mute" id="oddsl">Chance that at least one application is allotted.</p>
     <p class="small mute">Assumes a lottery among oversubscribed minimum-lot applications. Real odds are often higher because many apply for several lots. Applying for more lots does not raise the retail lottery chance. ${ipo.board.startsWith('SME') ? 'SME rules differ.' : ''}</p>
   </section>`;
 }
 
-function fieldsOf(ipo) { return [['Price band', ipo.band], ['Lot size', ipo.lot], ['Issue size', ipo.size], ['Anchor allocation', ipo.anchor], ['Market cap', ipo.mcap], ['Peer P/E', ipo.peerPE], ['GMP', ipo.gmp.now], ['Subscription', ipo.sub ? { st: 'verified', s: ipo.sub.s, t: ipo.sub.asof } : { st: 'unavailable' }], ['Financials', { st: 'verified', s: ipo.fin.s, t: ipo.fin.t }]]; }
+function fieldsOf(ipo) { return [['Price band', ipo.band], ['Lot size', ipo.lot], ['Issue size', ipo.size], ['Anchor allocation', ipo.anchor], ['Market cap', ipo.mcap], ['Peer P/E', ipo.peerPE], ['GMP', ipo.gmp.now], ['Subscription', ipo.sub ? { st: ipo.sub.st || 'verified', s: ipo.sub.s, t: ipo.sub.asof } : { st: 'unavailable' }], ['Financials', ipo.fin ? { st: 'verified', s: ipo.fin.s, t: ipo.fin.t } : { st: 'unavailable' }]]; }
 function healthCard(ipo) {
   return `<section class="card"><header><h3>Data health</h3><span class="src">Checked at snapshot ${fT(D.ASOF)}</span></header>
     <ul class="list">${fieldsOf(ipo).map(([n, f]) => `<li style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span><i class="dot d-${f.st}"></i> ${n}</span><span class="src">${f.st}${f.t ? ` · ${esc(D.sources[f.s]?.name || '')} · ${ago(f.t)}` : ''}</span></li>`).join('')}</ul>
@@ -445,7 +458,7 @@ function vWatch() {
     <h1>Watchlist</h1><p class="mute">${W.length ? `Following ${words[W.length].toLowerCase()} IPO${W.length > 1 ? 's' : ''}. Choose which changes alert you and when.` : 'You are not following any IPOs yet.'}</p>
     <div class="grid g32 sec">
       <div class="grid">${W.map(i => { const w = watch[i.id], s = stat(i); return `<section class="card"><header><h3><a href="#ipo-${i.id}" style="color:inherit">${esc(i.name)}</a></h3>${chip(s)}</header>
-        <p class="small mute">${s.n} · ${i.band.v ? bandText(i) : 'Band awaited'} · GMP ${gmpCell(i)} · Subscription ${i.sub ? times(i.sub.total) : '—'}</p>
+        <p class="small mute">${s.n} · ${i.band.v ? bandText(i) : 'Band awaited'} · GMP ${gmpCell(i)} · Subscription ${i.sub && i.sub.total != null ? times(i.sub.total) : '—'}</p>
         <div class="grid g2" style="gap:4px 20px">
           ${[['gmp', 'GMP moves'], ['sub', 'Subscription updates'], ['dates', 'Key dates: open, close, allotment, listing'], ['docs', 'New filings and addenda']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-wa="${i.id}" data-k="${k}" ${w[k] ? 'checked' : ''}> ${t}</label>`).join('')}
         </div>
@@ -471,7 +484,7 @@ function vWatch() {
 function briefText() {
   const d = TODAY, L = D.ipos.filter(i => !brief.watchOnly || watch[i.id]);
   const open = L.filter(i => stat(i).k === 'open'), soon = L.filter(i => stat(i).k === 'up');
-  const out = [`*IPO Signal Desk · ${fD(d)}*`, `_Sample data. GMP is unofficial and can be wrong. Not investment advice._`, ''];
+  const out = [`*IPO Signal Desk · ${fD(d)}*`, D.live ? `_Live snapshot ${fT(D.ASOF)} IST from IPO Premium and media reports. GMP is unofficial and can be wrong. Not investment advice._` : `_Demo data. GMP is unofficial and can be wrong. Not investment advice._`, ''];
   const g = i => { const n = i.gmp.now; if (n.st === 'unavailable') return 'GMP: not reported'; const m = metrics(i); const tag = n.st === 'conflict' ? `conflicting reports (₹${[n.v, ...i.gmp.alt.map(a => a.v)].join(' / ₹')})` : n.st === 'stale' ? `₹${n.v}, stale` : `₹${n.v}${m.gmpPct != null ? ` (${pct(m.gmpPct)})` : ''}`; return `GMP ${tag} · ${D.sources[n.s].name}, ${fT(n.t)} · unofficial`; };
   if (brief.sec.open) {
     out.push('*Open now*');
@@ -479,7 +492,7 @@ function briefText() {
     for (const i of open) {
       out.push(`• *${i.short}* (${i.board}) closes ${fD(pd(i.dates.close))}`);
       out.push(`  ${bandText(i)} · lot ${i.lot.v} (₹${inr(i.lot.v * i.band.v[1])}) · ${cr(i.size.v)}`);
-      if (i.sub) out.push(`  Subscribed ${times(i.sub.total)}, retail ${times(metrics(i).retail)} (${i.sub.label}, ${fT(i.sub.asof)})`);
+      if (i.sub) { const r = metrics(i).retail; out.push(`  Subscription ${i.sub.total != null ? times(i.sub.total) : 'n/a'}${r != null ? `, retail ${times(r)}` : ''} (${i.sub.label}, ${fT(i.sub.asof)}${i.sub.st === 'stale' ? ', out of date' : ''})`); }
       out.push(`  ${g(i)}`);
     }
     out.push('');
@@ -500,7 +513,7 @@ function briefText() {
     else {
       const R = L.filter(i => ['open', 'up'].includes(stat(i).k)).map(i => [i, assess(i, fw.pub)]).filter(x => x[1].o === 'Review');
       if (!R.length) out.push('No open or upcoming IPO meets the published criteria today.');
-      for (const [i] of R) out.push(`• *${i.short}*: ${i.summary.strengths[0][0]}\n  Risk: ${i.summary.risks[0][0]}`);
+      for (const [i] of R) out.push(i.summary.strengths.length ? `• *${i.short}*: ${i.summary.strengths[0][0]}\n  Risk: ${i.summary.risks[0][0]}` : `• *${i.short}*`);
     }
     out.push('');
   }
@@ -554,7 +567,7 @@ function vTrack() {
   const t = trackStats(), mx = Math.max(...t.R.flatMap(r => [Math.abs(r.impG), Math.abs(r.actG)]));
   return `<div class="wrap band">
     <h1>Last GMP missed the listing price by ${t.mae.toFixed(1)}% on average</h1>
-    <p class="mute" style="max-width:70ch">Implied gain from the final GMP report against the actual listing-day opening gain, for ${t.n} sample listings. GMP called the direction correctly ${t.dir} times out of ${t.n}. This page exists so GMP is judged by its record, not its headline.</p>
+    <p class="mute" style="max-width:70ch">Implied gain from the final GMP report against the actual listing-day opening gain, for ${t.n} sample listings. GMP called the direction correctly ${t.dir} times out of ${t.n}. This page exists so GMP is judged by its record, not its headline.</p>${D.live ? '<div class="warn gr">These are demo listings. The live track record starts filling in as this week\'s IPOs list (Fibe and Lalbaba on 17 Dec, OYO, Atomberg and Govindah on 18 Dec).</div>' : ''}
     <section class="card sec">
       <header><h3>Implied versus actual listing gain</h3><span class="src"><i class="dot d-unofficial"></i> GMP implied <i class="dot d-verified" style="margin-left:10px"></i> Actual (exchange open)</span></header>
       <div class="grid" style="gap:16px">${t.R.map(r => `<div><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(r.n)} <span class="src">${r.b}</span></b><span class="small">Error <b style="color:${Math.abs(r.err) > 0.05 ? 'var(--red)' : 'var(--ink)'}">${r.err > 0 ? '+' : ''}${pct(r.err)}</b></span></div>
@@ -655,7 +668,7 @@ function vHealth() {
     <section class="card sec"><header><h3>Operations log</h3></header><ul class="list small">${ops.slice().reverse().map(a => `<li><b>${fT(a[0])}</b> · ${esc(a[1])} · ${esc(a[2])}</li>`).join('')}</ul></section>
   </div>`;
 }
-function opLog(t) { ops.push([nowStamp(), roleName[role], t]); sv('isd.ops', ops); }
+function opLog(t) { ops.push([nowStamp(), roleName[role], t]); sv('isd.ops.' + MODE, ops); }
 
 /* ---------- blueprint (renders docs/PRODUCT_BLUEPRINT.md) ---------- */
 let bpCache = null;
@@ -717,7 +730,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-close]')) return closeDrawer();
   const v = t.closest('button.v'); if (v) { e.stopPropagation(); return showProv(+v.dataset.i); }
-  const st = t.closest('[data-star]'); if (st) { const id = st.dataset.star; if (watch[id]) { delete watch[id]; toast(`Removed ${byId(id).short} from watchlist`); } else { watch[id] = { gmp: true, sub: true, dates: true, docs: false, gmpPct: 10 }; toast(`Following ${byId(id).short}`); } sv('isd.watch', watch); return render(); }
+  const st = t.closest('[data-star]'); if (st) { const id = st.dataset.star; if (watch[id]) { delete watch[id]; toast(`Removed ${byId(id).short} from watchlist`); } else { watch[id] = { gmp: true, sub: true, dates: true, docs: false, gmpPct: 10 }; toast(`Following ${byId(id).short}`); } sv('isd.watch.' + MODE, watch); return render(); }
   const fl = t.closest('[data-flt]'); if (fl) { flt = fl.dataset.flt; return render(); }
   const ev = t.closest('[data-ev]'); if (ev) { const el = $('#ev-' + ev.dataset.ev); if (el) { $$('.ev-item.hl').forEach(x => x.classList.remove('hl')); el.classList.add('hl'); el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } return; }
   const jp = t.closest('[data-jump]'); if (jp) { e.preventDefault(); $('#' + jp.dataset.jump)?.scrollIntoView(); return; }
@@ -728,7 +741,7 @@ document.addEventListener('click', e => {
   if (t.id === 'fw-approve') { fw.version++; const at = nowStamp(); fw.pub = { ...clone(fw.draft), version: fw.version, at, by: roleName[role] }; fw.status = 'published'; fwLog(`Approved and published v${fw.version}`); fwLog(`Generated assessments with v${fw.version} for ${D.ipos.length} IPOs: ` + D.ipos.map(i => `${i.short} ${OUT[assess(i, fw.pub).o][0]}`).join('; ')); saveFw(); toast(`Framework v${fw.version} published`); return render(); }
   if (t.id === 'fw-revert') { fw.draft = clone({ criteria: fw.pub.criteria, review: fw.pub.review, watch: fw.pub.watch, minCov: fw.pub.minCov }); fw.status = 'published'; fwLog('Discarded draft changes; draft reset to published version'); saveFw(); return render(); }
   if (t.id === 'fw-unpub') { fwLog(`Unpublished v${fw.pub.version}; investors see no outcomes`); fw.pub = null; fw.status = 'draft'; saveFw(); return render(); }
-  const rt = t.closest('[data-retry]'); if (rt) { const j = jobs.find(x => x.id === rt.dataset.retry); j.tries++; j.at = nowStamp(); opLog(`Retried ${j.job} (${byId(j.ipo).short}): same result, ${j.err}`); sv('isd.jobs', jobs); toast('Retried: same result. This needs a licensed or permitted source, not more retries.'); return render(); }
+  const rt = t.closest('[data-retry]'); if (rt) { const j = jobs.find(x => x.id === rt.dataset.retry); j.tries++; j.at = nowStamp(); opLog(`Retried ${j.job} (${byId(j.ipo).short}): same result, ${j.err}`); sv('isd.jobs.' + MODE, jobs); toast('Retried: same result. This needs a licensed or permitted source, not more retries.'); return render(); }
   const rs = t.closest('[data-res]'); if (rs) { const id = rs.dataset.res, ch = $('#rc-' + id).value, note = $('#rn-' + id).value.trim(); if (!note) { toast('Add a reason; it is logged.'); $('#rn-' + id).focus(); return; } const label = $('#rc-' + id).selectedOptions[0].textContent; res[id] = { choice: ch, label, note, by: roleName[role], at: nowStamp() }; sv('isd.res', res); opLog(`Resolved ${byId(id).short} GMP conflict: ${label}. Reason: ${note}`); location.reload(); return; }
   const ur = t.closest('[data-unres]'); if (ur) { delete res[ur.dataset.unres]; sv('isd.res', res); opLog(`Reopened ${byId(ur.dataset.unres).short} GMP conflict`); location.reload(); return; }
 });
@@ -750,7 +763,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'role') { role = t.value; sv('isd.role', role); toast(`Viewing as ${roleName[role]}`); return render(); }
-  if (t.dataset.wa) { const w = watch[t.dataset.wa]; w[t.dataset.k] = t.type === 'checkbox' ? t.checked : +t.value; sv('isd.watch', watch); toast('Alert preference saved'); return; }
+  if (t.dataset.wa) { const w = watch[t.dataset.wa]; w[t.dataset.k] = t.type === 'checkbox' ? t.checked : +t.value; sv('isd.watch.' + MODE, watch); toast('Alert preference saved'); return; }
   if (t.name === 'am') { alertPref.mode = t.value; sv('isd.alertpref', alertPref); return; }
   if (t.id === 'qf' || t.id === 'qt') { alertPref[t.id] = t.value; sv('isd.alertpref', alertPref); return; }
   if (t.dataset.bs) { brief.sec[t.dataset.bs] = t.checked; sv('isd.brief', brief); $('#bub').innerHTML = waFmt(briefText()) + `<span class="ts">${brief.time}</span>`; return; }
@@ -768,5 +781,9 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 window.addEventListener('hashchange', () => { closeDrawer(); render(); window.scrollTo(0, 0); });
 $('#role').value = role;
+$('#modeline').innerHTML = MODE === 'sample'
+  ? `<b>Demo data.</b> Fictional companies, snapshot ${fT(D.ASOF)} IST. Not investment advice. <button class="btn" id="mode-sw" style="min-height:32px;padding:0 10px;font-size:13px">Switch to live data</button>`
+  : `<b>Live snapshot ${fT(D.ASOF)} IST.</b> Real IPOs compiled from IPO Premium and media reports; not yet exchange-verified. Not investment advice. <button class="btn" id="mode-sw" style="min-height:32px;padding:0 10px;font-size:13px">Switch to demo data</button>`;
+$('#mode-sw').addEventListener('click', () => { try { localStorage.setItem('isd.mode', MODE === 'sample' ? 'live' : 'sample'); } catch (e) { /* storage unavailable */ } location.hash = 'dashboard'; location.reload(); });
 render();
 }
