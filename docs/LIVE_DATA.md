@@ -4,7 +4,7 @@
 
 ## Current method (prototype)
 
-1. Twice a day (2:01 PM IST daily and about 6:15 PM IST on weekdays), a scheduled Claude task collects the current open, upcoming and recently closed IPOs from public pages: the IPO Premium open-IPO table, media reports, and exchange notices where reachable.
+1. Three times a day (8:00 AM and 12:10 PM IST daily, each with a phone popup, plus about 6:15 PM IST on weekdays), a scheduled Claude task collects the current open, upcoming and recently closed IPOs from public pages: the IPO Premium open-IPO table, media reports, and exchange notices where reachable.
 2. Every value records its source, time and status:
    - **verified**: two independent sources agree (exchange confirmation still pending a licensed feed)
    - **estimated**: single third-party source

@@ -526,7 +526,7 @@ function vBrief() {
   return `<div class="wrap band">
     <h1>Daily WhatsApp briefing</h1>
     <p class="mute" style="max-width:68ch">A short message at the time you choose: what is open, what closes soon, latest GMP with its timestamp, and what changed. Opt-in only; reply STOP or switch it off here at any time.</p>
-    <div class="warn" style="max-width:780px"><b>Current free delivery:</b> the owner's briefing arrives every day at 2:01 PM IST as a phone popup through the free ntfy app (tap to open this dashboard), with the full text in the Claude app. <b>WhatsApp is not connected yet:</b> it needs the WhatsApp Business Platform, an approved message template and a verified sender number, and Meta charges per business-initiated message. The preview shows exactly what would go out.</div>
+    <div class="warn" style="max-width:780px"><b>Current free delivery:</b> the owner's briefing arrives twice a day, at 8:00 AM and 12:10 PM IST, as a phone popup through the free ntfy app (tap to open this dashboard), with the full text in the Claude app. <b>WhatsApp is not connected yet:</b> it needs the WhatsApp Business Platform, an approved message template and a verified sender number, and Meta charges per business-initiated message. The preview shows exactly what would go out.</div>
     <div class="grid g2 sec" style="align-items:start">
       <section class="card"><h3>Your briefing</h3>
         <label class="chk"><input type="checkbox" id="b-opt" ${brief.opt ? 'checked' : ''}> <span>I agree to receive a daily IPO briefing on WhatsApp from IPO Signal Desk. I can opt out any time by replying STOP.</span></label>
