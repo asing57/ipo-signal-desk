@@ -228,6 +228,7 @@ function tierLegend() {
 /* GMP cross-check: compare the main report with every other report (gmp.alt) from a different source */
 function gmpCheck(ipo) {
   const n = ipo.gmp.now; if (n.v == null) return null;
+  if (n.st === 'stale') return { k: 'stale', n: 0, t: `Stale: last report ${fT(n.t)}` };
   const all = [n, ...(ipo.gmp.alt || [])].filter(r => r.v != null);
   const srcs = new Set(all.map(r => r.via || r.s)).size;
   const vs = all.map(r => r.v), spread = Math.max(...vs) - Math.min(...vs);
@@ -235,7 +236,7 @@ function gmpCheck(ipo) {
   if (srcs < 2) return { k: 'single', n: srcs, t: 'Single source, not cross-checked' };
   return spread <= tol ? { k: 'agree', n: srcs, t: `${srcs} sources agree` } : { k: 'differ', n: srcs, t: `${srcs} sources differ by ₹${inr(spread, 2)}` };
 }
-const checkTag = c => c ? `<span class="chk c-${c.k}">${c.k === 'agree' ? '✓' : c.k === 'differ' ? '⚠' : '•'} ${esc(c.t)}</span>` : '';
+const checkTag = c => c ? `<span class="chk c-${c.k}">${c.k === 'agree' ? '✓' : c.k === 'differ' || c.k === 'stale' ? '⚠' : '•'} ${esc(c.t)}</span>` : '';
 function gmpCell(ipo) {
   const g = ipo.gmp.now;
   if (g.st === 'unavailable') return V(g, '', 'GMP', ipo.id);
