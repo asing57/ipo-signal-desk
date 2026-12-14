@@ -75,7 +75,7 @@ const byId = id => D.ipos.find(i => i.id === id);
 function stat(ipo) {
   const d = ipo.dates, o = pd(d.open), c = d.close ? pd(d.close) : o, l = d.list ? pd(d.list) : null;
   if (TODAY < o) return { k: 'up', t: 'Upcoming', n: `Opens ${fD(o)}` };
-  if (TODAY <= c) return { k: 'open', t: 'Open', n: `Closes ${fD(c)}` };
+  if (TODAY < c || (+TODAY === +c && NOW.getHours() < 17)) return { k: 'open', t: 'Open', n: `Closes ${fD(c)}` }; // bidding ends 5 PM on the close date
   if (!l || TODAY < l) return { k: 'closed', t: 'Closed', n: l ? `Lists ${fD(l)}` : 'Listing date to be announced' };
   return { k: 'listed', t: 'Listed', n: `Listed ${fD(l)}` };
 }
