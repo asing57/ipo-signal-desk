@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 13 Dec 2026 20:05 IST (evening refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 14 Dec 2026 08:05 IST (morning refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-13 20:05';
+  const ASOF = '2026-12-14 08:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -38,6 +38,10 @@ window.LIVE = (() => {
     ipomaster: { name: 'IPOMaster', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/oyo-ipo/gmp' },
     alphave: { name: 'Alphave IPO GMP list', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo' },
     multibagg: { name: 'Multibagg', kind: 'IPO tracker, via web search', url: 'https://www.multibagg.ai/ipo/anjali-labtech-ltd-MBIPO936' },
+    ipo360: { name: 'IPO360', kind: 'GMP and subscription tracker, via web search', url: 'https://www.ipo360.in/company/social-worth-technologies-limited-ipo' },
+    univest: { name: 'Univest', kind: 'Media report', url: 'https://univest.in/blogs/lalbaba-engineering-initial-public-offering-allotment' },
+    kotaklal: { name: 'Kotak Neo (Lalbaba allotment page)', kind: 'Media report', url: 'https://kotakneo.com/news/ipos/lalbaba-engineering-ipo-allotment-status-check-online' },
+    mbatom: { name: 'Multibagg Market Pulse', kind: 'Media report', url: 'https://www.multibagg.ai/market-pulse/articles/atomberg-ipo-gmp-losses' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -66,8 +70,8 @@ window.LIVE = (() => {
       size: F(1418.39, 'ipp', T, 'conflict', { note: 'IPO Premium shows ₹1,418.39 Cr; Business Today reports ₹1,418.81 Cr (fresh ₹750.42 Cr + OFS ₹668.39 Cr).' }),
       fresh: F(750.42, 'bt', '2026-12-10 09:00', 'estimated', { note: X1 }), ofs: F(668.39, 'bt', '2026-12-10 09:00', 'estimated', { note: X1 }),
       lead: 'Axis Capital and 3 others',
-      gmp: { now: STALE(4.25, 'investorgain', '2026-12-12 14:30', 179, 'No 13 Dec GMP report found for Fibe.'), alt: [], hist: [] },
-      sub: { asof: '2026-12-10 17:00', s: 'inc42', label: 'Day 1 close', st: 'stale', rows: [['QIB', 1.05], ['Retail', 0.04]], total: 0.31, note: 'Day 1 close: 1.78 Cr shares bid of 5.65 Cr offered (BSE data via Inc42); IPOGuru and JM Financial also report 0.31× (Dhan: 0.32×). Day 2 (11 Dec) figure not found by the evening search. ' + NEEDSUB }
+      gmp: { now: G(5, 'ipo360', '2026-12-14 08:00', 179, 'IPO360 live page, as displayed 14 Dec morning.', 'IPOWatch showed ₹3–4 on 12–13 Dec (range, not counted).'), alt: [], hist: [['12 Dec 2:30 PM', 4.25], ['14 Dec 8:00 AM', 5]] },
+      sub: { asof: '2026-12-11 17:00', s: 'ipo360', label: 'After Day 2 (Fri)', st: 'verified', rows: [], total: 0.38, note: 'IPO360 0.38× and Univest 0.39× agree. Day 1 close was 0.31× (BSE data via Inc42). Final day is Monday 14 Dec; final figure comes after 5 PM. ' + NEEDSUB }
     }),
     base({
       id: 'lalbaba', name: 'Lalbaba Engineering Ltd', short: 'Lalbaba Engineering', sector: 'Engineering', board: 'Mainboard', exch: 'NSE, BSE',
@@ -75,8 +79,8 @@ window.LIVE = (() => {
       band: F([400, 422], 'ipp', T, 'verified', { note: X2 }), lot: F(35, 'ipp', T, 'estimated', { note: X1 }),
       size: F(967, 'ipp', T, 'verified', { note: X2 }),
       lead: 'IIFL Capital Services and 2 others',
-      gmp: { now: G(82, 'ipomarket', '2026-12-13 11:45', 422, 'IPOMarket GMP table, 13 Dec 11:45 AM.', 'Earlier reports ₹80–83 on 12 Dec are older than 24 h and no longer counted.'), alt: [], hist: [['12 Dec 1:05 PM', 80], ['12 Dec 2:24 PM', 81], ['12 Dec evening', 83], ['13 Dec 11:45 AM', 82]] },
-      sub: { asof: '2026-12-11 17:00', s: 'ipoguru', label: 'Day 2 close (Fri)', st: 'stale', rows: [['Retail', 1.86]], total: 1.53, note: 'IPOGuru live table as of the weekend (no timestamp; Friday is the last bidding day before it). An earlier Day 2 media report showed 0.63× intraday. Day 1 close was 0.39× (Choice India, NSE data) to 0.41× (Dhan). ' + NEEDSUB }
+      gmp: { now: G(82, 'ipomarket', '2026-12-13 11:45', 422, 'IPOMarket GMP table, 13 Dec 11:45 AM.', 'IPOWatch also shows ₹82, updated 12 Dec 5:00 PM (older than 24 h, not counted); its high was ₹84 on 10 Dec.'), alt: [], hist: [['10 Dec', 84], ['12 Dec 5:00 PM', 82], ['13 Dec 11:45 AM', 82]] },
+      sub: { asof: '2026-12-11 17:00', s: 'ipoguru', label: 'After Day 2 (Fri)', st: 'conflict', rows: [['Retail', 1.86]], total: 1.53, note: 'Sources disagree: Kotak Neo 1.34×, IPOGuru 1.53×, Univest 1.59×. Final day is Monday 14 Dec. ' + NEEDSUB }
     }),
     base({
       id: 'oyo', name: 'Oravel Stays Ltd (OYO)', short: 'OYO (Oravel Stays)', sector: 'Travel and hospitality tech', board: 'Mainboard', exch: 'NSE, BSE',
@@ -97,7 +101,7 @@ window.LIVE = (() => {
       size: F(1329.56, 'ipp', T, 'estimated', { note: X1 }),
       anchor: F(595.6, 'upstox', '2026-12-10 20:00', 'estimated', { note: '4.69 crore shares allotted to anchors at ₹127, as reported; amount computed.' }),
       lead: 'Avendus Capital and 2 others',
-      gmp: { now: G(60, 'ipomarket', '2026-12-13 11:45', 127, 'IPOMarket GMP table, 13 Dec.', 'One tracker still showed ₹50 dated 12 Dec (older than 24 h, not counted).'), alt: [A(60, 'ipowiz', '2026-12-13 10:00')], hist: [['12 Dec 8:08 AM', 50], ['12 Dec 1:45 PM', 59], ['12 Dec 3:45 PM', 64], ['13 Dec', 60]] },
+      gmp: { now: G(60, 'ipomarket', '2026-12-13 11:45', 127, 'IPOMarket GMP table, 13 Dec.'), alt: [A(60, 'ipowiz', '2026-12-13 10:00'), A(65, 'mbatom', '2026-12-13 18:00')], hist: [['12 Dec 8:08 AM', 50], ['12 Dec 1:45 PM', 59], ['12 Dec 3:45 PM', 64], ['13 Dec', 60]] },
       sub: { asof: '2026-12-11 17:00', s: 'ipoguru', label: 'Day 1 close (Fri)', st: 'stale', rows: [['QIB', 0.35], ['NII', 1.14], ['Retail', 4.92]], total: 2.0, note: 'Fully subscribed by about 1:20 PM on Day 1 (ET, BSE data: retail 2.51×, NII 1.01×, QIB 0.35×); Kotak Neo had 0.59× at 12:15 PM. IPOGuru shows 2× total (retail 4.92×) as of the weekend; another tracker shows 2.42× (no timestamp). QIB/NII shown are the 1:23 PM figures. Friday closing figure not found. ' + NEEDSUB }
     }),
     base({
@@ -142,21 +146,19 @@ window.LIVE = (() => {
   an.size = F(1225, 'gr', '2026-12-12 09:00', 'verified', { note: 'Goodreturns and Multibagg agree on ₹1,225 Cr (fresh ₹925 Cr + OFS ₹300 Cr per Multibagg). Opening date 18 Dec is from one outlet; several trackers still show dates as not announced.' });
 
   const changes = [
-    ['atomberg', 'sub', 'Day 1 closed about 2× (retail 4.92×), the most subscribed open IPO', 'IPOGuru (no timestamp)', '2026-12-11 17:00'],
-    ['lalbaba', 'sub', 'Subscribed 1.53× after Day 2 (retail 1.86×); closes Monday', 'IPOGuru (no timestamp)', '2026-12-11 17:00'],
-    ['oyo', 'sub', 'Day 1 closed about 0.40× (retail 0.47×)', 'IPOGuru (no timestamp)', '2026-12-11 17:00'],
-    ['atomberg', 'gmp', 'GMP eased to ₹60 (+47.2%) from ₹64; two trackers agree', 'IPOMarket, IPOWiz · unofficial', '2026-12-13 11:45'],
-    ['lalbaba', 'gmp', 'GMP ₹82 (+19.4%), one 13 Dec tracker', 'IPOMarket · unofficial', '2026-12-13 11:45'],
-    ['govindah', 'gmp', 'GMP ₹19–20 (+10.7%), two trackers', 'IPOMarket, Alphave · unofficial', '2026-12-13 11:45'],
-    ['fibe', 'stale', 'No GMP report on 13 Dec; last ₹4.25 (12 Dec) marked stale', 'Search', ASOF],
-    ['anjali', 'data', 'Size ₹1,225 Cr confirmed by a second outlet; price band still not announced', 'Goodreturns, Multibagg', ASOF]
+    ['fibe', 'data', 'Final day today (Mon 14 Dec); bidding closes 5 PM. Subscribed 0.38× so far', 'IPO360, Univest', '2026-12-11 17:00'],
+    ['lalbaba', 'conflict', 'Final day today. Subscription after Day 2 reported as 1.34×, 1.53× and 1.59×', 'Kotak Neo, IPOGuru, Univest', '2026-12-11 17:00'],
+    ['atomberg', 'gmp', 'GMP ₹60–65 (+47–51%): three trackers agree', 'IPOMarket, IPOWiz, Multibagg · unofficial', '2026-12-13 18:00'],
+    ['fibe', 'gmp', 'GMP ₹5 (+2.8%), one tracker; no longer stale', 'IPO360 · unofficial', '2026-12-14 08:00'],
+    ['atomberg', 'data', 'Day 2 today; OYO, Atomberg and Govindah close tomorrow (Tue 15 Dec)', 'Schedule', ASOF],
+    ['svatantra', 'stale', 'No GMP update since 12 Dec for Svatantra, Sillverton, Appl Containers', 'Search', ASOF]
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'fibe', at: ASOF, err: 'Weekend: fewer GMP updates. Only 1–2 trackers per IPO on 13 Dec (target 3); Fibe, Sillverton, Svatantra and Appl have no 13 Dec report', tries: 1, next: 'Retry at 8:00 AM Monday' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'fibe', at: ASOF, err: 'Only Atomberg reached 3 GMP sources; Lalbaba, OYO, Fibe single-source; Sillverton, Svatantra, Appl stale since 12 Dec', tries: 2, next: 'Retry at 8:00 PM' },
     { id: 'l5', job: 'subscription.eod', ipo: 'oyo', at: ASOF, err: 'Friday closing subscription only from one tracker without timestamp (IPOGuru); none found for Fibe or Govindah', tries: 3, next: 'Monday figures will supersede' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
