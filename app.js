@@ -228,6 +228,7 @@ function tierLegend() {
 /* GMP cross-check: compare the main report with every other report (gmp.alt) from a different source */
 function gmpCheck(ipo) {
   const n = ipo.gmp.now; if (n.v == null) return null;
+  if (n.st === 'conflict') return { k: 'differ', n: 0, t: 'Sources differ, see details' };
   if (n.st === 'stale') return { k: 'stale', n: 0, t: `Stale: last report ${fT(n.t)}` };
   const all = [n, ...(ipo.gmp.alt || [])].filter(r => r.v != null);
   const srcs = new Set(all.map(r => r.via || r.s)).size;
