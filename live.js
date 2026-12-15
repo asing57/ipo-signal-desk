@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 14 Dec 2026 20:05 IST (evening refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 15 Dec 2026 08:05 IST (morning refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-14 20:05';
+  const ASOF = '2026-12-15 08:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -48,6 +48,9 @@ window.LIVE = (() => {
     flick: { name: 'FlickOnClick', kind: 'GMP tracker, via web search', url: 'https://www.flickonclick.com/atomberg-ipo-gmp-today/' },
     indiatv: { name: 'India TV News', kind: 'Media report', url: 'https://www.indiatvnews.com/business/markets/atomberg-ipo-gmp-today-subscription-status-price-band-listing-date-and-details-investors-must-know-2026-12-14-1061794' },
     grlal: { name: 'Goodreturns (Lalbaba last day)', kind: 'Media report', url: 'https://www.goodreturns.in/news/lalbaba-engineering-ipo-last-day-gmp-signals-19-listing-gains-should-you-subscribe-or-avoid-1553561.html' },
+    inc42atom: { name: 'Inc42 (Atomberg Day 2)', kind: 'Media report', url: 'https://inc42.com/buzz/atomberg-ipo-issue-oversubscribed-9x-on-day-2-so-far/' },
+    hdfcatom: { name: 'HDFC Sky (Atomberg Day 2)', kind: 'Media report', url: 'https://hdfcsky.com/news/atomberg-technologies-ipo-subscription-status-day-2' },
+    ipowizoyo: { name: 'IPOWiz (OYO)', kind: 'GMP tracker, via web search', url: 'https://www.ipowiz.in/ipo/gmp/oyo-ipo' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -76,7 +79,7 @@ window.LIVE = (() => {
       size: F(1418.39, 'ipp', T, 'conflict', { note: 'IPO Premium shows ₹1,418.39 Cr; Business Today reports ₹1,418.81 Cr (fresh ₹750.42 Cr + OFS ₹668.39 Cr).' }),
       fresh: F(750.42, 'bt', '2026-12-10 09:00', 'estimated', { note: X1 }), ofs: F(668.39, 'bt', '2026-12-10 09:00', 'estimated', { note: X1 }),
       lead: 'Axis Capital and 3 others',
-      gmp: { now: G(5, 'ipo360', '2026-12-14 08:00', 179, 'IPO360 live page, as displayed 14 Dec morning.', 'IPOWatch showed ₹3–4 on 12–13 Dec (range, not counted).'), alt: [], hist: [['12 Dec 2:30 PM', 4.25], ['14 Dec 8:00 AM', 5]] },
+      gmp: { now: STALE(5, 'ipo360', '2026-12-14 08:00', 179, 'No GMP report for Fibe in the last 24 h.'), alt: [], hist: [['12 Dec 2:30 PM', 4.25], ['14 Dec 8:00 AM', 5]] },
       sub: { asof: '2026-12-14 17:00', s: 'kotakfibe', label: 'Final (Day 3 close)', st: 'estimated', rows: [['QIB', 7.37]], total: 2.73, note: 'Final-day report: 2.73× overall, QIB 7.37×. Single outlet for the closing figure. Monday afternoon exchange data (IUX24) had 1.49× (QIB 4.17×, NII 1.03×, retail 0.21×). Retail/NII closing figures not found. ' + NEEDSUB }
     }),
     base({
@@ -86,7 +89,7 @@ window.LIVE = (() => {
       size: F(967, 'ipp', T, 'verified', { note: X2 }),
       lead: 'IIFL Capital Services and 2 others',
       gmp: { now: G(95, 'ipomarket', '2026-12-14 19:32', 422, 'IPOMarket, 14 Dec 7:32 PM.', 'Reports on 14 Dec range widely from ₹63 (9:50 AM) to ₹95 (7:32 PM); Goodreturns cited about 19% on the last day. IPOTrack ₹82 undated, not counted.'), alt: [A(88, 'investorgain', '2026-12-14 15:37'), A(63, 'ipolytics', '2026-12-14 09:50')], hist: [['12 Dec 5:00 PM', 82], ['13 Dec 11:45 AM', 82], ['14 Dec 9:50 AM', 63], ['14 Dec 3:37 PM', 88], ['14 Dec 7:32 PM', 95]] },
-      sub: { asof: '2026-12-14 17:00', s: 'ipomarket', label: 'Final (Day 3 close)', st: 'conflict', rows: [['QIB', 77.51], ['NII', 49.03], ['Retail', 11.77]], total: 38.54, note: 'Closing figures disagree: IPOMarket 38.54× (QIB 77.51×, NII 49.03×, retail 11.77×) vs InvestorGain 50.10× (no timestamp). Day 2 close was 1.53–1.59×. ' + NEEDSUB }
+      sub: { asof: '2026-12-14 17:00', s: 'ipomarket', label: 'Final (Day 3 close)', st: 'conflict', rows: [['QIB', 77.51], ['NII', 49.03], ['Retail', 11.77]], total: 38.54, note: 'Day 2 close was 1.59× (HDFC Sky and Dhan agree: NII 2.83×, retail 1.97×, QIB 0.07×). Closing figures disagree: IPOMarket 38.54× (QIB 77.51×, NII 49.03×, retail 11.77×) vs InvestorGain 50.10× (no timestamp). No outlet with final category figures found yet. ' + NEEDSUB }
     }),
     base({
       id: 'oyo', name: 'Oravel Stays Ltd (OYO)', short: 'OYO (Oravel Stays)', sector: 'Travel and hospitality tech', board: 'Mainboard', exch: 'NSE, BSE',
@@ -97,7 +100,7 @@ window.LIVE = (() => {
       split: F({ QIB: 75, NII: 15, Retail: 10 }, 'trans', '2026-12-09 12:00', 'estimated', { note: 'Most sources give 75/15/10; one gives retail 15%, NII 10%. Confirm against RHP.' }),
       mcap: F(22957, 'trans', '2026-12-09 12:00', 'estimated', { note: 'Post-issue market cap at upper band, as reported. Not independently computed.' }),
       lead: 'Axis Capital and 7 others',
-      gmp: { now: G(0.5, 'ipomarket', '2026-12-14 12:00', 13, 'IPOMarket GMP table, 14 Dec.'), alt: [], hist: [['12 Dec 12:06 PM', 1], ['12 Dec 2:28 PM', 0.65], ['13 Dec 9:30 AM', 0.55], ['14 Dec', 0.5]] },
+      gmp: { now: G(0.4, 'ipowizoyo', '2026-12-14 18:00', 13, 'IPOWiz, 14 Dec (3.08% listing-gain estimate).'), alt: [A(0.5, 'ipomarket', '2026-12-14 12:00')], hist: [['12 Dec 12:06 PM', 1], ['12 Dec 2:28 PM', 0.65], ['13 Dec 9:30 AM', 0.55], ['14 Dec', 0.5], ['14 Dec evening', 0.4]] },
       sub: { asof: '2026-12-11 17:00', s: 'ipoguru', label: 'Day 1 close (Fri)', st: 'stale', rows: [['Retail', 0.47], ['Employee', 2.15]], total: 0.40, note: 'IPOGuru live table as of the weekend (no timestamp). Kotak Neo had 19% at 12:45 PM (employee 2.15×); another report gives 13% at 11:27 AM. Friday closing figure not found. ' + NEEDSUB }
     }),
     base({
@@ -108,7 +111,7 @@ window.LIVE = (() => {
       anchor: F(595.6, 'upstox', '2026-12-10 20:00', 'estimated', { note: '4.69 crore shares allotted to anchors at ₹127, as reported; amount computed.' }),
       lead: 'Avendus Capital and 2 others',
       gmp: { now: G(58, 'investorgain', '2026-12-14 17:37', 127, 'InvestorGain, 14 Dec 5:37 PM.'), alt: [A(62, 'flick', '2026-12-14 12:00'), A(65, 'ipomarket', '2026-12-14 12:00')], hist: [['12 Dec 8:08 AM', 50], ['12 Dec 3:45 PM', 64], ['13 Dec', 60], ['14 Dec 5:37 PM', 58]] },
-      sub: { asof: '2026-12-14 17:00', s: 'indiatv', label: 'Day 2 (Mon)', st: 'conflict', rows: [['QIB', 0.92], ['NII', 33.69]], total: 6.0, note: 'Day 2 totals disagree: 6.00× on one tracker, 10.30× in another report; NII 33.69×, QIB 0.92× on a live tracker. Closes Tuesday. ' + NEEDSUB }
+      sub: { asof: '2026-12-14 17:00', s: 'inc42atom', label: 'Day 2 close (Mon)', st: 'estimated', rows: [['QIB', 1.08], ['NII', 35.26], ['Retail', 30.47]], total: 16.79, note: 'Inc42: 16.79× at the end of Day 2. HDFC Sky: 15.70× at 5:04 PM (QIB 1.08×, NII 35.26×, retail 30.47×, categories shown). Chittorgarh-reported 15.61× at 4:24 PM as quoted by search. ScanX 8.69× is an earlier snapshot (not used). Final day today, closes 5 PM. ' + NEEDSUB }
     }),
     base({
       id: 'govindah', name: 'Govindah Nutrition Ltd', short: 'Govindah Nutrition', sector: 'Nutrition products', board: 'SME (BSE SME)', exch: 'BSE SME',
@@ -152,20 +155,19 @@ window.LIVE = (() => {
   an.size = F(1225, 'gr', '2026-12-12 09:00', 'verified', { note: 'Goodreturns and Multibagg agree on ₹1,225 Cr (fresh ₹925 Cr + OFS ₹300 Cr per Multibagg). Opening date 18 Dec is from one outlet; several trackers still show dates as not announced.' });
 
   const changes = [
-    ['lalbaba', 'conflict', 'Bidding closed: final subscription 38.54× (QIB 77.5×) on one tracker, 50.10× on another', 'IPOMarket, InvestorGain', '2026-12-14 17:00'],
-    ['fibe', 'sub', 'Bidding closed: final subscription 2.73× (QIB 7.37×), up from 0.38× after Day 2', 'Kotak Neo News', '2026-12-14 17:00'],
-    ['lalbaba', 'gmp', 'GMP jumped to ₹95 (+22.5%, now green) but trackers differ: ₹63–95 during the day', 'IPOMarket, InvestorGain, Ipolytics · unofficial', '2026-12-14 19:32'],
-    ['govindah', 'gmp', 'GMP up to ₹34 (+19.1%) from ₹19, single tracker', 'IPOMarket · unofficial', '2026-12-14 12:00'],
-    ['atomberg', 'gmp', 'GMP ₹58–65 (+46–51%): three trackers agree', 'InvestorGain, FlickOnClick, IPOMarket · unofficial', '2026-12-14 17:37'],
-    ['atomberg', 'conflict', 'Day 2 subscription reported as 6.00× and 10.30×; closes tomorrow', 'India TV, trackers', '2026-12-14 17:00'],
-    ['fibe', 'data', 'Allotment Tue 15 Dec; listing Thu 17 Dec (Fibe and Lalbaba)', 'Kotak Neo News', ASOF]
+    ['atomberg', 'sub', 'Day 2 closed about 16–17× (NII 35×, retail 30×, QIB 1.1×); last day today, closes 5 PM', 'Inc42, HDFC Sky', '2026-12-14 17:00'],
+    ['oyo', 'gmp', 'GMP eased to ₹0.40–0.50 (+3–4%); two trackers agree. Last day today', 'IPOWiz, IPOMarket · unofficial', '2026-12-14 18:00'],
+    ['govindah', 'data', 'Last day today (SME); GMP ₹34 single tracker', 'IPOMarket · unofficial', '2026-12-14 12:00'],
+    ['fibe', 'data', 'Allotment today (Tue 15 Dec) for Fibe and Lalbaba; listing Thu 17 Dec', 'Kotak Neo News', ASOF],
+    ['fibe', 'stale', 'No Fibe GMP report in the last 24 h; marked stale', 'Search', ASOF],
+    ['svatantra', 'data', 'Svatantra (₹104–110) and Sillverton (₹68–72) open tomorrow, Wed 16 Dec', 'Upstox, YourStory', '2026-12-12 18:00']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'fibe', at: ASOF, err: 'Lalbaba GMP spread ₹63–95 across trackers; Govindah and OYO single-source; Sillverton, Svatantra, Appl stale since 12 Dec', tries: 3, next: 'Retry at 8:00 AM' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'fibe', at: ASOF, err: 'Overnight: few new GMP reports. Govindah single-source; Fibe, Sillverton, Svatantra, Appl stale', tries: 4, next: 'Retry at 8:00 PM' },
     { id: 'l5', job: 'subscription.eod', ipo: 'oyo', at: ASOF, err: 'Final subscription: Fibe from one outlet only; Lalbaba trackers disagree (38.54× vs 50.10×); no NSE/BSE final data accessible', tries: 1, next: 'Exchange final figures needed for verification' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];

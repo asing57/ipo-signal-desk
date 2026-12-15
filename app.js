@@ -262,7 +262,7 @@ function vDashboard() {
   const await_ = L.filter(x => x.s.k === 'closed');
   const flags = D.ipos.reduce((n, i) => n + [i.band, i.lot, i.size, i.mcap, i.anchor, i.gmp.now].filter(f => ['stale', 'conflict', 'unavailable'].includes(f.st)).length, 0);
   const first = open[0];
-  const title = open.length ? `${words[open.length]} IPO${open.length > 1 ? 's' : ''} open now; ${first.i.short} closes ${WDL[pd(first.i.dates.close).getDay()]}` : 'No IPOs open today';
+  const title = open.length ? `${words[open.length]} IPO${open.length > 1 ? 's' : ''} open now; ${first.i.short} closes ${+pd(first.i.dates.close) === +TODAY ? 'today at 5 PM' : WDL[pd(first.i.dates.close).getDay()]}` : 'No IPOs open today';
   const pub = fw.pub;
   const shown = L.filter(x => (flt === 'all' || (flt === 'closed' ? ['closed', 'listed'].includes(x.s.k) : x.s.k === flt)) && (!q || (x.i.name + x.i.sector + x.i.board).toLowerCase().includes(q.toLowerCase())));
   const rows = shown.map(({ i, s }) => `
