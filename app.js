@@ -367,7 +367,7 @@ function vIpo(id) {
           <dt>Lead managers</dt><dd class="small">${esc(ipo.lead)}</dd>
           <dt>Registrar</dt><dd class="small">${esc(ipo.registrar)}</dd>
         </dl>
-        ${s.k === 'closed' ? `<div class="warn gr">Allotment is finalised on ${fD(pd(ipo.dates.allot))}. Check your status on the registrar's site with your own PAN; IPO Signal Desk never asks for your PAN.</div>` : ''}
+        ${s.k === 'closed' ? `<div class="warn gr">${ipo.dates.allot ? `Allotment is finalised on ${fD(pd(ipo.dates.allot))}.` : 'Allotment date not announced yet.'} Check your status on the registrar's site with your own PAN; IPO Signal Desk never asks for your PAN.</div>` : ''}
       </section>
       ${gmpCard(ipo)}
     </div>
