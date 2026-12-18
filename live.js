@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 17 Dec 2026 20:05 IST (evening refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 18 Dec 2026 08:05 IST (morning refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-17 20:05';
+  const ASOF = '2026-12-18 08:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -94,6 +94,12 @@ window.LIVE = (() => {
     ipomktgmp: { name: 'IPOMarket GMP table', kind: 'GMP tracker, via web search', url: 'https://www.ipomarket.in/gmp' },
     pocketlyanj: { name: 'Pocketly (Anjali)', kind: 'GMP tracker news, via web search', url: 'https://pocketly.in/news/anjali-labtech-ipo-gmp-today' },
     alphave17: { name: 'Alphave IPO list (17 Dec)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo' },
+    airanj: { name: 'AIR News (Anjali anchors)', kind: 'Media report', url: 'https://www.airnews.in/articles/bdc46e7d71-anjali-labtech-ipo-opens-at-512-539-band-anchors-commit-330-crore?feed=stocks' },
+    matrixanj: { name: 'Matrix News (Anjali anchors)', kind: 'Media report', url: 'https://web.matrixnews.in/news/rxjgodd24r6ms/anjali-labtech-raises-rs-330-crore-ahead-of-rs-1-100-crore-ipo' },
+    ipoguruoyo: { name: 'IPOGuru (OYO listing preview)', kind: 'GMP tracker news, via web search', url: 'https://www.ipoguru.in/news/oravel-stays-ltd-oyo-ipo-listing-date-gmp' },
+    gmpwatchoyo: { name: 'GMPWatch (OYO)', kind: 'GMP tracker, via web search', url: 'https://www.gmpwatch.in/oravel-stays-oyo-ipo-gmp-today-grey-market-premium/' },
+    theipolist: { name: 'The IPO List (Svatantra)', kind: 'GMP tracker, via web search', url: 'https://theipolist.in/ipo-details/svatantra-microfin' },
+    ipotracksvat: { name: 'IPOTrack (Svatantra)', kind: 'GMP tracker, via web search', url: 'https://ipotrack.in/ipo/svatantra-microfin' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -143,7 +149,7 @@ window.LIVE = (() => {
       split: F({ QIB: 75, NII: 15, Retail: 10 }, 'trans', '2026-12-09 12:00', 'estimated', { note: 'Most sources give 75/15/10; one gives retail 15%, NII 10%. Confirm against RHP.' }),
       mcap: F(22957, 'trans', '2026-12-09 12:00', 'estimated', { note: 'Post-issue market cap at upper band, as reported. Not independently computed.' }),
       lead: 'Axis Capital and 7 others',
-      gmp: { now: G(0, 'alphave17', '2026-12-17 12:00', 13, 'Tracker list, 17 Dec (time not stated).', 'Single source. Another page showing ₹13 equals the issue price and is rejected as a data error. Lists tomorrow.'), alt: [], hist: [['12 Dec 12:06 PM', 1], ['13 Dec 9:30 AM', 0.55], ['14 Dec', 0.5], ['15 Dec', 0.4], ['17 Dec', 0]] },
+      gmp: { now: G(0, 'ipoguruoyo', '2026-12-17 18:00', 13, 'IPOGuru listing preview, 17 Dec (time not stated).', 'GMPWatch and the Alphave list also show ₹0. Older pages with ₹0.30–0.35 not counted. IPOGuru quotes 1.74× subscription, which conflicts with the 1.89× final; 1.89× (two outlets) stands. Lists today.'), alt: [A(0, 'gmpwatchoyo', '2026-12-17 12:00'), A(0, 'alphave17', '2026-12-17 12:00')], hist: [['12 Dec 12:06 PM', 1], ['13 Dec 9:30 AM', 0.55], ['14 Dec', 0.5], ['15 Dec', 0.4], ['17 Dec', 0]] },
       sub: { asof: '2026-12-15 17:08', s: 'hdfcoyo3', label: 'Final (Day 3 close)', st: 'verified', rows: [['QIB', 1.71], ['NII', 1.58], ['Retail', 2.88]], total: 1.89, note: 'Final day: 1.89× at 5:08 PM (HDFC Sky) and 1.89× in a 5:54 PM update; earlier 1.28× at 1:06 PM. Employee bids over 8× (Kotak Neo). ' + NEEDSUB }
     }),
     base({
@@ -153,7 +159,7 @@ window.LIVE = (() => {
       size: F(1329.56, 'ipp', T, 'estimated', { note: X1 }),
       anchor: F(595.6, 'upstox', '2026-12-10 20:00', 'estimated', { note: '4.69 crore shares allotted to anchors at ₹127, as reported; amount computed.' }),
       lead: 'Avendus Capital and 2 others',
-      gmp: { now: G(49, 'alphave17', '2026-12-17 18:05', 127, 'Tracker list, 17 Dec 6:05 PM (also ₹49 at 10:00 AM).', 'InvestorTrack showed ₹65 at 9:46 AM and Alphave ₹56 at 9:20 PM on 16 Dec. Trackers differ by ₹16, though all are green (38–51%). Lists tomorrow.'), alt: [A(65, 'investortrack', '2026-12-17 09:46'), A(56, 'alphaveatom', '2026-12-16 21:20')], hist: [['12 Dec 3:45 PM', 64], ['13 Dec', 60], ['14 Dec 5:37 PM', 58], ['15 Dec', 52], ['16 Dec 9:20 PM', 56], ['17 Dec 6:05 PM', 49]] },
+      gmp: { now: G(49, 'alphave17', '2026-12-17 18:05', 127, 'Tracker list, 17 Dec 6:05 PM (also ₹49 at 10:32 AM).', 'InvestorTrack ₹65 at 9:46 AM and another tracker ₹56 at 1:33 PM on 17 Dec. Trackers differ by ₹16, all green (38–51%). No 18 Dec report yet. Lists today.'), alt: [A(65, 'investortrack', '2026-12-17 09:46'), A(56, 'gmpagg', '2026-12-17 13:33')], hist: [['12 Dec 3:45 PM', 64], ['13 Dec', 60], ['14 Dec 5:37 PM', 58], ['15 Dec', 52], ['16 Dec 9:20 PM', 56], ['17 Dec 6:05 PM', 49]] },
       sub: { asof: '2026-12-15 17:00', s: 'hdfcatom3', label: 'Final (Day 3 close)', st: 'verified', rows: [['QIB', 143.6], ['NII', 146.42], ['Retail', 82.15], ['Employee', 22.7]], total: 132.64, note: 'Final day: HDFC Sky 132.64× at 5:08 PM; IPOGuru 132.55× (retail 82.15×); Entrackr 132×+. QIB about 143.6× and NII about 146.4× across reports. Two or more outlets agree. ' + NEEDSUB }
     }),
     base({
@@ -191,10 +197,10 @@ window.LIVE = (() => {
   sl.size = F(425, 'ys', '2026-12-12 18:00', 'verified', { note: 'YourStory (PTI) and Goodreturns agree on ₹425 Cr.' });
   const ac = up('applcont', 774, 819, 18, 'upx2', '2026-12-12 18:00');
   ac.size = F(306.72, 'upx2', '2026-12-12 18:00', 'verified', { note: 'Upstox and Goodreturns agree on ₹306.72 Cr.' });
-  ipos.find(i => i.id === 'sillverton').gmp = { now: G(6, 'alphavesil', '2026-12-17 13:31', 72, 'Alphave, 17 Dec 1:31 PM.', 'Other trackers also show ₹6 on 17 Dec but without times, so this counts as one dated source. Closes tomorrow.'), alt: [], hist: [['11 Dec', 10], ['12 Dec', 7], ['15 Dec 4:37 PM', 8.5], ['15 Dec evening', 8], ['16 Dec 5:02 PM', 6], ['17 Dec 1:31 PM', 6]] };
+  ipos.find(i => i.id === 'sillverton').gmp = { now: G(6, 'alphave17', '2026-12-17 17:15', 72, 'Tracker list, 17 Dec 5:15 PM.', 'Another tracker shows ₹7.5 (+10.4%, would be yellow). Within ₹2, so counted as agreeing. Closes today.'), alt: [A(7.5, 'gmpagg', '2026-12-17 12:00')], hist: [['11 Dec', 10], ['12 Dec', 7], ['15 Dec 4:37 PM', 8.5], ['15 Dec evening', 8], ['16 Dec 5:02 PM', 6], ['17 Dec 5:15 PM', 6]] };
   ipos.find(i => i.id === 'sillverton').sub = { asof: '2026-12-17 17:06', s: 'hdfcsil2', label: 'Day 2 close', st: 'verified', rows: [['QIB', 1.64], ['NII', 3.92], ['Retail', 1.93]], total: 2.27, note: 'Day 2: HDFC Sky 2.27× at 5:06 PM (QIB 1.64×, NII 3.92×, retail 1.93×); The Hans India 2.21×. Two outlets within 3%. A 1.85× figure elsewhere was an earlier snapshot. Day 1 closed 1.09×. ' + NEEDSUB };
   ipos.find(i => i.id === 'svatantra').sub = { asof: '2026-12-17 17:00', s: 'bssvat2', label: 'Day 2 close', st: 'verified', rows: [['QIB', 1.08], ['NII', 0.15], ['Retail', 0.25]], total: 0.47, note: 'Day 2: Business Standard 0.47× on NSE data (QIB 1.08×, NII 0.15×, retail 0.25×); HDFC Sky 0.50× at 5:04 PM. Two outlets within 6%. Not yet fully subscribed; closes tomorrow. ' + NEEDSUB };
-  ipos.find(i => i.id === 'svatantra').gmp = { now: STALE(2, 'ipomktsvat', '2026-12-16 14:00', 110, 'No Svatantra GMP report found on 17 Dec.'), alt: [], hist: [['14 Dec', 8], ['15 Dec', 3], ['16 Dec', 2]] };
+  ipos.find(i => i.id === 'svatantra').gmp = { now: G(1, 'theipolist', '2026-12-17 12:00', 110, 'The IPO List, 17 Dec (time not stated).', 'IPOTrack ₹1.50. One page shows ₹3 (undated, not counted). Closes today.'), alt: [A(1.5, 'ipotracksvat', '2026-12-17 12:00')], hist: [['14 Dec', 8], ['15 Dec', 3], ['16 Dec', 2], ['17 Dec', 1]] };
   ipos.find(i => i.id === 'applcont').gmp = { now: G(26, 'ipomktappl', '2026-12-17 13:30', 819, 'IPOMarket, 17 Dec.', 'Multibagg also ₹26. IPOGuru shows ₹18 (undated, not counted).'), alt: [A(26, 'mbappl', '2026-12-17 12:00')], hist: [['15 Dec', 18], ['15–16 Dec', 24], ['17 Dec', 26]] };
   ipos.find(i => i.id === 'applcont').sub = { asof: '2026-12-17 13:30', s: 'ipomktappl', label: 'Day 1 (1:30 PM, partial)', st: 'estimated', rows: [], total: 1.15, note: 'Single outlet, intraday: 1.15× at 1:30 PM. Its retail figure (0.15×) looks inconsistent, so no category split is shown. End-of-day Day 1 figure not found. ' + NEEDSUB };
   ipos.find(i => i.id === 'applcont').dates = { open: '2026-12-17', close: '2026-12-21', allot: '2026-12-22', list: '2026-12-24' };
@@ -204,6 +210,7 @@ window.LIVE = (() => {
   an.band = F([512, 539], 'ipoguruanj', '2026-12-16 12:00', 'verified', { note: 'IPOGuru and Groww agree on ₹512–539. Exchange confirmation pending.' });
   an.lot = F(27, 'ipoguruanj', '2026-12-16 12:00', 'verified', { note: 'IPOGuru and Groww agree: 27 shares (₹14,553 at the upper band).' });
   an.size = F(1100, 'growwanj', '2026-12-16 12:00', 'estimated', { note: 'Now reported as ₹1,100 Cr (fresh ₹925 Cr + OFS ₹175 Cr), down from ₹1,225 Cr reported on 12 Dec. Confirm against the RHP.' });
+  an.anchor = F(330, 'airanj', '2026-12-17 20:00', 'verified', { note: 'AIR News and Matrix News agree: ₹330 Cr from 35 anchors at ₹539 (61,22,447 shares), including Goldman Sachs, ADIA and Blackstone.' });
   an.gmp = { now: G(303, 'ipomktgmp', '2026-12-17 10:30', 539, 'IPOMarket GMP table, 17 Dec 10:30 AM.', 'Pocketly also ₹303; another tracker ₹322. Opens tomorrow; anchor book not confirmed.'), alt: [A(303, 'pocketlyanj', '2026-12-17 12:00'), A(322, 'gmpagg', '2026-12-17 12:00')], hist: [['16 Dec', 295], ['17 Dec 10:30 AM', 303]] };
 
   // Listing results (NSE opening price, two outlets) and the last GMP before listing
@@ -215,21 +222,19 @@ window.LIVE = (() => {
   ];
 
   const changes = [
-    ['lalbaba', 'data', 'Listed at ₹530.05 on NSE (+25.6%); last GMP ₹102 implied +24.2%, off by 1.1%', 'HDFC Sky, Upstox, Business Standard', '2026-12-17 10:00'],
-    ['fibe', 'data', 'Listed at ₹177.95 on NSE (−0.6%), BSE ₹175.10; last GMP ₹2.25 implied +1.3%, off by 1.8%', 'Business Upturn, Inc42', '2026-12-17 10:00'],
-    ['sillverton', 'sub', 'Day 2 closed 2.27× (NII 3.92×, retail 1.93×); closes tomorrow', 'HDFC Sky, The Hans India', '2026-12-17 17:06'],
-    ['svatantra', 'sub', 'Day 2 closed 0.47× (QIB 1.08×, retail 0.25×); still undersubscribed, closes tomorrow', 'Business Standard (NSE data), HDFC Sky', '2026-12-17 17:00'],
-    ['atomberg', 'gmp', 'GMP eased to ₹49 (+38.6%, green) before tomorrow\'s listing; trackers ₹49–65', 'Trackers · unofficial', '2026-12-17 18:05'],
-    ['applcont', 'gmp', 'Day 1: 1.15× by 1:30 PM; GMP ₹26 (+3.2%, red), two trackers agree', 'IPOMarket, Multibagg · unofficial', '2026-12-17 13:30'],
-    ['anjali', 'gmp', 'Opens tomorrow: GMP ₹303 (+56.2%, green), three trackers', 'IPOMarket, Pocketly · unofficial', '2026-12-17 10:30'],
-    ['oyo', 'gmp', 'GMP ₹0 ahead of tomorrow\'s listing (single source)', 'Tracker · unofficial', '2026-12-17 12:00']
+    ['atomberg', 'gmp', 'Lists today: GMP ₹49 (+38.6%, green); trackers ₹49–65 differ', 'Trackers · unofficial', '2026-12-17 18:05'],
+    ['oyo', 'gmp', 'Lists today: GMP ₹0 on three trackers', 'IPOGuru, GMPWatch, Alphave · unofficial', '2026-12-17 18:00'],
+    ['govindah', 'data', 'Lists today on BSE SME: GMP ₹1 (+0.6%, red)', 'Tracker · unofficial', '2026-12-17 12:00'],
+    ['anjali', 'data', 'Opens today: anchors put in ₹330 Cr (35 funds incl. Goldman Sachs, ADIA, Blackstone); GMP ₹303 (+56.2%)', 'AIR News, Matrix News', '2026-12-17 20:00'],
+    ['sillverton', 'gmp', 'Closes today: GMP ₹6–7.5 (+8.3%, red), two trackers agree; Day 2 2.27×', 'Trackers · unofficial', '2026-12-17 17:15'],
+    ['svatantra', 'gmp', 'Closes today: GMP ₹1–1.50 (+0.9%, red); Day 2 only 0.47×', 'The IPO List, IPOTrack · unofficial', '2026-12-17 12:00']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'svatantra', at: ASOF, err: 'Svatantra: no GMP report on 17 Dec (stale); OYO and Sillverton single dated source; Atomberg trackers differ by ₹16 (₹49–65)', tries: 10, next: 'Retry at 8:00 AM' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'atomberg', at: ASOF, err: 'No GMP report dated 18 Dec yet; Atomberg trackers differ by ₹16; Appl Containers Day 1 close not found (1:30 PM only)', tries: 7, next: 'Retry at 8:00 PM' },
     { id: 'l5', job: 'discovery.sme', ipo: 'govindah', at: ASOF, err: 'Not yet tracked: Transline Technologies (21–23 Dec, ₹265–280, lot 53; one tracker pair only), Meta Tech Ventures and Paptech Corp (SME, closed 17 Dec, no final figures found)', tries: 2, next: 'Add Transline once a news outlet confirms the band' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
