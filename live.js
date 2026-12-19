@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 18 Dec 2026 20:05 IST (evening refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 19 Dec 2026 08:05 IST (morning refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-18 20:05';
+  const ASOF = '2026-12-19 08:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -115,6 +115,9 @@ window.LIVE = (() => {
     ipo360anj: { name: 'IPO360 (Anjali)', kind: 'GMP tracker, via web search', url: 'https://www.ipo360.in/company/anjali-labtech-limited-ipo' },
     upxnext: { name: 'Upstox (IPOs opening next week)', kind: 'Media report', url: 'https://upstox.com/news/market-news/ipo/upcoming-ipos-sagar-defence-ipo-krishna-buildspace-supreeet-chemicals-3-other-issues-to-open-in-dec-11-week-11-listings-scheduled/article-205287' },
     zerodhaipo: { name: 'Zerodha IPO calendar', kind: 'Broker IPO listing', url: 'https://zerodha.com/ipo/' },
+    ipogurusil: { name: 'IPOGuru (Sillverton final subscription)', kind: 'Tracker news, via web search', url: 'https://www.ipoguru.in/news/sillverton-industries-ipo-final-subscription' },
+    ipomasteranj: { name: 'IPOMaster (Anjali)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/anjali-labtech-ipo/gmp' },
+    ipocsup: { name: 'IPO Central (Supreet review)', kind: 'Third-party research', url: 'https://ipocentral.in/supreet-chemicals-ipo-review' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -212,11 +215,11 @@ window.LIVE = (() => {
   sl.size = F(425, 'ys', '2026-12-12 18:00', 'verified', { note: 'YourStory (PTI) and Goodreturns agree on ₹425 Cr.' });
   const ac = up('applcont', 774, 819, 18, 'upx2', '2026-12-12 18:00');
   ac.size = F(306.72, 'upx2', '2026-12-12 18:00', 'verified', { note: 'Upstox and Goodreturns agree on ₹306.72 Cr.' });
-  ipos.find(i => i.id === 'sillverton').gmp = { now: G(6, 'ipomarket', '2026-12-18 11:30', 72, 'IPOMarket, 18 Dec 11:30 AM.', 'Alphave list ₹6 at 5:15 PM on 17 Dec. Bidding closed today; lists 23 Dec.'), alt: [A(6, 'alphave17', '2026-12-17 17:15')], hist: [['11 Dec', 10], ['12 Dec', 7], ['15 Dec 4:37 PM', 8.5], ['15 Dec evening', 8], ['16 Dec 5:02 PM', 6], ['17 Dec 5:15 PM', 6], ['18 Dec 11:30 AM', 6]] };
-  ipos.find(i => i.id === 'sillverton').sub = { asof: '2026-12-18 17:00', s: 'zeesil', label: 'Day 3 (latest found; close not confirmed)', st: 'estimated', rows: [['QIB', 1.69], ['NII', 8.4], ['Retail', 4.09]], total: 4.35, note: 'Zee Business NSE table: 4.35× (bids 18.44 Cr shares vs 4.24 Cr offered; time not stated). India TV 2.88× and Chittorgarh 2.96× at 11:09 AM were earlier snapshots. Final close not confirmed by a second outlet. Day 2 was 2.27×. ' + NEEDSUB };
+  ipos.find(i => i.id === 'sillverton').gmp = { now: G(6, 'ipomarket', '2026-12-18 11:30', 72, 'IPOMarket, 18 Dec 11:30 AM.', 'Single report in the last 24 h. Lists 23 Dec.'), alt: [], hist: [['11 Dec', 10], ['12 Dec', 7], ['15 Dec 4:37 PM', 8.5], ['15 Dec evening', 8], ['16 Dec 5:02 PM', 6], ['17 Dec 5:15 PM', 6], ['18 Dec 11:30 AM', 6]] };
+  ipos.find(i => i.id === 'sillverton').sub = { asof: '2026-12-18 17:00', s: 'ipogurusil', label: 'Final (Day 3 close)', st: 'estimated', rows: [['NII', 16.18], ['Retail', 6.09]], total: 7.47, note: 'IPOGuru reports a final 7.47× (NII 16.18×, retail 6.09×; QIB not stated). Other reports are intraday: 5.78× at 3:10 PM (QIB 2.34×), Zee Business 4.35×, NewsBytes 3.81×. Only one outlet gives a full-close figure, so this is not verified. ' + NEEDSUB };
   ipos.find(i => i.id === 'svatantra').sub = { asof: '2026-12-18 17:00', s: 'reutsvat', label: 'Final (Day 3 close)', st: 'verified', rows: [['QIB', 2.53], ['NII', 0.45], ['Retail', 0.4]], total: 1.02, note: 'Final: Reuters reports bids for 14.59 Cr shares vs 14.28 Cr offered (about 1.02×; QIB 2.53×, NII 0.45×, retail 0.40×). NewsBytes 1.02×. Two outlets agree. Retail and NII undersubscribed. ' + NEEDSUB };
   ipos.find(i => i.id === 'svatantra').gmp = { now: STALE(1, 'theipolist', '2026-12-17 12:00', 110, 'No Svatantra GMP report found on 18 Dec.'), alt: [], hist: [['14 Dec', 8], ['15 Dec', 3], ['16 Dec', 2], ['17 Dec', 1]] };
-  ipos.find(i => i.id === 'applcont').gmp = { now: STALE(26, 'ipomktappl', '2026-12-17 13:30', 819, 'No Appl Containers GMP report found on 18 Dec.'), alt: [], hist: [['15 Dec', 18], ['15–16 Dec', 24], ['17 Dec', 26]] };
+  ipos.find(i => i.id === 'applcont').gmp = { now: G(26, 'ipomktappl', '2026-12-18 15:00', 819, 'IPOMarket, 18 Dec 3:00 PM.', 'Single source in the last 24 h; other pages show older ₹17–24. Closes Mon 21 Dec.'), alt: [], hist: [['15 Dec', 18], ['15–16 Dec', 24], ['17 Dec', 26], ['18 Dec', 26]] };
   ipos.find(i => i.id === 'applcont').sub = { asof: '2026-12-18 17:07', s: 'hdfcappl2', label: 'Day 2 close', st: 'estimated', rows: [['QIB', 10.71], ['NII', 0.71], ['Retail', 1.04]], total: 3.73, note: 'Day 2: HDFC Sky 3.73× at 5:07 PM (QIB 10.71×, NII 0.71×, retail 1.04×); another tracker quoted 3.74×. Day 1 closed 3.26× (HDFC Sky). One named outlet for the close. Closes Mon 21 Dec. ' + NEEDSUB };
   ipos.find(i => i.id === 'applcont').dates = { open: '2026-12-17', close: '2026-12-21', allot: '2026-12-22', list: '2026-12-24' };
   const an = ipos.find(i => i.id === 'anjali');
@@ -226,7 +229,7 @@ window.LIVE = (() => {
   an.lot = F(27, 'ipoguruanj', '2026-12-16 12:00', 'verified', { note: 'IPOGuru and Groww agree: 27 shares (₹14,553 at the upper band).' });
   an.size = F(1100, 'growwanj', '2026-12-16 12:00', 'estimated', { note: 'Now reported as ₹1,100 Cr (fresh ₹925 Cr + OFS ₹175 Cr), down from ₹1,225 Cr reported on 12 Dec. Confirm against the RHP.' });
   an.anchor = F(330, 'airanj', '2026-12-17 20:00', 'verified', { note: 'AIR News and Matrix News agree: ₹330 Cr from 35 anchors at ₹539 (61,22,447 shares), including Goldman Sachs, ADIA and Blackstone.' });
-  an.gmp = { now: G(303, 'ipomktgmp', '2026-12-18 12:00', 539, 'IPOMarket and most trackers, 18 Dec (time not stated).', 'The IPO List ₹307 and IPO360 ₹322 on 17 Dec (IPO360 shows a rise from ₹209 on 14 Dec).'), alt: [A(307, 'theipolist', '2026-12-17 12:00'), A(322, 'ipo360anj', '2026-12-17 12:00')], hist: [['14 Dec', 209], ['16 Dec', 295], ['17 Dec 10:30 AM', 303], ['18 Dec', 303]] };
+  an.gmp = { now: G(303, 'ipomktgmp', '2026-12-18 15:32', 539, 'IPOMarket, 18 Dec 3:32 PM.', 'IPOMaster ₹275 on 18 Dec. 17 Dec reports (₹307, ₹322) are now older than 24 h.'), alt: [A(275, 'ipomasteranj', '2026-12-18 12:00')], hist: [['14 Dec', 209], ['16 Dec', 295], ['17 Dec 10:30 AM', 303], ['18 Dec 3:32 PM', 303]] };
   an.sub = { asof: '2026-12-18 13:17', s: 'upxanj', label: 'Day 1 (1:17 PM)', st: 'verified', rows: [['NII', 3.1], ['Retail', 1.72]], total: 1.53, note: 'Day 1: Upstox 1.53× on NSE data at 1:17 PM (NII 3.10×, retail 1.72×; 2.29 Cr shares bid vs 1.50 Cr offered); Kotak Neo 1.54× at 1:15 PM. Two outlets agree. Day 1 close not yet found. Closes 22 Dec. ' + NEEDSUB };
 
   // Listing results (NSE opening price, two outlets) and the last GMP before listing
@@ -242,33 +245,34 @@ window.LIVE = (() => {
     ['OYO (Oravel Stays)', 'Mainboard', 13, 0, 13.5]
   ];
 
-  for (const [id, n] of [['krishna', 'Krishna Buildspace'], ['supreet', 'Supreet Chemicals']]) ipos.push(base({
-    id, name: n, short: n, sector: 'Not captured yet', board: 'Mainboard', exch: 'NSE, BSE',
+  const UPN = 'Bidding 22–24 Dec per Upstox and the Zerodha IPO calendar; band and lot from Upstox and trackers (single attributable outlet).';
+  for (const [id, n, sec, lo, hi, lot, sz, src] of [
+    ['sagar', 'Sagar Defence Engineering', 'Defence and unmanned systems', 93, 98, 153, null, 'upxnext'],
+    ['krishna', 'Krishna Buildspace', 'Real estate and construction services', 129, 136, 110, 134.64, 'upxnext'],
+    ['supreet', 'Supreet Chemicals', 'Specialty chemicals', 134, 142, 105, 400, 'ipocsup']
+  ]) ipos.push(base({
+    id, name: n, short: n, sector: sec, board: 'Mainboard', exch: 'NSE, BSE',
     dates: { open: '2026-12-22', close: '2026-12-24', allot: null, list: null },
-    band: NA('Price band not yet announced', 'Exchange notice or price-band advertisement'),
-    lot: NA('Set with the price band', 'Exchange notice'),
-    size: NA('Issue size not captured yet', 'RHP or exchange notice'),
-    lead: 'Not captured yet',
-    datesNote: 'Bidding 22–24 Dec per Upstox (opening next week) and the Zerodha IPO calendar.'
+    band: F([lo, hi], src, '2026-12-18 18:00', 'estimated', { note: UPN }),
+    lot: F(lot, src, '2026-12-18 18:00', 'estimated', { note: id === 'sagar' ? 'One aggregator lists 152 shares. Check the RHP.' : 'Single outlet so far.' }),
+    size: sz ? F(sz, src, '2026-12-18 18:00', 'estimated', { note: id === 'supreet' ? 'Pure fresh issue of ₹400 Cr (IPO Central).' : 'Single outlet so far.' }) : NA('Issue size not captured yet', 'RHP or exchange notice'),
+    lead: 'Not captured yet'
   }));
 
   const changes = [
-    ['atomberg', 'data', 'Listed at ₹166 on NSE (+30.7%); last GMP ₹49 implied +38.6%, listing came in 5.7% lower', 'India TV, Upstox', '2026-12-18 10:00'],
-    ['oyo', 'data', 'Listed at ₹13.50 (+3.85%); GMP ₹0 implied flat', 'HDFC Sky, Angel One, Groww', '2026-12-18 10:00'],
-    ['govindah', 'data', 'Listed at ₹142.40 on BSE SME (−20%) against GMP ₹1; one outlet so far', 'HDFC Sky', '2026-12-18 10:00'],
-    ['sillverton', 'sub', 'Bidding closed: 4.35× in the latest NSE table (NII 8.40×, retail 4.09×); final not confirmed', 'Zee Business', '2026-12-18 17:00'],
-    ['svatantra', 'sub', 'Bidding closed: final 1.02× (QIB 2.53×, retail 0.40×), just covered', 'Reuters, NewsBytes', '2026-12-18 17:00'],
-    ['anjali', 'sub', 'Day 1: 1.53× by 1:17 PM (NII 3.10×, retail 1.72×); GMP ₹303 (+56.2%, green), 3 trackers', 'Upstox, Kotak Neo', '2026-12-18 13:17'],
-    ['applcont', 'sub', 'Day 2 closed 3.73× (QIB 10.71×, retail 1.04×); closes Monday', 'HDFC Sky', '2026-12-18 17:07'],
-    ['krishna', 'data', 'Krishna Buildspace and Supreet Chemicals open 22–24 Dec; price bands not yet announced', 'Upstox, Zerodha', ASOF]
+    ['sillverton', 'sub', 'Final subscription reported at 7.47× (NII 16.18×, retail 6.09×), one outlet', 'IPOGuru', '2026-12-18 17:00'],
+    ['anjali', 'gmp', 'GMP ₹275–303 (+56.2%, green), two trackers agree; Day 1 1.53×', 'IPOMarket, IPOMaster · unofficial', '2026-12-18 15:32'],
+    ['applcont', 'gmp', 'GMP ₹26 (+3.2%, red), single source; closes Monday', 'IPOMarket · unofficial', '2026-12-18 15:00'],
+    ['sagar', 'data', 'Next week, 22–24 Dec: Sagar Defence ₹93–98, Krishna Buildspace ₹129–136, Supreet Chemicals ₹134–142', 'Upstox, IPO Central', '2026-12-18 18:00'],
+    ['govindah', 'data', 'Listing at ₹142.40 (−20%) still from one outlet only', 'HDFC Sky', '2026-12-18 10:00']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'svatantra', at: ASOF, err: 'No GMP report on 18 Dec for Svatantra or Appl Containers (stale); Govindah listing price from one outlet; Sillverton final close not confirmed', tries: 10, next: 'Retry at 8:00 AM' },
-    { id: 'l5', job: 'discovery', ipo: 'krishna', at: ASOF, err: 'Not yet tracked: Sagar Defence (dates unclear), Transline Technologies (21–23 Dec, trackers only), SME issues Ecofuel Systems, Maharaja Polyfab, Neptune Holidays', tries: 3, next: 'Add once two outlets confirm dates and band' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'applcont', at: ASOF, err: 'Weekend: few tracker updates. Appl Containers and Sillverton single source; Svatantra stale; no GMP yet for next week\'s three issues', tries: 6, next: 'Retry at 8:00 PM' },
+    { id: 'l5', job: 'discovery', ipo: 'sagar', at: ASOF, err: 'Next week\'s bands from one attributable outlet each; Transline (21–23 Dec) and SME issues Ecofuel Systems, Maharaja Polyfab, Neptune Holidays not yet tracked; Sillverton final from one outlet', tries: 4, next: 'Add once two outlets confirm' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
