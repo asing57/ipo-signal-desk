@@ -18,7 +18,7 @@
 
 Every refresh runs these checks before anything is published:
 
-1. **Find every IPO.** Search at least: "IPO open today", "upcoming IPO this week", "SME IPO this week", "IPO GMP today", "IPO listing today", "IPO allotment status today", plus one search per known IPO by name. An IPO is listed only if two independent outlets mention it, or one exchange notice (NSE/BSE/SEBI).
+1. **Find every IPO.** Search at least: "IPO open today", "upcoming IPO this week", "SME IPO this week", "IPO GMP today", "IPO listing today", "IPO allotment status today", plus one search per known IPO by name. Also search for the week's full IPO calendar (e.g. "upcoming IPOs this week <date> mainboard SME list") and compare every name in tracker GMP tables against the dataset; any open mainboard issue not in the dataset is added that refresh. (Added 20 Dec 2026 after three open issues were missed for three days.) An IPO is listed only if two independent outlets mention it, or one exchange notice (NSE/BSE/SEBI).
 2. **Issue facts (price band, lot, dates, size).** Need two independent outlets agreeing to be *verified*. One outlet only → *estimated*. Disagreement → *conflict*, show both.
 3. **GMP.** Collect GMP for each IPO from **at least 3 different articles/outlets** published in the last 24 hours (e.g. Upstox, Kotak Neo, Business Today, Goodreturns, Moneycontrol, Economic Times, Livemint, Business Standard, NDTV Profit, Financial Express, Zee Business, Inc42). Note which tracker each article quotes (IPO Premium, Chittorgarh, InvestorGain, IPO Watch…); two articles quoting the same tracker on the same day count as **one** source.
    - Main value = the most recent report; all others go into `gmp.alt` with outlet, quoted tracker (`via`) and time.

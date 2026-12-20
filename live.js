@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 19 Dec 2026 20:05 IST (evening refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 20 Dec 2026 08:05 IST (morning refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-19 20:05';
+  const ASOF = '2026-12-20 08:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -121,6 +121,14 @@ window.LIVE = (() => {
     ipomktanj: { name: 'IPOMarket (Anjali)', kind: 'GMP tracker, via web search', url: 'https://www.ipomarket.in/ipo/anjali-labtech-ipo' },
     ipomktup: { name: 'IPOMarket (upcoming IPOs)', kind: 'GMP tracker, via web search', url: 'https://www.ipomarket.in/ipo/upcoming' },
     alphavesvat: { name: 'Alphave (Svatantra)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo/svatantra-microfin/gmp' },
+    itvcarl: { name: 'India TV News (Carlsberg opens)', kind: 'Media report', url: 'https://www.indiatvnews.com/business/markets/carlsberg-india-ipo-opens-for-subscription-today-check-price-band-latest-gmp-and-other-details-2026-12-17-1062090' },
+    smccarl: { name: 'SMC Trade Online (Carlsberg review)', kind: 'Broker research', url: 'https://www.smctradeonline.com/blog/ipo/carlsberg-india-ipo-review' },
+    ipomktcarl: { name: 'IPOMarket (Carlsberg)', kind: 'GMP and subscription tracker, via web search', url: 'https://www.ipomarket.in/ipo/carlsberg-india-ipo' },
+    alphavecarl: { name: 'Alphave (Carlsberg)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo/carlsberg-india' },
+    ipomktpolo: { name: 'IPOMarket (Hotel Polo Towers)', kind: 'IPO tracker, via web search', url: 'https://www.ipomarket.in/ipo/hotel-polo-towers-ipo' },
+    ipobulpolo: { name: 'IPO Bulletin (Hotel Polo Towers)', kind: 'IPO tracker, via web search', url: 'https://ipobulletin.com/ipo/hotel-polo-towers-ipo' },
+    ipomktujin: { name: 'IPOMarket (Ujin Pharma)', kind: 'IPO tracker, via web search', url: 'https://www.ipomarket.in/ipo/ujin-pharma-ipo' },
+    mbujin: { name: 'Multibagg (Ujin Pharma)', kind: 'IPO tracker, via web search', url: 'https://www.multibagg.ai/ipo/ujin-pharma-MBIPO1288' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -267,20 +275,50 @@ window.LIVE = (() => {
   ipos.find(i => i.id === 'supreet').gmp = { now: G(7, 'ipomktup', '2026-12-19 12:00', 142, 'IPOMarket upcoming list, 19 Dec (time not stated).', 'Single source, before opening.'), alt: [], hist: [['19 Dec', 7]] };
   ipos.find(i => i.id === 'supreet').size = F(400, 'ipocsup', '2026-12-18 18:00', 'conflict', { note: 'IPO Central reports a pure fresh issue of ₹400 Cr; another tracker shows ₹423.88 Cr. Confirm against the RHP.' });
 
+  // Added 20 Dec: three mainboard issues open 17–21 Dec that earlier discovery searches missed
+  const D17 = { open: '2026-12-17', close: '2026-12-21', allot: '2026-12-22', list: '2026-12-24' };
+  ipos.push(base({
+    id: 'carlsberg', name: 'Carlsberg India Ltd', short: 'Carlsberg India', sector: 'Beverages (beer)', board: 'Mainboard', exch: 'NSE, BSE', dates: { ...D17 },
+    band: F([404, 425], 'itvcarl', '2026-12-17 09:00', 'verified', { note: 'India TV and SMC agree on ₹404–425.' }),
+    lot: F(35, 'smccarl', '2026-12-17 09:00', 'verified', { note: '35 shares (₹14,875 at the upper band); trackers agree.' }),
+    size: F(3672.8, 'ipomktcarl', '2026-12-19 12:00', 'estimated', { note: 'Entirely an offer for sale (no fresh issue). Single tracker for the exact size.' }),
+    fresh: F(0, 'ipomktcarl', '2026-12-19 12:00', 'estimated', { note: 'No fresh issue reported.' }),
+    lead: 'Not captured yet',
+    gmp: { now: G(90, 'alphavecarl', '2026-12-19 20:55', 425, 'Alphave, 19 Dec 8:55 PM.', 'Other trackers ₹91 and ₹88.50 on 19 Dec; IPOTrack headline ₹98 earlier (not counted, undated).'), alt: [A(91, 'ipomktcarl', '2026-12-19 12:00'), A(88.5, 'gmpagg', '2026-12-19 12:00')], hist: [['19 Dec', 90]] },
+    sub: { asof: '2026-12-18 17:00', s: 'ipomktcarl', label: 'Day 2 close', st: 'estimated', rows: [['QIB', 0.28], ['NII', 5.44], ['Retail', 2.15]], total: 2.32, note: 'Trackers report 2.32× after Day 2 (QIB 0.28×, NII 5.44×, retail 2.15×). One page still shows 1.68× (earlier). No news outlet figure yet. ' + NEEDSUB }
+  }));
+  ipos.push(base({
+    id: 'polo', name: 'Hotel Polo Towers Ltd', short: 'Hotel Polo Towers', sector: 'Hotels', board: 'Mainboard', exch: 'NSE, BSE', dates: { ...D17 },
+    band: F([255, 268], 'ipomktpolo', '2026-12-19 12:00', 'verified', { note: 'IPOMarket and IPO Bulletin agree on ₹255–268.' }),
+    lot: F(55, 'ipobulpolo', '2026-12-19 12:00', 'verified', { note: '55 shares (₹14,740); two trackers agree.' }),
+    size: F(430.74, 'ipomktpolo', '2026-12-19 12:00', 'conflict', { note: 'Sources give ₹430.74 Cr and ₹418 Cr. Confirm against the RHP.' }),
+    lead: 'Not captured yet',
+    sub: { asof: '2026-12-18 17:00', s: 'ipomktpolo', label: 'Day 2 close', st: 'estimated', rows: [], total: 0.09, note: 'Trackers show 0.06–0.09× after Day 2. Weak demand. No category split or news outlet figure. ' + NEEDSUB }
+  }));
+  ipos.push(base({
+    id: 'ujin', name: 'Ujin Pharma Ltd', short: 'Ujin Pharma', sector: 'Pharmaceuticals', board: 'Mainboard', exch: 'NSE, BSE', dates: { ...D17 },
+    band: F([145, 153], 'ipomktujin', '2026-12-19 12:00', 'verified', { note: 'IPOMarket and Multibagg agree on ₹145–153.' }),
+    lot: F(90, 'mbujin', '2026-12-19 12:00', 'estimated', { note: 'Minimum application 90 shares; single outlet.' }),
+    size: F(293, 'ipomktujin', '2026-12-19 12:00', 'estimated', { note: 'Fresh issue plus offer for sale; single outlet for the size.' }),
+    lead: 'Not captured yet',
+    gmp: { now: G(5.5, 'ipomktujin', '2026-12-19 12:00', 153, 'Tracker, 19 Dec (time not stated).', 'Single source.'), alt: [], hist: [['19 Dec', 5.5]] },
+    sub: { asof: '2026-12-18 17:00', s: 'ipomktujin', label: 'Day 2 close', st: 'estimated', rows: [], total: 1.41, note: 'One tracker 1.41×, another 1.15× (Day 2). Not cross-checked. ' + NEEDSUB }
+  }));
+
   const changes = [
-    ['anjali', 'gmp', 'GMP eased to ₹266 (+49.4%, still green) from ₹303; single tracker. Day 1 close reported 3.09× (one tracker)', 'IPOMarket · unofficial', '2026-12-19 19:02'],
-    ['applcont', 'gmp', 'GMP ₹24–26 (+2.9%, red), two trackers agree; closes Monday', 'IPOTrack, IPOMarket · unofficial', '2026-12-19 15:45'],
-    ['krishna', 'gmp', 'First GMP for next week: Krishna Buildspace ₹7 (+5.1%) and Supreet Chemicals ₹7 (+4.9%), both red, single source', 'IPOMarket · unofficial', '2026-12-19 12:00'],
-    ['supreet', 'conflict', 'Supreet issue size: ₹400 Cr vs ₹423.88 Cr across sources', 'IPO Central, tracker', '2026-12-18 18:00'],
-    ['sillverton', 'gmp', 'No weekend GMP for Sillverton or Svatantra; both shown as stale until Monday', 'Trackers', ASOF]
+    ['carlsberg', 'data', 'Added: Carlsberg India (₹404–425, ₹3,673 Cr OFS) open till Mon; 2.32× after Day 2; GMP ₹90 (+21.2%, green), 3 trackers agree', 'India TV, SMC, trackers', '2026-12-19 20:55'],
+    ['polo', 'data', 'Added: Hotel Polo Towers (₹255–268) open till Mon; only 0.09× after Day 2', 'IPOMarket, IPO Bulletin', '2026-12-19 12:00'],
+    ['ujin', 'data', 'Added: Ujin Pharma (₹145–153) open till Mon; 1.15–1.41× after Day 2; GMP ₹5.5 (red)', 'IPOMarket, Multibagg', '2026-12-19 12:00'],
+    ['anjali', 'gmp', 'GMP ₹266–275 (+49%, green); bidding resumes Monday, closes Tuesday', 'IPOMarket · unofficial', '2026-12-19 19:02'],
+    ['applcont', 'gmp', 'Closes Monday: GMP ₹24–26 (+2.9%, red), two trackers', 'IPOTrack, IPOMarket · unofficial', '2026-12-19 15:45']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'anjali', at: ASOF, err: 'Weekend: Anjali, Krishna, Supreet single tracker; Sillverton and Svatantra stale; no Sagar Defence GMP', tries: 6, next: 'Retry at 8:00 AM' },
-    { id: 'l5', job: 'discovery', ipo: 'sagar', at: ASOF, err: 'Next week\'s bands from one attributable outlet each; Transline (21–23 Dec) and SME issues Ecofuel Systems, Maharaja Polyfab, Neptune Holidays not yet tracked; Sillverton final from one outlet', tries: 4, next: 'Add once two outlets confirm' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'anjali', at: ASOF, err: 'Weekend: Anjali, Ujin, Krishna, Supreet single tracker; Sillverton, Svatantra stale; no GMP for Hotel Polo or Sagar Defence', tries: 6, next: 'Retry at 8:00 PM' },
+    { id: 'l5', job: 'discovery', ipo: 'carlsberg', at: ASOF, err: 'Discovery gap fixed: Carlsberg, Hotel Polo, Ujin (open since 17 Dec) were missed until today. Still not tracked: SME issues Apar Advertisers, Neptune Holidays, Ecofuel Systems, Maharaja Polyfab, Harit Industries; NDR InvIT (an InvIT, out of scope); Transline (now 28–30 Dec)', tries: 5, next: 'Wider weekly-calendar search each refresh' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
