@@ -23,7 +23,8 @@ const inr = (n, dp = 0) => Number(n).toLocaleString('en-IN', { maximumFractionDi
 const cr = n => `₹${inr(n, n < 100 ? 1 : 0)} Cr`;
 const pct = (x, dp = 1) => `${(x * 100).toFixed(dp)}%`;
 const times = x => `${x >= 100 ? inr(x, 0) : x < 0.1 ? x.toFixed(2) : x.toFixed(1)}×`;
-const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const words = new Proxy(WORDS, { get: (a, k) => (k in a ? a[k] : (/^\d+$/.test(k) ? String(k) : undefined)) }); // falls back to digits past twelve
 const nowStamp = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 /* ---------- state ---------- */
