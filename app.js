@@ -1022,7 +1022,7 @@ $('#modeline').innerHTML = MODE === 'sample'
     if (Date.now() - slot > 75 * 6e4 && NOW < slot - 30 * 6e4) {
       const el = document.createElement('div');
       el.className = 'stalebar late'; el.setAttribute('role', 'status');
-      el.innerHTML = `<div class="wrap"><b>Refresh delayed:</b> the ${new Date(slot).getUTCHours() === 2 ? '8:00 AM' : '8:00 PM'} update has not finished yet. You are seeing the ${fT(D.ASOF)} IST snapshot. A backup run retries automatically.</div>`;
+      el.innerHTML = `<div class="wrap"><b>Refresh delayed:</b> the ${new Date(slot).getUTCHours() === 2 ? '8:00 AM' : '8:00 PM'} update has not finished yet. You are seeing the ${fT(D.ASOF)} IST snapshot. The owner has been alerted automatically.</div>`;
       $('.sample').after(el);
     }
   }

@@ -1,11 +1,11 @@
 # Refresh runbook
 
-How a refresh of the live data is done, step by step. The 8 AM and 8 PM scheduled runs follow it, and so does the **backup run** at 8:40 AM / 8:40 PM IST, which only acts when the main run did not land. Data rules (what counts as verified, how GMP is cross-checked) are in [LIVE_DATA.md](LIVE_DATA.md); this file is the mechanics.
+How a refresh of the live data is done, step by step. The 8 AM and 8 PM scheduled runs follow it. A **watchdog** at 8:40 AM / 8:40 PM IST checks that the main run landed; if not, it alerts the owner and, when it has push access, runs the refresh itself as a backup. Data rules (what counts as verified, how GMP is cross-checked) are in [LIVE_DATA.md](LIVE_DATA.md); this file is the mechanics.
 
 ## 0. Did the main run already land? (backup run only)
 
 ```bash
-git pull -q && node tools/freshness.js
+git pull -q && GRACE_MIN=30 node tools/freshness.js
 ```
 
 `OK` means the snapshot covers the last scheduled slot: stop, change nothing, send nothing. `MISSED` means do the full refresh below and say "backup run" in the commit message and popup.

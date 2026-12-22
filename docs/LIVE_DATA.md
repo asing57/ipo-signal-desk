@@ -35,7 +35,7 @@ The task then updates `live.js`, republishes the app and pushes to GitHub. Step-
 
 ## Failover
 
-- **Backup run:** at 8:40 AM and 8:40 PM IST a separate scheduled session checks whether the main refresh landed (`tools/freshness.js`). If not, it runs the refresh itself, pushes to GitHub and sends the popup, and asks the main session to republish the shared page.
+- **Watchdog + backup run:** at 8:40 AM and 8:40 PM IST a separate scheduled session (independent of the main one) checks whether the main refresh landed (`GRACE_MIN=30 node tools/freshness.js`). If not, it sends a "⚠ refresh missed" popup; once the repository is added as a source of that routine (push access), it runs the full refresh itself instead.
 - **Watchdog:** a GitHub check at 9:15 AM and 9:15 PM IST fails (red) if the snapshot missed its slot, independent of Claude.
 - **On the page:** a "Refresh delayed" notice appears 75 minutes after a missed slot, and a red "Out of date" bar after 20 hours.
 - **If a refresh cannot finish**, the run sends a "⚠ refresh failed" popup instead of staying silent.
