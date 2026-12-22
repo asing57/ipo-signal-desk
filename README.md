@@ -29,6 +29,7 @@ Then open the printed URL. (Opening `index.html` directly works too, except the 
 ## Try this
 
 - Click any underlined number to see its source, retrieval time, status and raw record.
+- Open any IPO and scroll to **Allotment odds lab**: pick lots (1, max retail, min small HNI, min big HNI), add family PANs and drag the subscription slider to see your chance of getting shares.
 - Switch **Viewing as** to *Analyst*, edit the review framework, then switch to *Product owner* and publish it. Outcomes then appear for investors, and every change is in the audit trail.
 - Open **Data health** as an analyst and resolve the Kaveri Agro GMP conflict.
 - Change briefing settings and watch the WhatsApp preview update.

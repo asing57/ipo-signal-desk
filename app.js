@@ -376,10 +376,10 @@ function vIpo(id) {
       ${subCard(ipo)}
       ${reviewCard(ipo)}
     </div>
+    ${allotCard(ipo)}
     ${finCard(ipo, m)}
     ${summaryCard(ipo)}
-    <div class="grid g2 sec">
-      ${allotCard(ipo, m)}
+    <div class="sec">
       ${healthCard(ipo)}
     </div>
   </div>`;
@@ -492,18 +492,121 @@ function summaryCard(ipo) {
   </section>`;
 }
 
-function allotCard(ipo, m) {
-  if (m.retail == null) return `<section class="card"><header><h3>Retail allotment odds</h3></header><p class="na">Available once bidding starts.</p><p class="small mute">Uses the retail category subscription to estimate the chance that one application receives a lot.</p></section>`;
-  const p = Math.min(1, 1 / m.retail);
-  return `<section class="card"><header><h3>Retail allotment odds</h3><span class="chip">Rough estimate</span></header>
-    ${ipo.sub.st === 'stale' ? `<div class="warn am">Based on an out-of-date figure (${esc(ipo.sub.label)}). Final subscription will differ.</div>` : ''}
-    <p>${m.retail < 1 ? `Retail was ${times(m.retail)} subscribed (${esc(ipo.sub.label)}), so every valid application would get a lot if bidding ended now.` : `At ${times(m.retail)} retail subscription (${esc(ipo.sub.label)}), roughly <b>1 in ${Math.max(1, Math.round(m.retail))}</b> minimum applications would get a lot.`}</p>
-    <label class="field"><span>Separate applications in your family (one per PAN)</span><input type="number" id="pans" min="1" max="10" value="1" inputmode="numeric"></label>
-    <p class="big" id="odds" data-p="${p}">${pct(p, 0)}</p><p class="small mute" id="oddsl">Chance that at least one application is allotted.</p>
-    <p class="small mute">Assumes a lottery among oversubscribed minimum-lot applications. Real odds are often higher because many apply for several lots. Applying for more lots does not raise the retail lottery chance. ${ipo.board.startsWith('SME') ? 'SME rules differ.' : ''}</p>
+/* ---------- allotment odds lab ---------- */
+const RLIM = 200000, SLIM = 1000000, HYP = { r: 10, s: 25, b: 40 };
+const CATS = { r: ['Retail', 'up to ₹2 lakh'], s: ['Small HNI', '₹2–10 lakh'], b: ['Big HNI', '₹10 lakh+'] };
+let odds = { id: null, lots: 1, pans: 1, wx: {} };
+const fmtP = p => p >= 0.995 ? '100%' : p >= 0.1 ? pct(p, 0) : p >= 0.01 ? pct(p, 1) : pct(p, 2);
+const oneIn = p => p >= 0.995 ? 'Everyone who bids gets shares' : `About 1 in ${inr(Math.max(1, Math.round(1 / p)))}`;
+const amtS = a => a >= 1e7 ? `₹${(a / 1e7).toFixed(2)} Cr` : a >= 1e5 ? `₹${(a / 1e5).toFixed(2)} L` : a >= 1e3 ? `₹${(a / 1e3).toFixed(1)}K` : `₹${inr(a)}`;
+const lotsS = n => `${n} lot${n === 1 ? '' : 's'}`;
+const xToV = x => Math.max(0, Math.min(100, Math.log(Math.max(0.5, x) / 0.5) / Math.log(1000) * 100));
+const vToX = v => { const x = 0.5 * 1000 ** (v / 100); return x < 10 ? Math.round(x * 10) / 10 : Math.round(x); };
+function oddsBase(ipo) {
+  if (!ipo.band.v || !ipo.lot.v) return null;
+  const px = ipo.band.v[1], lot = ipo.lot.v, la = lot * px, sme = ipo.board.startsWith('SME');
+  const rMax = Math.max(1, Math.floor(RLIM / la)), sMin = rMax + 1, sMax = Math.max(sMin, Math.floor(SLIM / la)), bMin = sMax + 1;
+  const row = re => { const r = ipo.sub?.rows.find(r => re.test(r[0])); return r ? r[1] : null; };
+  const nii = row(/^NII$/i), sn = row(/^s(NII|HNI)|small/i), bn = row(/^b(NII|HNI)|big/i);
+  return { px, lot, la, sme, rMax, sMin, sMax, bMin, lmax: bMin + Math.ceil(bMin / 2), split: sn != null, label: ipo.sub?.label, st: ipo.sub?.st,
+    x: { r: row(/Retail|Individual/) ?? (ipo.sub?.total ?? null), s: sn ?? nii, b: bn ?? nii } };
+}
+const oddsCat = (b, n) => b.sme || n * b.la <= RLIM ? 'r' : n * b.la <= SLIM ? 's' : 'b';
+function oddsCalc(b, n, c = oddsCat(b, n)) {
+  const hyp = odds.wx[c] == null && b.x[c] == null, X = odds.wx[c] ?? b.x[c] ?? HYP[c];
+  const p = X <= 1 ? 1 : 1 / X, got = X <= 1 ? n : c === 'r' ? 1 : c === 's' ? b.sMin : b.bMin;
+  return { c, X, p, got, hyp, P: 1 - (1 - p) ** odds.pans };
+}
+function allotCard(ipo) {
+  if (odds.id !== ipo.id) odds = { id: ipo.id, lots: 1, pans: 1, wx: {} };
+  const b = oddsBase(ipo);
+  const head = `<header><h3>Allotment odds lab</h3><span class="chip" id="ol-chip">Estimate</span></header>`;
+  if (!b) return `<section class="card odds sec">${head}<p class="na">Needs the price band and lot size first. They usually come out 2–3 days before the issue opens.</p></section>`;
+  const step = (k, lab) => `<div class="stepper"><button data-${k}="-1" aria-label="${lab} fewer">−</button><output id="${k}-v"></output><button data-${k}="1" aria-label="${lab} more">+</button>`;
+  return `<section class="card odds sec" id="odds-lab">${head}
+    <p class="ol-sub">What is the chance you actually get shares? Pick how many lots you bid and how many people in your family apply.</p>
+    <div class="ol-grid"><div class="ol-ctls">
+      ${b.sme ? `<div class="warn gr">SME issue: individual investors bid one fixed minimum application set in the offer document, so this shows the chance for that one application. The lot tiers apply to mainboard IPOs.</div>` : `
+      <div class="ol-ctl"><div class="ol-lab"><span>Your investor category</span><span class="mute">set by how much you bid</span></div>
+        <div class="seg" role="group" aria-label="Investor category">${['r', 's', 'b'].map(c => `<button data-olc="${c}" aria-pressed="false">${CATS[c][0]}<small>${CATS[c][1]}</small></button>`).join('')}</div></div>
+      <div class="ol-ctl"><div class="ol-lab"><span>Lots you bid</span><span id="ol-amt" class="mute"></span></div>
+        ${step('ols', 'One lot')}<span class="small mute" id="ol-sh"></span></div>
+        <input type="range" class="ol-range" id="ol-lots" min="1" max="${b.lmax}" value="${odds.lots}" aria-label="Lots you bid"></div>`}
+      <div class="ol-ctl"><div class="ol-lab"><span>Family applications</span><span class="mute">one per PAN, same bid each</span></div>
+        ${step('olp', 'One application')}<span class="small mute" id="olp-t"></span></div></div>
+      <div class="ol-ctl"><div class="ol-lab"><span>Subscription in this category</span><b id="ol-xl"></b></div>
+        <input type="range" class="ol-range" id="ol-wx" min="0" max="100" step="0.5" aria-label="Subscription in this category, times">
+        <div class="ol-ticks" aria-hidden="true"><span>0.5×</span><span>5×</span><span>50×</span><span>500×</span></div>
+        <div class="small mute" id="ol-xs"></div></div>
+    </div><div id="ol-out" aria-live="polite"></div></div>
+    ${b.sme ? '' : `<h4 class="ol-h">Compare: 1 lot, ${lotsS(b.rMax)} or ${lotsS(b.sMin)}?</h4><div class="ol-sc" id="ol-sc"></div>`}
+    <details class="ol-how"><summary>How this is worked out</summary>
+      <p class="small">Mainboard IPO rules (SEBI): when a category is oversubscribed, allottees are picked by lottery. Each retail winner gets 1 lot. Each small-HNI winner gets the minimum small-HNI bid (${lotsS(b.sMin)} here) and each big-HNI winner the minimum big-HNI bid (${lotsS(b.bMin)}). So the chance is about 1 ÷ the category's subscription, and bidding above the category minimum does not raise it. If a category is undersubscribed, every valid bid gets the full amount.</p>
+      <p class="small">Lot tiers use the upper price band ₹${b.px} × ${b.lot} shares = ₹${inr(b.la)} a lot: retail up to ₹2 lakh (max ${lotsS(b.rMax)}), small HNI ₹2–10 lakh (${b.sMin}–${b.sMax} lots), big HNI from ${lotsS(b.bMin)}. ${b.split ? '' : 'Exchanges report the HNI (NII) category as one figure here, so small and big HNI both use the combined NII subscription.'} Real odds are usually a little better than shown, because many people bid above the minimum, so there are fewer applications than shares ÷ minimum. Family applications must be from different PANs; one PAN with two bids gets both rejected. Paper gain uses the unofficial GMP and is not a forecast. This is arithmetic, not advice.</p>
+    </details>
   </section>`;
 }
-
+function oddsOut(ipo, b, n, r) {
+  const k = odds.pans, g = ipo.gmp.now, s = stat(ipo);
+  const col = r.P >= 0.5 ? 'var(--green)' : r.P >= 0.1 ? 'var(--amber)' : 'var(--red)', C = 326.73;
+  const gain = g.st === 'unofficial' && g.v != null ? r.got * b.lot * g.v : null;
+  const per100 = r.P * 100, perS = per100 >= 99.5 ? 'all 100' : per100 < 1 ? `fewer than 1 (${per100.toFixed(1)})` : `about ${Math.round(per100)}`;
+  const tips = [];
+  const pr = oddsCalc(b, 1, 'r'), ps = oddsCalc(b, b.sMin, 's'), pb = oddsCalc(b, b.bMin, 'b');
+  if (r.hyp) tips.push(`<b>No bids yet</b>, so this is a what-if at ${times(r.X)}. Drag the subscription slider to try other demand levels.`);
+  if (r.X <= 1) tips.push(`<b>Undersubscribed${s.k === 'open' ? ' so far' : ''}:</b> every valid bid gets the full ${lotsS(n)}. ${s.k === 'open' ? 'This often changes on the last day.' : ''}`);
+  else if (r.c === 'r' && n > 1) { const m = Math.min(n, 10), q = 1 - (1 - r.p) ** m; tips.push(`<b>${lotsS(n)} blocks ${amtS(n * b.la)} but can win only 1 lot</b>, the same chance as bidding 1 lot. The same money as ${m} family applications of 1 lot each (different PANs) gives about <b>${fmtP(q)}</b>.`); }
+  else if (r.c === 'r' && !b.sme) tips.push(`Retail 1 lot: <b>${fmtP(pr.p)}</b>. Bidding ${lotsS(b.sMin)} (${amtS(b.sMin * b.la)}) moves you to small HNI: <b>${fmtP(ps.p)}</b>, and winners get ${lotsS(b.sMin)}.`);
+  else if (r.c === 's' && n > b.sMin) tips.push(`<b>Above ${lotsS(b.sMin)}, extra lots don't raise your chance.</b> Small-HNI winners get ${lotsS(b.sMin)}; the rest of your ${amtS(n * b.la)} is unblocked.`);
+  else if (r.c === 's') tips.push(`${lotsS(b.sMin)} is the smallest small-HNI bid. Chance <b>${fmtP(ps.p)}</b> vs <b>${fmtP(pr.p)}</b> for 1 retail lot.`);
+  else if (r.c === 'b' && n > b.bMin) tips.push(`<b>Above ${lotsS(b.bMin)}, extra lots don't raise your chance.</b> Big-HNI winners get ${lotsS(b.bMin)}.`);
+  else tips.push(`${lotsS(b.bMin)} (${amtS(b.bMin * b.la)}) is the smallest big-HNI bid. Chance <b>${fmtP(pb.p)}</b>.`);
+  if (k > 1 && r.X > 1) tips.push(`${k} family applications: 1 − (1 − ${fmtP(r.p)})<sup>${k}</sup> = <b>${fmtP(r.P)}</b> that at least one is allotted.`);
+  if (s.k === 'open' && !r.hyp) tips.push('Bidding is still open. The last day usually brings the most bids, so the odds tend to fall.');
+  if (s.k === 'up' && !r.hyp) tips.push('Bidding has not started.');
+  return `<div class="ol-res">
+      <div class="ol-gauge"><svg viewBox="0 0 120 120" class="ol-ring" aria-hidden="true"><circle cx="60" cy="60" r="52" class="ol-track"/><circle cx="60" cy="60" r="52" class="ol-arc" style="stroke:${col};stroke-dasharray:${Math.max(0.6, r.P * C).toFixed(1)} ${C}"/></svg>
+        <div><b>${fmtP(r.P)}</b><span>chance</span></div></div>
+      <div class="ol-what"><div class="small mute">${k > 1 ? `At least one of ${k} applications` : 'Your application'} · ${CATS[r.c][0]}</div>
+        <div class="ol-one">${oneIn(r.P)}</div>
+        <div class="small">${r.X <= 1 ? 'You get' : 'If allotted'}: <b>${lotsS(r.got)}</b> = ${inr(r.got * b.lot)} shares, ${amtS(r.got * b.la)}${gain != null ? `<br>Paper gain at GMP ₹${g.v}: <b>${gain >= 0 ? '+' : '−'}${amtS(Math.abs(gain))}</b> <span class="chip unoff">Unofficial</span>` : ''}</div></div>
+    </div>
+    <div class="ol-dots" role="img" aria-label="Out of 100 families like yours, ${perS} get shares">${Array.from({ length: 100 }, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, per100 - i)).toFixed(2)}"></i>`).join('')}</div>
+    <p class="small mute" style="margin:2px 0 0">Out of 100 families like yours, ${perS} get shares.</p>
+    <div class="ol-tip">${tips.slice(0, 3).map(t => `<p>${t}</p>`).join('')}</div>`;
+}
+function oddsSync() {
+  const box = $('#odds-lab'); if (!box) return;
+  const ipo = byId(odds.id), b = ipo && oddsBase(ipo); if (!b) return;
+  odds.lots = b.sme ? 1 : Math.max(1, Math.min(b.lmax, Math.round(odds.lots) || 1));
+  odds.pans = Math.max(1, Math.min(10, odds.pans));
+  const n = odds.lots, c = oddsCat(b, n), r = oddsCalc(b, n, c), live = b.x[c], ow = odds.wx[c] != null;
+  if (!b.sme) {
+    $('#ols-v').textContent = n; $('#ol-lots').value = n;
+    $('#ol-amt').textContent = `${amtS(n * b.la)} blocked`; $('#ol-sh').textContent = `${inr(n * b.lot)} shares`;
+    $$('[data-olc]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.olc === c)));
+  }
+  $('#olp-v').textContent = odds.pans; $('#olp-t').textContent = odds.pans > 1 ? `${amtS(odds.pans * n * b.la)} blocked in total` : '';
+  if (document.activeElement?.id !== 'ol-wx') $('#ol-wx').value = xToV(r.X);
+  $('#ol-xl').textContent = times(r.X);
+  $('#ol-xs').innerHTML = live == null ? 'No bids yet: drag to try a what-if.' : `${ow ? `What-if. Live figure ${times(live)}` : `Live: ${esc(b.label || '')}`}${b.st && b.st !== 'verified' ? ` (${b.st})` : ''}${!b.split && c !== 'r' ? ' · combined HNI figure' : ''}${ow ? ' · <button class="lnk" data-olr="1">Back to live</button>' : ''}`;
+  $('#ol-chip').textContent = r.hyp ? 'What-if' : ow ? 'What-if' : 'Live estimate';
+  $('#ol-chip').className = 'chip' + (r.hyp || ow ? ' unoff' : '');
+  $('#ol-out').innerHTML = oddsOut(ipo, b, n, r);
+  if (!b.sme) {
+    const seen = new Set(), list = [[1, 'Smallest bid'], [b.rMax, 'Max retail'], [b.sMin, 'Min small HNI'], [b.bMin, 'Min big HNI']].filter(([L]) => !seen.has(L) && seen.add(L));
+    $('#ol-sc').innerHTML = list.map(([L, k]) => { const q = oddsCalc(b, L); return `<button data-oll="${L}" aria-pressed="${L === n}"><span class="k">${k}</span><span><b>${lotsS(L)}</b> · ${amtS(L * b.la)}</span><span class="p" style="color:${q.P >= 0.5 ? 'var(--gdeep)' : q.P >= 0.1 ? 'var(--amber)' : 'var(--red)'}">${fmtP(q.P)}</span><span class="small mute">Wins ${lotsS(q.got)} if lucky</span></button>`; }).join('');
+  }
+}
+function oddsClick(el) {
+  const ipo = byId(odds.id), b = ipo && oddsBase(ipo); if (!b) return; const d = el.dataset;
+  if (d.ols) odds.lots += +d.ols;
+  if (d.olp) odds.pans += +d.olp;
+  if (d.oll) odds.lots = +d.oll;
+  if (d.olc) odds.lots = d.olc === 'r' ? (oddsCat(b, odds.lots) === 'r' ? odds.lots : 1) : d.olc === 's' ? b.sMin : b.bMin;
+  if (d.olr) delete odds.wx[oddsCat(b, odds.lots)];
+  oddsSync();
+}
 function fieldsOf(ipo) { return [['Price band', ipo.band], ['Lot size', ipo.lot], ['Issue size', ipo.size], ['Anchor allocation', ipo.anchor], ['Market cap', ipo.mcap], ['Peer P/E', ipo.peerPE], ['GMP', ipo.gmp.now], ['Subscription', ipo.sub ? { st: ipo.sub.st || 'verified', s: ipo.sub.s, t: ipo.sub.asof } : { st: 'unavailable' }], ['Financials', ipo.fin ? { st: 'verified', s: ipo.fin.s, t: ipo.fin.t } : { st: 'unavailable' }]]; }
 function healthCard(ipo) {
   return `<section class="card"><header><h3>Data health</h3><span class="src">Checked at snapshot ${fT(D.ASOF)}</span></header>
@@ -774,6 +877,7 @@ function render() {
   if (ro) ro.disconnect();
   ro = new ResizeObserver(() => $$('svg.spark').forEach(drawSpark));
   $$('svg.spark').forEach(s => ro.observe(s));
+  oddsSync();
 }
 function drawSpark(svg) {
   const h = sparks[+svg.dataset.k], W = svg.clientWidth, H = 120, pl = 8, pr = 8, pt = 22, pb = 22;
@@ -795,6 +899,7 @@ document.addEventListener('click', e => {
   const fl = t.closest('[data-flt]'); if (fl) { flt = fl.dataset.flt; return render(); }
   const ev = t.closest('[data-ev]'); if (ev) { const el = $('#ev-' + ev.dataset.ev); if (el) { $$('.ev-item.hl').forEach(x => x.classList.remove('hl')); el.classList.add('hl'); el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } return; }
   const jp = t.closest('[data-jump]'); if (jp) { e.preventDefault(); $('#' + jp.dataset.jump)?.scrollIntoView(); return; }
+  const ol = t.closest('[data-ols],[data-olp],[data-olc],[data-oll],[data-olr]'); if (ol) { oddsClick(ol); return; }
   const row = t.closest('tr.row,article.ipc'); if (row && !t.closest('a,button,input')) { location.hash = 'ipo-' + row.dataset.go; return; }
   if (t.id === 'b-save') { saveBrief(); return; }
   if (t.id === 'b-off') { brief.opt = false; sv('isd.brief', brief); toast('Briefing turned off. Opt-out logged.'); return render(); }
@@ -819,7 +924,8 @@ function saveBrief() {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { q = t.value; const pos = t.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }
-  if (t.id === 'pans') { const p = +$('#odds').dataset.p, n = Math.max(1, Math.min(10, +t.value || 1)); $('#odds').textContent = pct(1 - (1 - p) ** n, 0); $('#oddsl').textContent = n > 1 ? `Chance that at least one of ${n} applications is allotted.` : 'Chance that one application is allotted.'; }
+  if (t.id === 'ol-lots') { odds.lots = +t.value; oddsSync(); }
+  if (t.id === 'ol-wx') { const ipo = byId(odds.id), b = oddsBase(ipo); odds.wx[oddsCat(b, odds.lots)] = vToX(+t.value); oddsSync(); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
