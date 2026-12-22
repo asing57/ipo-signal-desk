@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 22 Dec 2026 08:05 IST (morning refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 22 Dec 2026 20:05 IST (evening refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-22 08:05';
+  const ASOF = '2026-12-22 20:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -160,6 +160,21 @@ window.LIVE = (() => {
     theipolistanj: { name: 'The IPO List (Anjali subscription)', kind: 'Subscription tracker, via web search', url: 'https://theipolist.in/ipo-details/anjali-labtech/subscription' },
     indmoneywk: { name: 'INDmoney (IPOs this week)', kind: 'Media report', url: 'https://www.indmoney.com/blog/ipo/upcoming-ipos-this-week-sagar-defence-supreet-chemicals-krishna-buildspace' },
     ipo360gmp: { name: 'IPO360 GMP table', kind: 'GMP tracker, via web search', url: 'https://www.ipo360.in/gmp' },
+    hdfcanj3: { name: 'HDFC Sky (Anjali final day)', kind: 'Media report', url: 'https://hdfcsky.com/news/anjali-labtech-ipo-subscription-status-day-3' },
+    cgviasearch: { name: 'Chittorgarh subscription page, as quoted in web search results (not fetched)', kind: 'Subscription tracker, quoted by search', url: 'https://www.chittorgarh.com/ipo_subscription/anjali-labtech-ipo/2786/' },
+    upxanj3: { name: 'Upstox (Anjali Day 3 intraday)', kind: 'Media report', url: 'https://upstox.com/news/market-news/ipo/anjali-labtech-ipo-subscribed-36-70-times-so-far-on-day-3-check-allotment-date-and-steps/article-205448/' },
+    hdfcsag1: { name: 'HDFC Sky (Sagar Defence Day 1)', kind: 'Media report', url: 'https://hdfcsky.com/news/sagar-defence-engineering-ipo-subscription-status-day-1' },
+    alphavesag: { name: 'Alphave (Sagar Defence)', kind: 'GMP and subscription tracker, via web search', url: 'https://www.alphave.in/ipo/sagar-defence-engineering' },
+    ipomktsag: { name: 'IPOMarket (Sagar Defence)', kind: 'GMP tracker, via web search', url: 'https://www.ipomarket.in/ipo/sagar-defence-engineering-ipo' },
+    flicksag: { name: 'FlickOnClick (Sagar Day 1)', kind: 'GMP tracker news, via web search', url: 'https://www.flickonclick.com/sagar-defence-ipo-day-1-retail-books-26-of-quota-gmp-slips-from-rs-28-to-rs-2-75/' },
+    hdfcsup1: { name: 'HDFC Sky (Supreet Day 1)', kind: 'Media report', url: 'https://hdfcsky.com/news/supreet-chemicals-ipo-subscription-status-day-1' },
+    ipomktsup: { name: 'IPOMarket (Supreet)', kind: 'GMP tracker, via web search', url: 'https://www.ipomarket.in/ipo/supreet-chemicals-ipo' },
+    ipomktkri: { name: 'IPOMarket (Krishna Buildspace)', kind: 'GMP tracker, via web search', url: 'https://www.ipomarket.in/ipo/krishna-buildspace-ipo' },
+    hdfcnep2: { name: 'HDFC Sky (Neptune Holidays Day 2)', kind: 'Media report', url: 'https://hdfcsky.com/news/neptune-holidays-ipo-subscription-status-day-2' },
+    alphave22: { name: 'Alphave IPO list (22 Dec)', kind: 'GMP and subscription tracker, via web search', url: 'https://www.alphave.in/ipo' },
+    ipomastercarl22: { name: 'IPOMaster (Carlsberg, 22 Dec)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/carlsberg-india-ipo/gmp' },
+    ipowatchcal: { name: 'IPOWatch (December IPO calendar)', kind: 'IPO calendar, via web search', url: 'https://ipowatch.in/ipo-news/upcoming-ipo-december-2026/' },
+    news24wk: { name: 'News24 (six IPOs this week)', kind: 'Media report', url: 'https://news24online.com/business/ipo/six-ipos-open-sagar-defence-supreet-chemicals/964718/' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -396,20 +411,35 @@ window.LIVE = (() => {
   IP('sillverton').sub.note = 'IPOGuru reports a final 7.47× (NII 16.18×, retail 6.09×); another tracker says 5.31× at close. Intraday reports: 5.78× at 3:10 PM, 4.35×, 3.81×. Final not confirmed by a second outlet. ' + NEEDSUB;
   IP('sillverton').sub.st = 'conflict';
 
+  // 22 Dec evening
+  IP('anjali').sub = { asof: '2026-12-22 17:32', s: 'hdfcanj3', label: 'Final (closed Tue 5 PM)', st: 'verified', rows: [['QIB', 238.53], ['NII', 127.41], ['Retail', 26.53]], total: 108.72, note: 'HDFC Sky 108.62× at 4:51 PM; Chittorgarh (as quoted by search, not fetched) 108.72× at 5:32 PM with QIB 238.53×, NII 127.41×, retail 26.53×. Two outlets within 0.1%. Earlier same-day figures (36.7×, 56.7×) were intraday. ' + NEEDSUB };
+  IP('anjali').gmp.now.note = 'Alphave, 21 Dec 8:05 PM. No fresh 22 Dec value found yet; due for refresh at 8 AM.';
+  IP('carlsberg').gmp = { now: G(98, 'ipomktcarl', '2026-12-22 18:32', 425, 'IPOMarket, 22 Dec 6:32 PM.', 'Alphave ₹93 (1:25 PM), IPOMaster ₹95 (22 Dec). Three trackers within ₹5, all green. IPO360 ₹108 and an IPOMaster page at ₹110 set aside as outliers. Lists Thu 24 Dec.'), alt: [A(93, 'alphavecarl', '2026-12-22 13:25'), A(95, 'ipomastercarl22', '2026-12-22 12:00')], hist: [['19 Dec', 90], ['20 Dec', 89], ['21 Dec', 96], ['22 Dec', 98]] };
+  IP('sagar').sub = { asof: '2026-12-22 16:58', s: 'hdfcsag1', label: 'Day 1 close (Tue)', st: 'estimated', rows: [['NII', 0.10], ['Retail', 0.43]], total: 0.11, note: 'HDFC Sky 0.11× at 4:58 PM; Alphave 0.06× at 12:52 PM (intraday). Final Day 1 total from one outlet. QIB not reported. ' + NEEDSUB };
+  IP('sagar').gmp = { now: G(2.75, 'flicksag', '2026-12-22 10:55', 98, 'FlickOnClick, 22 Dec 10:55 AM.', 'Same day: IPOMarket ₹3, Alphave ₹1. Three trackers within ₹2, all red. Down from about ₹28 on 17 Dec.'), alt: [A(3, 'ipomktsag', '2026-12-22 12:00'), A(1, 'alphavesag', '2026-12-22 12:00')], hist: [['20 Dec', 4.5], ['21 Dec', 3.75], ['22 Dec', 2.75]] };
+  IP('supreet').sub = { asof: '2026-12-22 17:04', s: 'hdfcsup1', label: 'Day 1 close (Tue)', st: 'estimated', rows: [['QIB', 1.42], ['NII', 0.68], ['Retail', 0.51]], total: 0.80, note: 'HDFC Sky 0.80× at 5:04 PM; another listing 0.757×. Within 6%, but the second outlet is unnamed in search, so kept as one source. ' + NEEDSUB };
+  IP('supreet').gmp = { now: G(15, 'ipomktsup', '2026-12-22 16:32', 142, 'IPOMarket, 22 Dec 4:32 PM.', 'Search summary says several trackers show about ₹15, but only one is named. Up from ₹10. +10.6%, just in yellow.'), alt: [], hist: [['19 Dec', 7], ['20 Dec', 10], ['21 Dec', 10], ['22 Dec', 15]] };
+  IP('krishna').gmp = { now: G(7, 'ipomktkri', '2026-12-22 12:00', 136, 'IPOMarket, 22 Dec.', 'Single source. Day 1 subscription reports conflict (0.02×, 0.10×, 0.53×), so none shown.'), alt: [], hist: [['21 Dec', 7], ['22 Dec', 7]] };
+  IP('neptune').sub = { asof: '2026-12-22 17:06', s: 'hdfcnep2', label: 'Day 2 close (Tue)', st: 'estimated', rows: [], total: 0.09, note: 'HDFC Sky 0.09× at 5:06 PM. Other trackers 0.02–0.03× earlier in the day. Closes Wed. ' + NEEDSUB };
+  IP('neptune').gmp = { now: G(0, 'alphave22', '2026-12-22 09:44', 72, 'Alphave, 22 Dec 9:44 AM.', 'Another tracker also shows 0%. Two agree, flat.'), alt: [A(0, 'gmpagg', '2026-12-22 12:00')], hist: [['22 Dec', 0]] };
+  IP('ecofuel').sub = { asof: '2026-12-22 17:04', s: 'alphave22', label: 'Day 2 close (Tue)', st: 'estimated', rows: [['QIB', 4.35], ['NII', 1.22], ['Retail', 0.76]], total: 0.97, note: '0.97× at 5:04 PM from one tracker; another shows 0.43× (earlier snapshot). Closes Wed. ' + NEEDSUB };
+  IP('ecofuel').gmp = { now: G(23, 'alphave22', '2026-12-22 16:45', 108, 'Tracker, 22 Dec 4:45 PM.', 'Other trackers still show ₹0. The two values conflict; treat with caution.'), alt: [A(0, 'gmpagg', '2026-12-22 12:00')], hist: [['21 Dec', 10], ['22 Dec', 23]] };
+  IP('ecofuel').gmp.now.st = 'conflict';
+
   const changes = [
-    ['anjali', 'sub', 'Closes today: 15.04× after Monday (NII 43×, retail 11.2×; QIB 0.22× so far), two outlets agree; GMP ₹245 (+45.5%, green)', 'ScanX, IPO Guide; Alphave', '2026-12-21 17:31'],
-    ['sagar', 'data', 'Opens today: Sagar Defence ₹93–98, ₹3,409.5 Cr (two outlets); GMP ₹3.50–4.25 (+3.8%, red), three trackers agree', 'INDmoney, The Reader; IPOMaster, Pocketly', '2026-12-21 12:00'],
-    ['supreet', 'gmp', 'Opens today: Supreet GMP ₹6.50–12 (+7.0%, red), trackers differ; Krishna ₹7 (red)', 'Alphave, IPOMaster · unofficial', '2026-12-21 15:30'],
-    ['carlsberg', 'gmp', 'Allotment today: GMP ₹87–107 across trackers, all green; lists Thursday', 'Trackers · unofficial', '2026-12-21 17:10'],
-    ['sillverton', 'conflict', 'Lists tomorrow: final subscription disputed (7.47× vs 5.31×); GMP ₹2', 'IPOGuru, tracker', '2026-12-21 15:30']
+    ['anjali', 'sub', 'Anjali Labtech closed at 108.7× (QIB 238.5×, NII 127.4×, retail 26.5×), two outlets agree; allotment Wed, lists 28 Dec', 'HDFC Sky; Chittorgarh as quoted by search', '2026-12-22 17:32'],
+    ['carlsberg', 'gmp', 'Carlsberg GMP ₹93–98 (+23%, green), three trackers agree; lists Thursday', 'IPOMarket, Alphave, IPOMaster · unofficial', '2026-12-22 18:32'],
+    ['supreet', 'sub', 'Supreet Day 1 0.80× (QIB 1.42×); GMP up to ₹15 (+10.6%, yellow), one named tracker', 'HDFC Sky; IPOMarket', '2026-12-22 17:04'],
+    ['sagar', 'sub', 'Sagar Defence Day 1 only 0.11× (retail 0.43×); GMP ₹1–3 (red), three trackers', 'HDFC Sky; FlickOnClick, IPOMarket, Alphave', '2026-12-22 16:58'],
+    ['ecofuel', 'conflict', 'Ecofuel Day 2 0.97×; GMP ₹23 on one tracker vs ₹0 on others (conflict). Neptune 0.09×, GMP ₹0', 'Trackers', '2026-12-22 17:06']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'carlsberg', at: ASOF, err: 'Carlsberg (₹87–107) and Supreet (₹6.50–12) trackers differ; Anjali, Krishna, Sillverton, Svatantra, Ecofuel single source; Neptune and Ecofuel Day 1 subscription not found', tries: 8, next: 'Retry at 8:00 PM' },
-    { id: 'l5', job: 'discovery', ipo: 'neptune', at: ASOF, err: 'Not yet tracked: Transline Technologies (28–30 Dec; IPOGuru GMP ₹18, band to confirm), SME issues Apar Advertisers, Maharaja Polyfab, Harit Industries. Dynamite News 5.54× Carlsberg figure rejected', tries: 7, next: 'Add Transline once band is confirmed by two outlets' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'ecofuel', at: ASOF, err: 'Ecofuel GMP conflict (₹23 vs ₹0); Supreet, Krishna single named source; Anjali, Sillverton, Svatantra no fresh 22 Dec GMP; Krishna Day 1 subscription reports conflict (0.02–0.53×)', tries: 9, next: 'Retry at 8:00 AM' },
+    { id: 'l5', job: 'discovery', ipo: 'neptune', at: ASOF, err: 'Not yet tracked: Transline Technologies (28–30 Dec, band to confirm); SME Maharaja Polyfab (22–24 Dec, ₹84 fixed per one calendar), Apar Advertisers (18–22 Dec, ₹71–75, now closed), Harit Industries (single calendar listing). Need a second outlet before adding.', tries: 3, next: 'Retry at 8:00 AM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
