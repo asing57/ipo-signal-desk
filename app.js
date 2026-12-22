@@ -494,6 +494,49 @@ function summaryCard(ipo) {
   </section>`;
 }
 
+/* ---------- about & disclaimer ---------- */
+function vAbout() {
+  const tr = trackStats(), L = window.LIVE;
+  return `<div class="wrap band about">
+    <h1>About IPO Signal Desk</h1>
+    <p class="lede-d">An evidence-first research desk for Indian IPOs. Every number shows where it came from and when, and nothing here tells you to buy or sell.</p>
+    <div class="grid g2 sec">
+      <section class="card"><h3>Where the data comes from</h3>
+        <ul class="list small">
+          <li>Twice a day (8:00 AM and 8:00 PM IST) an automated job searches public news and IPO-tracker reports: Upstox, HDFC Sky, Kotak Neo, Business Standard, Moneycontrol, IPO tracker sites and similar.</li>
+          <li>Sites that disallow automated access (for example Chittorgarh and IPO Premium) are never fetched. Their figures appear only when another outlet quotes them, and say so.</li>
+          <li>Exchange (NSE/BSE) feeds are licensed, so subscription comes from outlets that quote exchange data, with the time it was taken.</li>
+          <li>Latest snapshot: <b>${L ? fT(L.ASOF) + ' IST' : 'not loaded'}</b>.</li>
+        </ul></section>
+      <section class="card"><h3>How it is checked</h3>
+        <ul class="list small">
+          <li><b>Issue facts</b> (price band, lot, dates, size) are marked verified only when two independent outlets agree.</li>
+          <li><b>GMP</b> needs reports from several trackers in the last 24 hours. Agreement, disagreement or a single source is shown on every figure. Anything older than 24 hours is marked stale automatically.</li>
+          <li>Before every update an automated validator checks dates, sources, freshness and consistency, and a test suite renders every page on phone and desktop. A failing check blocks publishing.</li>
+          <li>A watchdog checks each scheduled update landed and alerts the owner if not; the page itself warns you when data is late.</li>
+        </ul></section>
+      <section class="card"><h3>How reliable is it?</h3>
+        <p class="small">GMP is judged by its record: across ${tr.n} live listing${tr.n === 1 ? '' : 's'} so far, the last GMP landed within 10% of the listing price ${tr.w10} time${tr.w10 === 1 ? '' : 's'}, with an average miss of ${tr.mae.toFixed(1)}%. That is far too few listings to rely on; the record grows each listing day.</p>
+        <p class="small"><a href="#track-record">GMP track record</a> · <a href="#data-health">Data health: open issues and gaps</a></p>
+        <div class="legend small"><span><i class="dot d-verified"></i> verified: two sources agree</span><span><i class="dot d-estimated"></i> estimated: one source</span><span><i class="dot d-unofficial"></i> unofficial: grey market</span><span><i class="dot d-stale"></i> stale: too old</span><span><i class="dot d-conflict"></i> conflict: sources disagree</span><span><i class="dot d-unavailable"></i> not available yet</span></div></section>
+      <section class="card"><h3>Your privacy</h3>
+        <ul class="list small">
+          <li>No login, no ads, no analytics or tracking.</li>
+          <li>Your watchlist and settings stay in this browser only (local storage). Nothing is sent to a server.</li>
+          <li>We never ask for your PAN, demat or bank details. Allotment checks open the official registrar or exchange site, where you enter them yourself.</li>
+          <li>Phone alerts are opt-in through the free ntfy app.</li>
+        </ul></section>
+    </div>
+    <section class="card sec warnbox"><h3>Important: not investment advice</h3>
+      <p class="small">IPO Signal Desk is an information and research tool. It is <b>not registered with SEBI</b> as an investment adviser or research analyst and does not give buy, sell or hold recommendations or personalised advice. Labels such as "Strong GMP" describe the reported grey-market premium only; they are not a recommendation.</p>
+      <p class="small">The grey market is unofficial and unregulated; SEBI has cautioned investors against relying on it. GMP can change quickly, be thin or manipulated, and often differs from the listing price. Allotment odds are arithmetic estimates, not guarantees. Data is compiled automatically from public reports and may be delayed, incomplete or wrong.</p>
+      <p class="small">Before investing, read the offer document (RHP) on the SEBI, NSE or BSE website and consult a SEBI-registered investment adviser.</p></section>
+    <section class="card sec"><h3>Open source and corrections</h3>
+      <p class="small">The code, data rules and every change are public on GitHub. Spotted a wrong number? Please report it with a link to the correct source.</p>
+      <p><a class="btn" href="https://github.com/asing57/ipo-signal-desk" target="_blank" rel="noopener">Source code ↗</a> <a class="btn" href="https://github.com/asing57/ipo-signal-desk/issues/new?title=Data%20correction%3A%20&body=IPO%3A%0AField%3A%0AShown%3A%0ACorrect%20value%3A%0ASource%20link%3A" target="_blank" rel="noopener">Report an error ↗</a></p></section>
+  </div>`;
+}
+
 /* ---------- calendar export ---------- */
 const ymd = s => s.slice(0, 10).replace(/-/g, '');
 const nextDay = s => { const d = pd(s); d.setDate(d.getDate() + 1); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
@@ -928,7 +971,7 @@ let ro = null;
 function render() {
   P = []; sparks = [];
   const r = route();
-  const v = r.startsWith('ipo-') ? vIpo(r.slice(4)) : ({ dashboard: vDashboard, watchlist: vWatch, briefing: vBrief, 'track-record': vTrack, framework: vFramework, 'data-health': vHealth, blueprint: vBlueprint }[r] || vDashboard)();
+  const v = r.startsWith('ipo-') ? vIpo(r.slice(4)) : ({ dashboard: vDashboard, watchlist: vWatch, briefing: vBrief, 'track-record': vTrack, framework: vFramework, 'data-health': vHealth, blueprint: vBlueprint, about: vAbout }[r] || vDashboard)();
   $('#view').innerHTML = v;
   $$('nav a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + r || (r.startsWith('ipo-') && a.getAttribute('href') === '#dashboard') ? 'page' : 'false'));
   const ipo = r.startsWith('ipo-') ? byId(r.slice(4)) : null;
@@ -1009,7 +1052,7 @@ window.addEventListener('hashchange', () => { closeDrawer(); render(); window.sc
 $('#role').value = role;
 $('#modeline').innerHTML = MODE === 'sample'
   ? `<b>Demo data.</b> Fictional companies, snapshot ${fT(D.ASOF)} IST. Not investment advice. <button class="btn" id="mode-sw" style="min-height:32px;padding:0 10px;font-size:13px">Switch to live data</button>`
-  : `<b>Live snapshot ${fT(D.ASOF)} IST.</b> Real IPOs compiled from IPO Premium and media reports; not yet exchange-verified. Not investment advice. <button class="btn" id="mode-sw" style="min-height:32px;padding:0 10px;font-size:13px">Switch to demo data</button>`;
+  : `<b>Live snapshot ${fT(D.ASOF)} IST.</b> Real IPOs from public news and tracker reports, cross-checked; not exchange-verified. Not investment advice. <a href="#about">How it works</a> <button class="btn" id="mode-sw" style="min-height:32px;padding:0 10px;font-size:13px">Switch to demo data</button>`;
 { // stale-snapshot guard: dates on the page are counted from the snapshot, so warn loudly if it is old
   const hrs = (Date.now() - NOW) / 36e5;
   if (MODE !== 'sample' && hrs > 20) {

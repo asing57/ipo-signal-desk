@@ -34,7 +34,7 @@ const F = m => { fails.push(m); console.log('FAIL ' + m); };
     if (mode === 'live' && await p.$('.stalebar')) F(`${tag}: stale banner shown 5 minutes after the snapshot`);
     const D = mode === 'live' ? 'LIVE' : 'SAMPLE';
     const ipos = await p.evaluate(k => window[k].ipos.map(i => ({ id: i.id, lab: !!(i.band.v && i.lot.v), sme: i.board.startsWith('SME') })), D);
-    const routes = ['dashboard', ...ipos.map(i => 'ipo-' + i.id), 'watchlist', 'briefing', 'track-record', 'framework', 'data-health', 'blueprint'];
+    const routes = ['dashboard', ...ipos.map(i => 'ipo-' + i.id), 'watchlist', 'briefing', 'track-record', 'framework', 'data-health', 'blueprint', 'about'];
     let worst = 0, worstR = '';
     for (const r of routes) {
       const ms = await p.evaluate(async h => { const s = performance.now(); location.hash = h; await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res))); return performance.now() - s; }, r);
