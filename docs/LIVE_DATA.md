@@ -29,7 +29,16 @@ Every refresh runs these checks before anything is published:
 5. **Listing results.** Listing price needs two outlets (or the exchange) before it enters the GMP track record.
 6. **Sanity checks before publishing.** Dates in order (open ≤ close < allotment < listing); lot × upper band = minimum investment; no IPO shown as open after its close date; no value without a source and time. Any failure → mark the value *conflict/stale* and list it on the Data health page, never guess.
 7. **Daily GMP accuracy record.** On each listing, compare the last GMP with the actual listing price and add it to the track record, so users see how reliable GMP has been.
-4. The task updates `live.js`, republishes the app and pushes to GitHub.
+8. **Automated checks.** `node tools/validate.js` enforces these rules in code (dates, sources, GMP age, subscription consistency, listings, no private topic in the repo) and `node tests/e2e.js` renders every page on phone and desktop. Both must pass before publishing; GitHub runs them again on every push.
+
+The task then updates `live.js`, republishes the app and pushes to GitHub. Step-by-step mechanics: [REFRESH_RUNBOOK.md](REFRESH_RUNBOOK.md).
+
+## Failover
+
+- **Backup run:** at 8:40 AM and 8:40 PM IST a separate scheduled session checks whether the main refresh landed (`tools/freshness.js`). If not, it runs the refresh itself, pushes to GitHub and sends the popup, and asks the main session to republish the shared page.
+- **Watchdog:** a GitHub check at 9:15 AM and 9:15 PM IST fails (red) if the snapshot missed its slot, independent of Claude.
+- **On the page:** a "Refresh delayed" notice appears 75 minutes after a missed slot, and a red "Out of date" bar after 20 hours.
+- **If a refresh cannot finish**, the run sends a "⚠ refresh failed" popup instead of staying silent.
 
 ## Known gaps
 
