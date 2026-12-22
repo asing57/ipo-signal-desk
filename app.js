@@ -93,12 +93,12 @@ const ST = {
 };
 function V(f, text, label, ipo) {
   const i = P.push({ f, text, label, ipo }) - 1;
-  if (!f || f.st === 'unavailable') return `<button class="v" data-i="${i}" aria-label="${esc(label)}: unavailable, show details"><span class="na">${esc(f?.short || 'Unavailable')}</span><i class="dot d-unavailable"></i></button>`;
-  return `<button class="v" data-i="${i}" aria-label="${esc(label)}: ${esc(text)}, ${f.st}, show source"><span>${esc(text)}</span><i class="dot d-${f.st}"></i></button>`;
+  if (!f || f.st === 'unavailable') return `<button class="v" data-i="${i}" aria-label="${esc(f?.short || 'Unavailable')}: ${esc(label)}, show details"><span class="na">${esc(f?.short || 'Unavailable')}</span><i class="dot d-unavailable"></i></button>`;
+  return `<button class="v" data-i="${i}" aria-label="${esc(text)}: ${esc(label)}, ${f.st}, show source"><span>${esc(text)}</span><i class="dot d-${f.st}"></i></button>`;
 }
 function Vcalc(text, label, ipo, inputs, note, st = 'estimated') {
   const i = P.push({ f: { st, s: 'calc', t: D.ASOF, note }, text, label, ipo, inputs }) - 1;
-  return `<button class="v" data-i="${i}" aria-label="${esc(label)}: ${esc(text)}, show inputs"><span>${esc(text)}</span><i class="dot d-${st}"></i></button>`;
+  return `<button class="v" data-i="${i}" aria-label="${esc(text)}: ${esc(label)}, show inputs"><span>${esc(text)}</span><i class="dot d-${st}"></i></button>`;
 }
 const srcLink = id => { const s = D.sources[id]; if (!s) return ''; return s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name); };
 
@@ -803,7 +803,7 @@ function vBrief() {
         <div class="pill-row"><button class="btn pri" id="b-save">Save preferences</button><button class="btn" disabled title="Needs WhatsApp Business Platform connection">Send test message</button>${brief.opt ? '<button class="btn" id="b-off">Turn off briefing</button>' : ''}</div>
         <p class="small mute" style="margin-top:10px">Next briefing: ${brief.opt ? `${brief.time} ${tzs.find(t => t[0] === brief.tz)[1]}, ${brief.freq === 'daily' ? 'tomorrow' : brief.freq === 'weekdays' ? 'Monday' : 'next day with an open IPO'}` : 'none (not opted in)'}.</p>
       </section>
-      <section aria-label="Message preview"><div class="phone"><div class="bar0"><i>ISD</i>IPO Signal Desk<span style="margin-left:auto;font-weight:400;font-size:12px;opacity:.8">Business account</span></div><div class="msgs"><div class="bub" id="bub">${waFmt(briefText())}<span class="ts">${brief.time}</span></div></div></div><p class="small mute" style="text-align:center">Live preview from current data and your settings.</p></section>
+      <section aria-label="Message preview"><div class="phone"><div class="bar0"><i>ISD</i>IPO Signal Desk<span style="margin-left:auto;font-weight:400;font-size:12px;opacity:.8">Business account</span></div><div class="msgs" tabindex="0" aria-label="Message preview, scrollable"><div class="bub" id="bub">${waFmt(briefText())}<span class="ts">${brief.time}</span></div></div></div><p class="small mute" style="text-align:center">Live preview from current data and your settings.</p></section>
     </div>
     <div class="grid g2 sec">
       <section class="card"><h3>Delivery history</h3><div class="scroll"><table class="stack"><thead><tr><th>Scheduled</th><th>Message</th><th>Status</th></tr></thead><tbody>${D.deliveries.map(r => `<tr><td>${fT(r[0])}</td><td>${r[1]}${r[3] ? `<div class="src">${esc(r[3])}</div>` : ''}</td><td><span class="chip ${r[2] === 'failed' ? 'closed' : r[2] === 'read' ? '' : 'up'}">${r[2]}</span></td></tr>`).join('')}</tbody></table></div><p class="small mute">Sample history. In production, statuses come from provider delivery callbacks (sent, delivered, read, failed).</p></section>
@@ -925,7 +925,7 @@ function vHealth() {
     </div>
     <section class="card sec"><header><h3>Field coverage</h3><span class="src">Status of each key field by IPO</span></header>
       <div class="scroll"><table class="matrix"><thead><tr><th>IPO</th>${fields.map(f => `<th class="small">${f}</th>`).join('')}</tr></thead><tbody>
-      ${D.ipos.map(i => `<tr><td><a href="#ipo-${i.id}">${esc(i.short)}</a></td>${fieldsOf(i).map(([n, f]) => `<td><i class="dot d-${f.st}" title="${n}: ${f.st}" aria-label="${n}: ${f.st}"></i></td>`).join('')}</tr>`).join('')}
+      ${D.ipos.map(i => `<tr><td><a href="#ipo-${i.id}">${esc(i.short)}</a></td>${fieldsOf(i).map(([n, f]) => `<td><i class="dot d-${f.st}" role="img" title="${n}: ${f.st}" aria-label="${n}: ${f.st}"></i></td>`).join('')}</tr>`).join('')}
       </tbody></table></div>
     </section>
     <section class="card sec"><h3>Ingestion pipeline</h3>
