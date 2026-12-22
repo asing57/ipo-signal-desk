@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/* IPO Signal Desk: data validator. Run before every publish: `node tools/validate.js`.
+   Loads data.js + live.js the way the browser does and checks the reliability rules in docs/LIVE_DATA.md.
+   Exit code 1 on any ERROR (do not publish); WARN lines are shown on the Data health page review. */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const root = path.join(__dirname, '..');
+const ctx = { window: {}, console };
+vm.createContext(ctx);
+for (const f of ['data.js', 'live.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+const errors = [], warns = [];
+const E = (m) => errors.push(m), W = (m) => warns.push(m);
+const pt = s => { const m = /^(\d{4})-(\d\d)-(\d\d)(?: (\d\d):(\d\d))?$/.exec(s || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : NaN; };
+const HOUR = 36e5;
+
+function check(name, D, { live }) {
+  const src = D.sources || {}, A = pt(D.ASOF);
+  const P = `[${name}]`;
+  if (isNaN(A)) E(`${P} ASOF "${D.ASOF}" is not "YYYY-MM-DD HH:MM"`);
+  if (live && process.env.NOW) { const now = pt(process.env.NOW); if (A > now + HOUR) E(`${P} ASOF ${D.ASOF} is in the future`); }
+  const ids = new Set();
+  const srcOk = (s, where) => { if (s && !src[s]) E(`${P} ${where}: source key "${s}" is not in sources`); };
+  for (const i of D.ipos) {
+    const p = `${P} ${i.id}`;
+    if (ids.has(i.id)) E(`${p}: duplicate id`); ids.add(i.id);
+    for (const k of ['name', 'short', 'board', 'dates', 'band', 'lot', 'size', 'gmp']) if (i[k] == null) E(`${p}: missing ${k}`);
+    // dates in order
+    const d = i.dates || {}, o = pt(d.open), c = pt(d.close), al = pt(d.allot), l = pt(d.list), listed = !isNaN(l) && l + 10 * HOUR <= A;
+    if (isNaN(o)) E(`${p}: open date missing or malformed (${d.open})`);
+    if (d.close && !(c >= o)) E(`${p}: close ${d.close} before open ${d.open}`);
+    if (d.allot && !(al > c)) E(`${p}: allotment ${d.allot} not after close ${d.close}`);
+    if (d.list && !(l > (isNaN(al) ? c : al))) E(`${p}: listing ${d.list} not after allotment/close`);
+    if (live && !isNaN(c) && c + 17 * HOUR <= A && !d.allot) W(`${p}: closed but allotment date not set`);
+    if (live && !isNaN(al) && al <= A && !d.list) W(`${p}: allotment passed but listing date not set`);
+    // fields with provenance
+    for (const k of ['band', 'lot', 'size', 'fresh', 'ofs', 'anchor', 'mcap', 'peerPE', 'split']) {
+      const f = i[k]; if (!f) continue;
+      if (f.st !== 'unavailable') {
+        if (f.v == null) E(`${p}: ${k} has status ${f.st} but no value`);
+        if (!f.s) E(`${p}: ${k} has a value but no source`); else srcOk(f.s, `${i.id}.${k}`);
+        if (!f.t) W(`${p}: ${k} has no retrieval time`);
+      }
+    }
+    if (i.band?.v) { const [a, b] = i.band.v; if (!(a > 0 && b >= a)) E(`${p}: price band ${a}–${b} invalid`); if (b > 0 && a < b * 0.8) W(`${p}: price band ${a}–${b} spread over 20%`); }
+    if (i.lot?.v != null && !(Number.isInteger(i.lot.v) && i.lot.v > 0)) E(`${p}: lot ${i.lot.v} not a positive integer`);
+    // GMP
+    const g = i.gmp || {}, n = g.now || {};
+    if (n.st && !['unavailable'].includes(n.st)) {
+      if (n.v == null) E(`${p}: GMP status ${n.st} but no value`);
+      srcOk(n.s, `${i.id}.gmp.now`);
+      const age = (A - pt(n.t)) / HOUR;
+      if (live && !listed && n.st === 'unofficial' && age > 24) E(`${p}: GMP from ${n.t} is ${Math.round(age)} h old but not marked stale (rule: >24 h = stale)`);
+      if (live && pt(n.t) > A + HOUR) E(`${p}: GMP time ${n.t} is after the snapshot ${D.ASOF}`);
+      if (i.band?.v && n.v != null && Math.abs(n.v) > i.band.v[1] * 1.5) W(`${p}: GMP ₹${n.v} is over 150% of the upper band; check`);
+      const vals = [n.v, ...(g.alt || []).map(a => a.v)].filter(x => typeof x === 'number');
+      if (vals.length >= 3) { const s = [...vals].sort((a, b) => a - b), med = s[Math.floor(s.length / 2)]; for (const v of vals) if (med > 0 && v > 2 * med) W(`${p}: GMP ₹${v} is over 2× the median ₹${med} (outlier rule)`); }
+    }
+    for (const a of g.alt || []) { srcOk(a.s, `${i.id}.gmp.alt`); if (live && !listed && n.st === 'unofficial' && (A - pt(a.t)) / HOUR > 24) W(`${p}: alternate GMP ₹${a.v} (${a.s}) is older than 24 h`); }
+    for (const h of g.hist || []) if (!Array.isArray(h) || typeof h[1] !== 'number') E(`${p}: bad GMP history row ${JSON.stringify(h)}`);
+    // subscription
+    const sb = i.sub;
+    if (sb) {
+      srcOk(sb.s, `${i.id}.sub`);
+      if (!sb.asof || isNaN(pt(sb.asof))) E(`${p}: subscription has no valid "as of" time`);
+      if (live && pt(sb.asof) > A + HOUR) E(`${p}: subscription time ${sb.asof} is after the snapshot`);
+      if (live && pt(sb.asof) < o) E(`${p}: subscription time ${sb.asof} is before the issue opened`);
+      for (const r of sb.rows || []) if (!(typeof r[1] === 'number' && r[1] >= 0)) E(`${p}: subscription row ${JSON.stringify(r)} invalid`);
+      const xs = (sb.rows || []).filter(r => r[0] !== 'Employee').map(r => r[1]);
+      if (sb.total != null && xs.length >= 3) { const lo = Math.min(...xs), hi = Math.max(...xs); if (sb.total < lo * 0.9 || sb.total > hi * 1.1) W(`${p}: total ${sb.total}× is outside the category range ${lo}–${hi}× (rows may be from a different time)`); }
+    } else if (live && !isNaN(o) && o + 11 * HOUR < A) W(`${p}: issue has opened but no subscription figure`);
+    // listing
+    if (i.listing) { if (!i.listing.price || i.listing.price.v == null) E(`${p}: listing object without price`); else srcOk(i.listing.price.s, `${i.id}.listing`); }
+    else if (live && !isNaN(l) && l + 11 * HOUR < A) W(`${p}: listed on ${d.list} but no listing price recorded`);
+    // text hygiene
+    const txt = JSON.stringify(i); for (const bad of ['undefined', 'NaN', '₹null']) if (txt.includes(bad)) E(`${p}: text contains "${bad}"`);
+  }
+  // changes / failures / track
+  for (const c of D.changes || []) if (!ids.has(c[0])) E(`${P} change "${c[2]}" points at unknown IPO ${c[0]}`);
+  for (const f of D.failures || []) if (f.ipo && !ids.has(f.ipo)) E(`${P} failure ${f.id} points at unknown IPO ${f.ipo}`);
+  for (const t of D.track || []) if (t.length !== 5 || ![2, 3, 4].every(k => typeof t[k] === 'number')) E(`${P} track row ${JSON.stringify(t)} malformed`);
+  if (live) for (const i of D.ipos) if (i.listing?.price?.st === 'verified' && i.band?.v && !(D.track || []).some(t => t[0].toLowerCase().startsWith(i.short.toLowerCase().split(' ')[0]))) W(`${P} ${i.id}: verified listing not in GMP track record`);
+}
+
+check('sample', ctx.window.SAMPLE, { live: false });
+check('live', ctx.window.LIVE, { live: true });
+// secrets guard: the private notification topic must never be in the repo
+for (const f of fs.readdirSync(root).filter(f => /\.(js|html|md)$/.test(f))) if (/ntfy\.sh\/[a-z0-9-]{12,}/i.test(fs.readFileSync(path.join(root, f), 'utf8'))) E(`[repo] ${f} contains an ntfy topic URL; topics must stay private`);
+
+const L = ctx.window.LIVE;
+console.log(`IPO Signal Desk validator · live snapshot ${L.ASOF} · ${L.ipos.length} live IPOs, ${ctx.window.SAMPLE.ipos.length} demo IPOs`);
+for (const w of warns) console.log('WARN  ' + w);
+for (const e of errors) console.log('ERROR ' + e);
+console.log(`${errors.length} error(s), ${warns.length} warning(s)`);
+process.exit(errors.length ? 1 : 0);

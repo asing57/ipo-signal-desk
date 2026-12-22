@@ -958,7 +958,21 @@ $('#modeline').innerHTML = MODE === 'sample'
     el.className = 'stalebar'; el.setAttribute('role', 'alert');
     el.innerHTML = `<div class="wrap"><b>Out of date:</b> this data is from ${fT(D.ASOF)} IST, ${d >= 1 ? `${d} day${d > 1 ? 's' : ''}` : `${Math.round(hrs)} hours`} ago. Status, days left and GMP shown below are as of that time, not today. The scheduled refresh has not run since then.</div>`;
     $('.sample').after(el);
+  } else if (MODE !== 'sample') { // a scheduled refresh (8 AM / 8 PM IST) is over 75 minutes late: say so instead of silently showing old data
+    const slot = lastSlot(new Date());
+    if (Date.now() - slot > 75 * 6e4 && NOW < slot - 30 * 6e4) {
+      const el = document.createElement('div');
+      el.className = 'stalebar late'; el.setAttribute('role', 'status');
+      el.innerHTML = `<div class="wrap"><b>Refresh delayed:</b> the ${new Date(slot).getUTCHours() === 2 ? '8:00 AM' : '8:00 PM'} update has not finished yet. You are seeing the ${fT(D.ASOF)} IST snapshot. A backup run retries automatically.</div>`;
+      $('.sample').after(el);
+    }
   }
+}
+// most recent scheduled refresh slot (8:00 or 20:00 IST) at or before d, as epoch ms
+function lastSlot(d) {
+  const ist = d.getTime() + 330 * 6e4, day = Math.floor(ist / 864e5) * 864e5, mins = (ist - day) / 6e4;
+  const slotIst = mins >= 1200 ? day + 1200 * 6e4 : mins >= 480 ? day + 480 * 6e4 : day - 864e5 + 1200 * 6e4;
+  return slotIst - 330 * 6e4;
 }
 // freshness line: "Updated 3 h ago · next refresh 8:00 PM", recomputed every minute
 function fresh() {

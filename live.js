@@ -443,5 +443,18 @@ window.LIVE = (() => {
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
+  // Rule enforcement (docs/LIVE_DATA.md, GMP rule): a GMP older than 24 h at snapshot time is stale and never shown as current.
+  // Applied automatically so a missed report can never slip through as "unofficial/current". Listed IPOs keep their last pre-listing GMP.
+  {
+    const pt = s => { const m = /^(\d{4})-(\d\d)-(\d\d)(?: (\d\d):(\d\d))?$/.exec(s || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : NaN; };
+    const A = pt(ASOF);
+    for (const i of ipos) {
+      const n = i.gmp && i.gmp.now, listed = i.dates.list && pt(i.dates.list) + 10 * 36e5 <= A;
+      if (!listed && n && n.st === 'unofficial' && A - pt(n.t) > 24 * 36e5) {
+        n.st = 'stale';
+        n.note = `${n.note || ''} Marked stale automatically: last report ${n.t}, more than 24 hours before this snapshot; no fresh report found.`.trim();
+      }
+    }
+  }
   return { ASOF, F, sources, ipos, track, changes, connectors, failures, deliveries: window.SAMPLE.deliveries, live: true };
 })();
