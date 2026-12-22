@@ -1,0 +1,39 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '45 3 * * *'   # 09:15 IST: the 8 AM refresh should have landed
+    - cron: '45 15 * * *'  # 21:15 IST: the 8 PM refresh should have landed
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  data:
+    name: Data rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate live and demo data
+        run: node tools/validate.js
+      - name: Snapshot freshness (scheduled runs only)
+        if: github.event_name == 'schedule'
+        run: node tools/freshness.js
+  e2e:
+    name: End-to-end (phone + desktop)
+    needs: data
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright Chromium
+        run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+      - name: Run end-to-end test
+        run: node tests/e2e.js
