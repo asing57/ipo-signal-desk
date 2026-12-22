@@ -26,6 +26,16 @@ Then open the printed URL. (Opening `index.html` directly works too, except the 
 | `docs/PRODUCT_BLUEPRINT.md` | Requirements, journeys, IA, data model, integrations, compliance, phased plan |
 | `db/schema.sql` | Reference PostgreSQL schema for the pilot |
 
+## Quality checks
+
+```bash
+node tools/validate.js   # data rules: dates, sources, GMP freshness, consistency, no private topics
+node tests/e2e.js        # every page, live + demo, phone + desktop (needs Playwright)
+node tools/freshness.js  # did the last scheduled refresh land?
+```
+
+GitHub runs the first two on every push and checks freshness at 9:15 AM / 9:15 PM IST. How a refresh works: [docs/REFRESH_RUNBOOK.md](docs/REFRESH_RUNBOOK.md); data rules and failover: [docs/LIVE_DATA.md](docs/LIVE_DATA.md).
+
 ## Try this
 
 - Click any underlined number to see its source, retrieval time, status and raw record.
