@@ -348,7 +348,7 @@ function vIpo(id) {
     <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start">
       <div><h1>${esc(ipo.name)}</h1>
         <p class="lede">${esc(ipo.board)} · ${esc(ipo.exch)} · ${esc(ipo.sector)} · <b>${s.t}</b>, ${s.n[0].toLowerCase() + s.n.slice(1)}</p></div>
-      <button class="btn" data-star="${ipo.id}" aria-pressed="${isWatched(id)}" style="background:#fff;color:#0b0b10;border-color:#fff">${isWatched(id) ? '★ Watching' : '☆ Add to watchlist'}</button>
+      <div class="hero-acts"><button class="btn" data-star="${ipo.id}" aria-pressed="${isWatched(id)}" style="background:#fff;color:#0b0b10;border-color:#fff">${isWatched(id) ? '★ Watching' : '☆ Add to watchlist'}</button><a class="btn odds-jump" href="#ipo-${ipo.id}" data-jump="odds-lab">🎯 My allotment chance</a></div>
     </div>
     ${steps(ipo)}
   </div></section>
@@ -372,11 +372,11 @@ function vIpo(id) {
       </section>
       ${gmpCard(ipo)}
     </div>
+    ${allotCard(ipo)}
     <div class="grid g2 sec">
       ${subCard(ipo)}
       ${reviewCard(ipo)}
     </div>
-    ${allotCard(ipo)}
     ${finCard(ipo, m)}
     ${summaryCard(ipo)}
     <div class="sec">

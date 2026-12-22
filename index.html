@@ -198,6 +198,10 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-block:24px;font-
 @media(max-width:700px){.desk{display:none}.board{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:28px}.figs b{font-size:30px}.top nav a{padding:8px 10px;font-size:14px}.role{display:none}}
 @media(prefers-reduced-motion:no-preference){button.v,nav a,.btn{transition:background .15s,border-color .15s}}
 /* allotment odds lab */
+.hero-acts{display:flex;gap:10px;flex-wrap:wrap}
+.odds-jump{background:#0b0b10;color:#fff;border-color:#0b0b10;text-decoration:none;font-weight:600}
+.odds-jump:hover{background:#1d2a23}
+#odds-lab{scroll-margin-top:76px}
 .odds{background:linear-gradient(180deg,var(--mist),var(--card) 140px)}
 .ol-sub{color:var(--mute);margin:-4px 0 16px;max-width:70ch}
 .ol-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -282,6 +286,6 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-block:24px;font-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="data.js"></script>
 <script src="live.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261222b"></script>
 </body>
 </html>
