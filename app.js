@@ -323,7 +323,7 @@ function vDashboard() {
     </div>
     <section class="card sec" style="background:var(--mist);border-color:transparent">
       <div class="grid g2" style="align-items:center">
-        <div><h2>How reliable is GMP?</h2><p>Across ${tr.n} sample listings, the last reported GMP missed the actual listing price by <b>${tr.mae.toFixed(1)}%</b> on average, and called the direction right ${tr.dir} times out of ${tr.n}.</p></div>
+        <div><h2>How reliable is GMP?</h2><p>Across ${tr.n} ${D.live ? 'live' : 'sample'} listing${tr.n === 1 ? '' : 's'}, the last reported GMP missed the actual listing price by <b>${tr.mae.toFixed(1)}%</b> on average, and called the direction right ${tr.dir} times out of ${tr.n}. It landed within 10% of the listing price ${tr.w10} time${tr.w10 === 1 ? '' : 's'} out of ${tr.n}.</p></div>
         <div><a class="btn" href="#track-record">See the GMP track record</a></div>
       </div>
     </section>
@@ -351,8 +351,10 @@ function vIpo(id) {
       <div class="hero-acts"><button class="btn" data-star="${ipo.id}" aria-pressed="${isWatched(id)}" style="background:#fff;color:#0b0b10;border-color:#fff">${isWatched(id) ? '★ Watching' : '☆ Add to watchlist'}</button><a class="btn odds-jump" href="#ipo-${ipo.id}" data-jump="odds-lab">🎯 My allotment chance</a></div>
     </div>
     ${steps(ipo)}
+    ${calRow(ipo)}
   </div></section>
   <div class="wrap">
+    ${allotStatusCard(ipo)}
     <div class="grid g2 sec">
       <section class="card"><header><h3>Issue details</h3><span class="src">Offer document and exchange notices</span></header>
         <dl class="kv">
@@ -489,6 +491,57 @@ function summaryCard(ipo) {
     </div>
     <h4 style="margin:20px 0 6px">Evidence</h4>
     <ol class="list small" id="evlist">${ids.map((k, n) => `<li class="ev-item" id="ev-${k}"><b>E${n + 1}</b> ${esc(E[k][0])} <span class="src">· ${srcLink(E[k][1])}, retrieved ${fT(E[k][2])}</span></li>`).join('')}</ol>
+  </section>`;
+}
+
+/* ---------- calendar export ---------- */
+const ymd = s => s.slice(0, 10).replace(/-/g, '');
+const nextDay = s => { const d = pd(s); d.setDate(d.getDate() + 1); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+function calEvents(ipo) {
+  const d = ipo.dates, out = [];
+  if (d.open) out.push(['open', `${ipo.short} IPO opens`, d.open, null]);
+  if (d.close) out.push(['close', `${ipo.short} IPO closes 5 PM (last day to bid)`, d.close, ['1030', '1130']]); // 4:00–5:00 PM IST in UTC
+  if (d.allot) out.push(['allot', `${ipo.short} IPO allotment`, d.allot, null]);
+  if (d.list) out.push(['list', `${ipo.short} lists on ${ipo.exch}`, d.list, null]);
+  return out.filter(e => pd(e[2]) >= TODAY);
+}
+function icsHref(ipo) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const desc = `${ipo.name} · ${ipo.board}${ipo.band.v ? ` · price band ${bandText(ipo)}` : ''}. From IPO Signal Desk (not investment advice). Dates as announced; check the exchange notice.`.replace(/[,;]/g, m => '\\' + m);
+  const ev = calEvents(ipo).map(([k, t, day, tm]) => [
+    'BEGIN:VEVENT', `UID:${ipo.id}-${k}-${ymd(day)}@ipo-signal-desk`, `DTSTAMP:${stamp}`,
+    ...(tm ? [`DTSTART:${ymd(day)}T${tm[0]}00Z`, `DTEND:${ymd(day)}T${tm[1]}00Z`] : [`DTSTART;VALUE=DATE:${ymd(day)}`, `DTEND;VALUE=DATE:${nextDay(day)}`]),
+    `SUMMARY:${t.replace(/[,;]/g, m => '\\' + m)}`, `DESCRIPTION:${desc}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t.replace(/[,;]/g, m => '\\' + m)}`, `TRIGGER:${tm ? '-PT2H' : '-PT15H'}`, 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+  return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IPO Signal Desk//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n'));
+}
+const gcalHref = (ipo, [, t, day, tm]) => `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t)}&dates=${tm ? `${ymd(day)}T${tm[0]}00Z/${ymd(day)}T${tm[1]}00Z` : `${ymd(day)}/${nextDay(day)}`}&details=${encodeURIComponent(`${ipo.name}. From IPO Signal Desk; not investment advice.`)}`;
+function calRow(ipo) {
+  const ev = calEvents(ipo); if (!ev.length) return '';
+  const lab = { open: 'Opens', close: 'Closes', allot: 'Allotment', list: 'Listing' };
+  return `<div class="cal-row"><span>📅 Add to calendar</span>
+    <a class="btn cal" href="${icsHref(ipo)}" download="${ipo.id}-ipo-dates.ics">All ${ev.length === 1 ? 'dates' : ev.length + ' dates'} (phone calendar)</a>
+    ${ev.map(e => `<a class="btn cal ghost" href="${gcalHref(ipo, e)}" target="_blank" rel="noopener">${lab[e[0]]} → Google</a>`).join('')}</div>`;
+}
+
+/* ---------- allotment status (official sites only; we never ask for PAN) ---------- */
+const REG = [
+  ['MUFG Intime', /mufg|link ?intime/i, 'https://in.mpms.mufg.com/Initial_Offer/public-issues.html'],
+  ['KFin Technologies', /kfin|karvy/i, 'https://ipostatus.kfintech.com/'],
+  ['Bigshare Services', /bigshare/i, 'https://ipo.bigshareonline.com/IPO_Status.html']
+];
+const EXCH = [['BSE', 'https://www.bseindia.com/investors/appli_check.aspx'], ['NSE', 'https://www.nseindia.com/invest/check-trades-bids-verify-ipo-bids']];
+function allotStatusCard(ipo) {
+  const s = stat(ipo); if (s.k !== 'closed' || !ipo.dates.allot) return '';
+  const ad = pd(ipo.dates.allot), out = TODAY > ad || (+TODAY === +ad && NOW.getHours() >= 18);
+  const reg = typeof ipo.registrar === 'string' ? REG.find(r => r[1].test(ipo.registrar)) : null;
+  const ex = EXCH.filter(([n]) => ipo.exch.includes(n) || (n === 'BSE' && /BSE/.test(ipo.board)) || (n === 'NSE' && /NSE/.test(ipo.board)));
+  const link = (n, u, pri) => `<a class="btn${pri ? ' pri' : ''}" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a>`;
+  return `<section class="card allotst sec"><header><h3>${out ? '✅ Allotment is out' : '⏳ Allotment on ' + fD(ad)}</h3><span class="chip">Official sites</span></header>
+    <p>${out ? 'Check whether you got shares on the official sites below.' : `Results usually appear on the evening of ${fD(ad)}. Shares are credited to demat accounts the next working day; blocked money for unallotted bids is released at the same time.`}</p>
+    <div class="allot-links">${reg ? link(`Registrar: ${reg[0]}`, reg[2], true) : ''}${ex.map(([n, u]) => link(`${n} allotment check`, u, !reg && n === ex[0][0])).join('')}</div>
+    <details class="small" style="margin-top:10px"><summary>${reg ? 'Other registrars' : 'Registrar not captured yet: try these'}</summary><div class="allot-links" style="margin-top:8px">${REG.filter(r => r !== reg).map(r => link(r[0], r[2])).join('')}</div></details>
+    <p class="small mute">These open the registrar or exchange website in a new tab. Enter your PAN or application number there. IPO Signal Desk never asks for your PAN.</p>
   </section>`;
 }
 
@@ -725,13 +778,19 @@ function vBrief() {
 /* ---------- GMP track record ---------- */
 function trackStats() {
   const R = D.track.map(([n, b, iss, g, act]) => { const imp = iss + g; return { n, b, iss, g, act, impG: g / iss, actG: (act - iss) / iss, err: (act - imp) / imp }; });
-  return { R, n: R.length, mae: R.reduce((s, r) => s + Math.abs(r.err), 0) / R.length * 100, dir: R.filter(r => (r.g > 0) === (r.act > r.iss)).length };
+  return { R, n: R.length, mae: R.length ? R.reduce((s, r) => s + Math.abs(r.err), 0) / R.length * 100 : 0, dir: R.filter(r => (r.g > 0) === (r.act > r.iss)).length, w10: R.filter(r => Math.abs(r.err) <= 0.10).length, w5: R.filter(r => Math.abs(r.err) <= 0.05).length };
 }
 function vTrack() {
   const t = trackStats(), mx = Math.max(...t.R.flatMap(r => [Math.abs(r.impG), Math.abs(r.actG)]));
   return `<div class="wrap band">
     <h1>Last GMP missed the listing price by ${t.mae.toFixed(1)}% on average</h1>
-    <p class="mute" style="max-width:70ch">Implied gain from the final GMP report against the actual listing-day opening gain, for ${t.n} ${D.live ? 'live' : 'sample'} listing${t.n === 1 ? '' : 's'}. GMP called the direction correctly ${t.dir} times out of ${t.n}. This page exists so GMP is judged by its record, not its headline.</p>${D.live ? '<div class="warn gr">Live listings only. A row is added when an IPO lists, using its NSE opening price confirmed by two outlets and the last GMP reported before listing. Two listings is far too few to judge GMP; the record grows each listing day.</div>' : ''}
+    <p class="mute" style="max-width:70ch">Implied gain from the final GMP report against the actual listing-day opening gain, for ${t.n} ${D.live ? 'live' : 'sample'} listing${t.n === 1 ? '' : 's'}. GMP called the direction correctly ${t.dir} times out of ${t.n}. This page exists so GMP is judged by its record, not its headline.</p>${D.live ? '<div class="warn gr">Live listings only. A row is added when an IPO lists, using its NSE opening price confirmed by two outlets and the last GMP reported before listing. A handful of listings is far too few to judge GMP; the record grows each listing day.</div>' : ''}
+    <div class="score sec">
+      <div><b>${t.n}</b><span>Listings tracked</span></div>
+      <div><b>${t.w10}<small>/${t.n}</small></b><span>Within ±10% of listing price</span></div>
+      <div><b>${t.dir}<small>/${t.n}</small></b><span>Direction right (gain or loss)</span></div>
+      <div><b>${t.mae.toFixed(1)}%</b><span>Average miss</span></div>
+    </div>
     <section class="card sec">
       <header><h3>Implied versus actual listing gain</h3><span class="src"><i class="dot d-unofficial"></i> GMP implied <i class="dot d-verified" style="margin-left:10px"></i> Actual (exchange open)</span></header>
       <div class="grid" style="gap:16px">${t.R.map(r => `<div><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(r.n)} <span class="src">${r.b}</span></b><span class="small">Error <b style="color:${Math.abs(r.err) > 0.05 ? 'var(--red)' : 'var(--ink)'}">${r.err > 0 ? '+' : ''}${pct(r.err)}</b></span></div>

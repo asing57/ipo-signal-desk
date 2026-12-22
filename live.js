@@ -426,6 +426,8 @@ window.LIVE = (() => {
   IP('ecofuel').gmp = { now: G(23, 'alphave22', '2026-12-22 16:45', 108, 'Tracker, 22 Dec 4:45 PM.', 'Other trackers still show ₹0. The two values conflict; treat with caution.'), alt: [A(0, 'gmpagg', '2026-12-22 12:00')], hist: [['21 Dec', 10], ['22 Dec', 23]] };
   IP('ecofuel').gmp.now.st = 'conflict';
 
+  IP('carlsberg').registrar = 'MUFG Intime India (formerly Link Intime)'; // named by IPOMarket, IPOTrack and IPO360, 22 Dec
+
   const changes = [
     ['anjali', 'sub', 'Anjali Labtech closed at 108.7× (QIB 238.5×, NII 127.4×, retail 26.5×), two outlets agree; allotment Wed, lists 28 Dec', 'HDFC Sky; Chittorgarh as quoted by search', '2026-12-22 17:32'],
     ['carlsberg', 'gmp', 'Carlsberg GMP ₹93–98 (+23%, green), three trackers agree; lists Thursday', 'IPOMarket, Alphave, IPOMaster · unofficial', '2026-12-22 18:32'],

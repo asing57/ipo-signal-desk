@@ -197,6 +197,21 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-block:24px;font-
 .gmpc.t-hot{border-top:6px solid var(--hot)}.gmpc.t-mid{border-top:6px solid var(--midbar)}.gmpc.t-low{border-top:6px solid var(--lowbar)}
 @media(max-width:700px){.desk{display:none}.board{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:28px}.figs b{font-size:30px}.top nav a{padding:8px 10px;font-size:14px}.role{display:none}}
 @media(prefers-reduced-motion:no-preference){button.v,nav a,.btn{transition:background .15s,border-color .15s}}
+/* calendar row, allotment status, accuracy score */
+.cal-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.cal-row>span{font-weight:600;font-size:14px;margin-right:4px}
+.btn.cal{background:#fff;color:#0b0b10;border-color:#fff;min-height:40px;font-size:14px;text-decoration:none}
+.btn.cal.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.allot-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.allot-links .btn{text-decoration:none}
+.allot-links .btn:not(.pri){color:var(--ink)}
+.allotst{border-color:var(--green);border-width:2px}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.score div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.score b{display:block;font-family:var(--h);font-size:clamp(28px,4vw,38px);font-weight:500;line-height:1.05}
+.score small{font-size:.5em;color:var(--mute)}
+.score span{font-size:13.5px;color:var(--mute)}
 /* allotment odds lab */
 .hero-acts{display:flex;gap:10px;flex-wrap:wrap}
 .odds-jump{background:#0b0b10;color:#fff;border-color:#0b0b10;text-decoration:none;font-weight:600}
@@ -286,6 +301,6 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-block:24px;font-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="data.js"></script>
 <script src="live.js"></script>
-<script src="app.js?v=20261222c"></script>
+<script src="app.js?v=20261222d"></script>
 </body>
 </html>

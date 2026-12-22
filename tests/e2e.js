@@ -47,13 +47,19 @@ const F = m => { fails.push(m); console.log('FAIL ' + m); };
       if (dev === 'phone') { const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 1) F(`${tag} #${r}: page scrolls sideways by ${ov}px`); }
       const a11y = await p.evaluate(() => {
         const out = [];
-        document.querySelectorAll('#view button, #view a[href]').forEach(el => { if (!(el.innerText.trim() || el.getAttribute('aria-label') || el.title)) out.push('unnamed ' + el.tagName.toLowerCase() + ' ' + el.outerHTML.slice(0, 60)); });
+        document.querySelectorAll('#view button, #view a[href]').forEach(el => { if (!(el.textContent.trim() || el.getAttribute('aria-label') || el.title)) out.push('unnamed ' + el.tagName.toLowerCase() + ' ' + el.outerHTML.slice(0, 60)); });
         document.querySelectorAll('#view input:not([type=hidden]), #view select, #view textarea').forEach(el => { if (!(el.labels?.length || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby'))) out.push('unlabelled ' + el.outerHTML.slice(0, 60)); });
         document.querySelectorAll('img').forEach(el => { if (!el.hasAttribute('alt')) out.push('img without alt'); });
         return out;
       });
       for (const a of a11y.slice(0, 3)) F(`${tag} #${r}: accessibility: ${a}`);
       const ip = ipos.find(i => 'ipo-' + i.id === r);
+      if (ip) { // calendar export must be a valid iCalendar file; allotment card must link only to official https sites
+        const ics = await p.$eval('.cal-row a[download]', a => decodeURIComponent(a.href.split(',')[1])).catch(() => null);
+        if (ics && !(/^BEGIN:VCALENDAR\r\n/.test(ics) && /END:VCALENDAR$/.test(ics) && (ics.match(/BEGIN:VEVENT/g) || []).length === (ics.match(/END:VEVENT/g) || []).length)) F(`${tag} #${r}: calendar file is malformed`);
+        const bad = await p.$$eval('.allotst a', a => a.map(x => x.href).filter(h => !/^https:\/\/(www\.)?(bseindia\.com|nseindia\.com|in\.mpms\.mufg\.com|ipostatus\.kfintech\.com|ipo\.bigshareonline\.com)\//.test(h)));
+        if (bad.length) F(`${tag} #${r}: allotment card links to an unexpected site: ${bad[0]}`);
+      }
       if (ip && ip.lab) {
         if (!await p.$('#odds-lab')) { F(`${tag} #${r}: odds lab missing`); continue; }
         const g = await p.$eval('.ol-gauge b', e => e.textContent); if (!/^\d+(\.\d+)?%$/.test(g)) F(`${tag} #${r}: odds gauge shows "${g}"`);
