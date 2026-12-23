@@ -68,6 +68,10 @@ const F = m => { fails.push(m); console.log('FAIL ' + m); };
           for (const L of cards) { await p.click(`[data-oll="${L}"]`); const n = await p.$eval('#ols-v', e => +e.textContent); if (n !== L) F(`${tag} #${r}: compare card ${L} set lots to ${n}`); }
           await p.click('[data-olp="1"]'); const k = await p.$eval('#olp-v', e => +e.textContent); if (k !== 2) F(`${tag} #${r}: family stepper shows ${k}`);
           await p.click('[data-olc="r"]'); if ((await p.$eval('[data-olc="r"]', e => e.getAttribute('aria-pressed'))) !== 'true') F(`${tag} #${r}: retail tab not selected`);
+          if (r === 'ipo-carlsberg') { // retail is oversubscribed: many lots on one PAN must trigger the ticket warning
+            await p.click('#ol-sc [data-oll="13"]'); if (!(await p.$('.tix'))) F(`${tag} #${r}: 13-lot ticket warning missing`);
+            await p.click('[data-oltry]'); if (!(await p.$('.fam-bars'))) F(`${tag} #${r}: family distribution missing`);
+            if (await p.$('.tix')) F(`${tag} #${r}: ticket warning still shown at 1 lot`); }
         }
       }
     }

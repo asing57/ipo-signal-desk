@@ -11,22 +11,22 @@
 <title>IPO Signal Desk</title>
 <meta name="claude:search" content="IPO Signal Desk is a research dashboard for Indian IPOs that lists open, upcoming and recently listed issues with price bands, unofficial grey market premium, subscription by category, fundamentals and evidence-linked research notes. Users keep a watchlist, preview a daily WhatsApp briefing, configure a transparent review framework and monitor data health. Clean white and green analytical design, like a financial terminal or market data desk, filled with clearly labelled sample data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e6f1ea);--mute:light-dark(#56615b,#97aa9f);
 --line:light-dark(#e2e7e4,#1b3226);--mist:light-dark(#eafaf2,#0d2117);--card:light-dark(#ffffff,#0a1a12);
 --green:#007f4a;--gdeep:light-dark(#007a47,#3ed596);--onG:#ffffff;
 --blue:light-dark(#2457c5,#7aa5ff);--violet:light-dark(#7a3fc0,#c5a2f2);--amber:light-dark(#9a5b00,#f0b45a);--red:light-dark(#b8321f,#ff8a76);--grey:light-dark(#8b958f,#5f7268);
---f:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--h:"Space Grotesk","Inter",system-ui,sans-serif}
+--f:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--h:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;--paper:light-dark(#f4fbf7,#0f251a);--perf:light-dark(#b9d6c6,#2c4d3b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip;font-variant-numeric:tabular-nums}
 a{color:var(--gdeep)}
-h1,h2,h3{font-family:var(--h);font-weight:500;line-height:1.1;margin:0}
+h1,h2,h3{font-family:var(--h);font-weight:600;line-height:1.08;margin:0;letter-spacing:-.015em;font-optical-sizing:auto}
 h1{font-size:clamp(30px,4.2vw,48px);letter-spacing:-.01em}
-h2{font-size:clamp(20px,2.2vw,26px)}
+h2{font-size:clamp(22px,2.4vw,28px)}
 h3{font-size:17px;font-weight:600}
 p{margin:.4em 0}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -267,11 +267,50 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-block:24px;font-
 .ol-sc button:hover{border-color:var(--green)}
 .ol-sc button:active{transform:scale(.98)}
 .ol-sc button[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
-.ol-sc .k{font-size:11.5px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.ol-sc .k{font-size:13px;color:var(--mute);font-weight:600}
 .ol-sc .p{font-family:var(--h);font-size:26px;line-height:1.1}
 .ol-how{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
 .ol-how summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
 @media(prefers-reduced-motion:reduce){.ol-arc,.ol-sc button{transition:none}}
+/* lottery tickets: lots vs PANs */
+.tix{border:1.5px dashed var(--perf);border-radius:16px;padding:16px;margin-bottom:18px;background:var(--paper)}
+.tix-h{font-family:var(--h);font-size:20px;font-weight:600;line-height:1.2;margin:0 0 14px;letter-spacing:-.01em}
+.tix-h em{font-style:normal;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:3px}
+.tix-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:start}
+.tix-vs{align-self:center;font-family:var(--h);font-size:15px;color:var(--mute)}
+.tix-side p{margin:10px 0 0;font-size:13.5px;line-height:1.45}
+.tix-side p>b:first-child{font-family:var(--h);font-size:18px}
+.tix-side.good p>b:first-child{color:var(--gdeep)}
+.tk{--n:7px;display:block;background:var(--card);border:1.5px solid var(--perf);border-radius:6px;-webkit-mask:radial-gradient(circle var(--n) at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle var(--n) at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.tk.big{min-height:84px;padding:12px 18px;display:grid;place-content:center;text-align:center;border-style:dashed;border-color:var(--grey)}
+.tk.big b{font-family:var(--h);font-size:24px;line-height:1}
+.tk.big span{font-size:12.5px;color:var(--mute)}
+.tk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:5px;min-height:84px;align-content:center}
+.tk.sm{--n:4px;height:18px;border-radius:3px;border-color:var(--green);background:var(--mist)}
+.tk.sm.won{background:var(--green)}
+.tix-foot{font-size:13px;color:var(--mute);margin:14px 0 10px;max-width:70ch}
+.tix-try{min-height:40px;font-size:14px;font-weight:600;border-color:var(--green);color:var(--gdeep);background:transparent}
+@media(max-width:480px){.tix-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tix-vs{display:none}.tix-h{font-size:18px}.tk.big b{font-size:20px}.tk.big{padding:10px}.tk-grid{grid-template-columns:repeat(auto-fill,minmax(22px,1fr));gap:4px}}
+/* family distribution */
+.fam{margin-top:16px}
+.fam-h{font-weight:600;font-size:14px;margin:0 0 8px}
+.fam-bars{display:flex;gap:4px;align-items:stretch;height:110px}
+.fam-bars div{flex:1 1 0;display:grid;grid-template-rows:16px 1fr 18px;text-align:center;font-size:11px;color:var(--mute);letter-spacing:-.02em}
+.fam-bars i{align-self:end;display:block;background:var(--perf);border-radius:4px 4px 0 0}
+.fam-bars .mo i{background:var(--green)}.fam-bars .mo span,.fam-bars .mo b{color:var(--ink);font-weight:700}
+.fam-bars b{font-weight:500;padding-top:2px;border-top:1px solid var(--line)}
+/* dashboard polish */
+.ipc .chk{white-space:normal}
+.ipc-gmp>.small{min-width:0;flex:1}
+.ipc h3{letter-spacing:-.01em}
+.ipc-pct{font-weight:700;letter-spacing:-.03em}
+#q{flex:1 1 220px;width:100%}
+.pill-row .seg{flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
+.pill-row .seg button{flex:1 0 auto;white-space:nowrap;min-height:42px;padding-inline:14px}
+.legend .tier{font-weight:600;font-size:12.5px;flex:none}
+@media(max-width:700px){.pill-row{width:100%}.legend{gap:6px}.legend .tier{padding:3px 9px;font-size:12px}}
+.sample .legend{font-size:12.5px}
+@media(prefers-reduced-motion:no-preference){.tk.sm.won{animation:tkin .35s ease-out both;animation-delay:calc(var(--d,0)*40ms)}@keyframes tkin{from{transform:scale(.6);opacity:0}}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -313,6 +352,6 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-block:24px;font-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="data.js"></script>
 <script src="live.js"></script>
-<script src="app.js?v=20261223a"></script>
+<script src="app.js?v=20261223b"></script>
 </body>
 </html>

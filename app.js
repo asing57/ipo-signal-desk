@@ -224,7 +224,7 @@ function ipoCard(i, s) {
   </article>`;
 }
 function tierLegend() {
-  return `<div class="legend" role="note" aria-label="GMP colour bands">${['hot', 'mid', 'low'].map(k => `<span class="tier t-${k}"><span aria-hidden="true">${TIERS[k].e}</span> ${TIERS[k].t}: ${TIERS[k].r}</span>`).join('')}</div>`;
+  return `<div class="legend" role="note" aria-label="GMP colour bands">${[['hot', 'Strong 20%+'], ['mid', 'Moderate 10–20%'], ['low', 'Weak under 10%']].map(([k, l]) => `<span class="tier t-${k}" title="${TIERS[k].t}: ${TIERS[k].r}"><span aria-hidden="true">${TIERS[k].e}</span> ${l}</span>`).join('')}</div>`;
 }
 /* GMP cross-check: compare the main report with every other report (gmp.alt) from a different source */
 function gmpCheck(ipo) {
@@ -301,7 +301,7 @@ function vDashboard() {
     <section class="sec">
       <header><h2>Active and recent IPOs</h2>
         <div class="pill-row">
-          <div class="seg" role="group" aria-label="Filter by status">${[['all', 'All'], ['open', 'Open'], ['up', 'Upcoming'], ['closed', 'Closed and listed']].map(([k, t]) => `<button data-flt="${k}" aria-pressed="${flt === k}">${t}</button>`).join('')}</div>
+          <div class="seg" role="group" aria-label="Filter by status">${[['all', 'All'], ['open', 'Open'], ['up', 'Upcoming'], ['closed', 'Closed']].map(([k, t]) => `<button data-flt="${k}" aria-pressed="${flt === k}">${t}</button>`).join('')}</div>
           <input type="search" id="q" placeholder="Search company or sector" value="${esc(q)}" aria-label="Search IPOs">
         </div>
       </header>
@@ -593,7 +593,7 @@ const RLIM = 200000, SLIM = 1000000, HYP = { r: 10, s: 25, b: 40 };
 const CATS = { r: ['Retail', 'up to ₹2 lakh'], s: ['Small HNI', '₹2–10 lakh'], b: ['Big HNI', '₹10 lakh+'] };
 let odds = { id: null, lots: 1, pans: 1, wx: {} };
 const fmtP = p => p >= 0.995 ? '100%' : p >= 0.1 ? pct(p, 0) : p >= 0.01 ? pct(p, 1) : pct(p, 2);
-const oneIn = p => p >= 0.995 ? 'Everyone who bids gets shares' : `About 1 in ${inr(Math.max(1, Math.round(1 / p)))}`;
+const oneIn = p => p >= 0.995 ? 'Everyone who bids gets shares' : p >= 0.4 ? `About ${Math.round(p * 10)} in 10` : `About 1 in ${inr(Math.max(2, Math.round(1 / p)))}`;
 const amtS = a => a >= 1e7 ? `₹${(a / 1e7).toFixed(2)} Cr` : a >= 1e5 ? `₹${(a / 1e5).toFixed(2)} L` : a >= 1e3 ? `₹${(a / 1e3).toFixed(1)}K` : `₹${inr(a)}`;
 const lotsS = n => `${n} lot${n === 1 ? '' : 's'}`;
 const xToV = x => Math.max(0, Math.min(100, Math.log(Math.max(0.5, x) / 0.5) / Math.log(1000) * 100));
@@ -642,6 +642,34 @@ function allotCard(ipo) {
     </details>
   </section>`;
 }
+function binom(m, p) { const out = []; let c = 1; for (let k = 0; k <= m; k++) { out.push(c * p ** k * (1 - p) ** (m - k)); c = c * (m - k) / (k + 1); } return out; }
+function modeOf(d) { return d.indexOf(Math.max(...d)); }
+function tixCard(b, n, r) {
+  const d = binom(n, r.p), mo = modeOf(d), at1 = 1 - d[0], cap = Math.min(n, 10);
+  const mini = Array.from({ length: n }, (_, i) => `<i class="tk sm${i < mo ? ' won' : ''}" style="--d:${i}"></i>`).join('');
+  return `<div class="tix" role="note" aria-label="Why more lots on one PAN do not help">
+    <p class="tix-h">${lotsS(n)} on one PAN is still <em>one</em> lottery ticket</p>
+    <div class="tix-row">
+      <div class="tix-side">
+        <div class="tk big"><b>${n} lots</b><span>1 PAN</span></div>
+        <p><b>1 ticket</b><br>${fmtP(r.p)} chance<br>wins 1 lot at most<br><span class="mute">${amtS(n * b.la)} blocked</span></p>
+      </div>
+      <div class="tix-vs" aria-hidden="true">vs</div>
+      <div class="tix-side good">
+        <div class="tk-grid" aria-hidden="true">${mini}</div>
+        <p><b>${n} tickets</b><br>1 lot on each of ${n} family PANs, same ${amtS(n * b.la)}<br>${fmtP(at1)} get at least 1, most likely ${mo}</p>
+      </div>
+    </div>
+    <p class="tix-foot">Every retail winner gets 1 lot, however many lots they bid. Each family PAN needs its own demat account, bank account and money; two bids from one PAN are both rejected.</p>
+    <button class="btn tix-try" data-oltry="${cap}">Show 1 lot × ${cap} family PANs</button>
+  </div>`;
+}
+function famDist(r, k) {
+  const d = binom(k, r.p), mo = modeOf(d), mx = Math.max(...d);
+  return `<div class="fam"><p class="fam-h">How many of your ${k} applications get shares</p>
+    <div class="fam-bars" role="img" aria-label="${d.map((v, i) => `${i} allotted: ${fmtP(v)}`).join(', ')}">${d.map((v, i) => `<div class="${i === mo ? 'mo' : ''}"><span>${v >= 0.01 ? Math.round(v * 100) + (k <= 6 ? '%' : '') : ''}</span><i style="height:${Math.max(2, v / mx * 100).toFixed(0)}%"></i><b>${i}</b></div>`).join('')}</div>
+    <p class="small mute">Most likely: ${mo} of ${k}. Each bar is the chance, in %, of exactly that many.</p></div>`;
+}
 function oddsOut(ipo, b, n, r) {
   const k = odds.pans, g = ipo.gmp.now, s = stat(ipo);
   const col = r.P >= 0.5 ? 'var(--green)' : r.P >= 0.1 ? 'var(--amber)' : 'var(--red)', C = 326.73;
@@ -651,7 +679,7 @@ function oddsOut(ipo, b, n, r) {
   const pr = oddsCalc(b, 1, 'r'), ps = oddsCalc(b, b.sMin, 's'), pb = oddsCalc(b, b.bMin, 'b');
   if (r.hyp) tips.push(`<b>No bids yet</b>, so this is a what-if at ${times(r.X)}. Drag the subscription slider to try other demand levels.`);
   if (r.X <= 1) tips.push(`<b>Undersubscribed${s.k === 'open' ? ' so far' : ''}:</b> every valid bid gets the full ${lotsS(n)}. ${s.k === 'open' ? 'This often changes on the last day.' : ''}`);
-  else if (r.c === 'r' && n > 1) { const m = Math.min(n, 10), q = 1 - (1 - r.p) ** m; tips.push(`<b>${lotsS(n)} blocks ${amtS(n * b.la)} but can win only 1 lot</b>, the same chance as bidding 1 lot. The same money as ${m} family applications of 1 lot each (different PANs) gives about <b>${fmtP(q)}</b>.`); }
+  else if (r.c === 'r' && n > 1) tips.push(`Bidding ${lotsS(n)} does not raise your chance: see the tickets above.`);
   else if (r.c === 'r' && !b.sme) tips.push(`Retail 1 lot: <b>${fmtP(pr.p)}</b>. Bidding ${lotsS(b.sMin)} (${amtS(b.sMin * b.la)}) moves you to small HNI: <b>${fmtP(ps.p)}</b>, and winners get ${lotsS(b.sMin)}.`);
   else if (r.c === 's' && n > b.sMin) tips.push(`<b>Above ${lotsS(b.sMin)}, extra lots don't raise your chance.</b> Small-HNI winners get ${lotsS(b.sMin)}; the rest of your ${amtS(n * b.la)} is unblocked.`);
   else if (r.c === 's') tips.push(`${lotsS(b.sMin)} is the smallest small-HNI bid. Chance <b>${fmtP(ps.p)}</b> vs <b>${fmtP(pr.p)}</b> for 1 retail lot.`);
@@ -660,7 +688,8 @@ function oddsOut(ipo, b, n, r) {
   if (k > 1 && r.X > 1) tips.push(`${k} family applications: 1 − (1 − ${fmtP(r.p)})<sup>${k}</sup> = <b>${fmtP(r.P)}</b> that at least one is allotted.`);
   if (s.k === 'open' && !r.hyp) tips.push('Bidding is still open. The last day usually brings the most bids, so the odds tend to fall.');
   if (s.k === 'up' && !r.hyp) tips.push('Bidding has not started.');
-  return `<div class="ol-res">
+  const tix = r.c === 'r' && n > 1 && r.X > 1 && !b.sme ? tixCard(b, n, r) : '';
+  return `${tix}<div class="ol-res">
       <div class="ol-gauge"><svg viewBox="0 0 120 120" class="ol-ring" aria-hidden="true"><circle cx="60" cy="60" r="52" class="ol-track"/><circle cx="60" cy="60" r="52" class="ol-arc" style="stroke:${col};stroke-dasharray:${Math.max(0.6, r.P * C).toFixed(1)} ${C}"/></svg>
         <div><b>${fmtP(r.P)}</b><span>chance</span></div></div>
       <div class="ol-what"><div class="small mute">${k > 1 ? `At least one of ${k} applications` : 'Your application'} · ${CATS[r.c][0]}</div>
@@ -669,6 +698,7 @@ function oddsOut(ipo, b, n, r) {
     </div>
     <div class="ol-dots" role="img" aria-label="Out of 100 families like yours, ${perS} get shares">${Array.from({ length: 100 }, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, per100 - i)).toFixed(2)}"></i>`).join('')}</div>
     <p class="small mute" style="margin:2px 0 0">Out of 100 families like yours, ${perS} get shares.</p>
+    ${k > 1 && r.X > 1 ? famDist(r, k) : ''}
     <div class="ol-tip">${tips.slice(0, 3).map(t => `<p>${t}</p>`).join('')}</div>`;
 }
 function oddsSync() {
@@ -691,7 +721,7 @@ function oddsSync() {
   $('#ol-out').innerHTML = oddsOut(ipo, b, n, r);
   if (!b.sme) {
     const seen = new Set(), list = [[1, 'Smallest bid'], [b.rMax, 'Max retail'], [b.sMin, 'Min small HNI'], [b.bMin, 'Min big HNI']].filter(([L]) => !seen.has(L) && seen.add(L));
-    $('#ol-sc').innerHTML = list.map(([L, k]) => { const q = oddsCalc(b, L); return `<button data-oll="${L}" aria-pressed="${L === n}"><span class="k">${k}</span><span><b>${lotsS(L)}</b> · ${amtS(L * b.la)}</span><span class="p" style="color:${q.P >= 0.5 ? 'var(--gdeep)' : q.P >= 0.1 ? 'var(--amber)' : 'var(--red)'}">${fmtP(q.P)}</span><span class="small mute">Wins ${lotsS(q.got)} if lucky</span></button>`; }).join('');
+    $('#ol-sc').innerHTML = list.map(([L, k]) => { const q = oddsCalc(b, L); return `<button data-oll="${L}" aria-pressed="${L === n}"><span class="k">${k}</span><span><b>${lotsS(L)}</b> · ${amtS(L * b.la)}</span><span class="p" style="color:${q.P >= 0.5 ? 'var(--gdeep)' : q.P >= 0.1 ? 'var(--amber)' : 'var(--red)'}">${fmtP(q.P)}</span><span class="small mute">${q.X <= 1 ? `Gets all ${lotsS(q.got)}` : `Wins ${lotsS(q.got)} if lucky`}</span></button>`; }).join('');
   }
 }
 function oddsClick(el) {
@@ -701,6 +731,7 @@ function oddsClick(el) {
   if (d.oll) odds.lots = +d.oll;
   if (d.olc) odds.lots = d.olc === 'r' ? (oddsCat(b, odds.lots) === 'r' ? odds.lots : 1) : d.olc === 's' ? b.sMin : b.bMin;
   if (d.olr) delete odds.wx[oddsCat(b, odds.lots)];
+  if (d.oltry) { odds.lots = 1; odds.pans = +d.oltry; }
   oddsSync();
 }
 function fieldsOf(ipo) { return [['Price band', ipo.band], ['Lot size', ipo.lot], ['Issue size', ipo.size], ['Anchor allocation', ipo.anchor], ['Market cap', ipo.mcap], ['Peer P/E', ipo.peerPE], ['GMP', ipo.gmp.now], ['Subscription', ipo.sub ? { st: ipo.sub.st || 'verified', s: ipo.sub.s, t: ipo.sub.asof } : { st: 'unavailable' }], ['Financials', ipo.fin ? { st: 'verified', s: ipo.fin.s, t: ipo.fin.t } : { st: 'unavailable' }]]; }
@@ -1001,7 +1032,7 @@ document.addEventListener('click', e => {
   const fl = t.closest('[data-flt]'); if (fl) { flt = fl.dataset.flt; return render(); }
   const ev = t.closest('[data-ev]'); if (ev) { const el = $('#ev-' + ev.dataset.ev); if (el) { $$('.ev-item.hl').forEach(x => x.classList.remove('hl')); el.classList.add('hl'); el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } return; }
   const jp = t.closest('[data-jump]'); if (jp) { e.preventDefault(); $('#' + jp.dataset.jump)?.scrollIntoView(); return; }
-  const ol = t.closest('[data-ols],[data-olp],[data-olc],[data-oll],[data-olr]'); if (ol) { oddsClick(ol); return; }
+  const ol = t.closest('[data-ols],[data-olp],[data-olc],[data-oll],[data-olr],[data-oltry]'); if (ol) { oddsClick(ol); return; }
   const row = t.closest('tr.row,article.ipc'); if (row && !t.closest('a,button,input')) { location.hash = 'ipo-' + row.dataset.go; return; }
   if (t.id === 'b-save') { saveBrief(); return; }
   if (t.id === 'b-off') { brief.opt = false; sv('isd.brief', brief); toast('Briefing turned off. Opt-out logged.'); return render(); }
