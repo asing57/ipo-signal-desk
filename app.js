@@ -751,7 +751,7 @@ function briefText() {
     if (!open.length) out.push('None today.');
     for (const i of open) {
       out.push(`• *${i.short}* (${i.board}) closes ${fD(pd(i.dates.close))}`);
-      out.push(`  ${bandText(i)} · lot ${i.lot.v} (₹${inr(i.lot.v * i.band.v[1])}) · ${cr(i.size.v)}`);
+      out.push(`  ${bandText(i)} · ${i.lot.v && i.band.v ? `lot ${i.lot.v} (₹${inr(i.lot.v * i.band.v[1])})` : 'lot not confirmed'} · ${i.size.v ? cr(i.size.v) : 'size not confirmed'}`);
       if (i.sub) { const r = metrics(i).retail; out.push(`  Subscription ${i.sub.total != null ? times(i.sub.total) : 'n/a'}${r != null ? `, retail ${times(r)}` : ''} (${i.sub.label}, ${fT(i.sub.asof)}${i.sub.st === 'stale' ? ', out of date' : ''})`); }
       out.push(`  ${g(i)}`);
     }

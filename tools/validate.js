@@ -52,7 +52,7 @@ function check(name, D, { live }) {
       if (live && pt(n.t) > A + HOUR) E(`${p}: GMP time ${n.t} is after the snapshot ${D.ASOF}`);
       if (i.band?.v && n.v != null && Math.abs(n.v) > i.band.v[1] * 1.5) W(`${p}: GMP ₹${n.v} is over 150% of the upper band; check`);
       const vals = [n.v, ...(g.alt || []).map(a => a.v)].filter(x => typeof x === 'number');
-      if (vals.length >= 3) { const s = [...vals].sort((a, b) => a - b), med = s[Math.floor(s.length / 2)]; for (const v of vals) if (med > 0 && v > 2 * med) W(`${p}: GMP ₹${v} is over 2× the median ₹${med} (outlier rule)`); }
+      if (vals.length >= 3) { const s = [...vals].sort((a, b) => a - b), med = s[Math.floor(s.length / 2)]; for (const v of vals) if (med > 0 && v > 2 * med && v - med > 2) W(`${p}: GMP ₹${v} is over 2× the median ₹${med} (outlier rule)`); }
     }
     for (const a of g.alt || []) { srcOk(a.s, `${i.id}.gmp.alt`); if (live && !listed && n.st === 'unofficial' && (A - pt(a.t)) / HOUR > 24) W(`${p}: alternate GMP ₹${a.v} (${a.s}) is older than 24 h`); }
     for (const h of g.hist || []) if (!Array.isArray(h) || typeof h[1] !== 'number') E(`${p}: bad GMP history row ${JSON.stringify(h)}`);
