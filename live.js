@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 23 Dec 2026 20:05 IST (evening refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 24 Dec 2026 08:05 IST (morning refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-23 20:05';
+  const ASOF = '2026-12-24 08:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -196,6 +196,14 @@ window.LIVE = (() => {
     alphave23: { name: 'Alphave (IPO GMP list, 23 Dec)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo' },
     ipotrackcarl: { name: 'IPOTrack (Carlsberg)', kind: 'GMP tracker, via web search', url: 'https://ipotrack.in/ipo/carlsberg-india' },
     ipo4ucarl: { name: 'IPO4U (Carlsberg)', kind: 'GMP tracker, via web search', url: 'https://www.ipo4u.in/ipo-news/carlsberg-india-ipo-gmp-today-listing-gain-update' },
+    theipolistcarl: { name: 'The IPO List (Carlsberg GMP)', kind: 'GMP tracker, via web search', url: 'https://theipolist.in/ipo-details/carlsberg-india/gmp' },
+    ipowizsup: { name: 'IPOWiz (Supreet GMP)', kind: 'GMP tracker, via web search', url: 'https://www.ipowiz.in/ipo/gmp/supreet-chemicals-ipo' },
+    ipotracksup: { name: 'IPOTrack (Supreet)', kind: 'GMP tracker, via web search', url: 'https://ipotrack.in/ipo/supreet-chemicals' },
+    univestsup: { name: 'Univest (Supreet Day 2)', kind: 'Media report', url: 'https://univest.in/blogs/supreet-chemicals-initial-public-offering-day-2-subscription-status-fully-subscribed-qib-nii-demand-december-23-2026' },
+    ipomktnep: { name: 'IPOMarket (Neptune Holidays)', kind: 'IPO tracker, via web search', url: 'https://www.ipomarket.in/ipo/neptune-holidays-sme-ipo' },
+    kotaktrans: { name: 'Kotak Neo (Transline price band)', kind: 'Media report', url: 'https://www.kotakneo.com/news/ipos/transline-technologies-ipo-sets-rs-252-265-price-band-for-rs-429-crore-issue-opening-on-28-december-2026/' },
+    itvtrans: { name: 'India TV (Transline IPO)', kind: 'Media report', url: 'https://www.indiatvnews.com/business/markets/technologies-ipo-shifts-focus-on-security-and-surveillance-check-price-band-and-other-details-2026-12-23-1062647' },
+    artrans: { name: 'Anand Rathi (Transline IPO)', kind: 'Broker note', url: 'https://anandrathi.com/blog/transline-technologies-ipo-details' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -483,20 +491,39 @@ window.LIVE = (() => {
   IP('neptune').sub = { asof: '2026-12-23 13:12', s: 'alphave23', label: 'Final day (reports conflict)', st: 'conflict', rows: [], total: 0.54, note: 'Reports conflict: one tracker 0.54× at 1:12 PM (QIB 2.46×, individuals 0.09×); others 0.02× and 0.13×. Closed today; final figure not confirmed. ' + NEEDSUB };
   IP('ecofuel').sub = { asof: '2026-12-23 17:00', s: 'alphave23', label: 'Final day (reports conflict)', st: 'conflict', rows: [], total: 1.46, note: 'Reports conflict: 3.75×, 1.46× and 0.60× on different trackers. Closed today; final figure not confirmed. ' + NEEDSUB };
 
+  // 24 Dec morning
+  ipos.push(base({
+    id: 'transline', name: 'Transline Technologies', short: 'Transline Technologies', sector: 'Security and surveillance technology', board: 'Mainboard', exch: 'NSE, BSE',
+    dates: { open: '2026-12-28', close: '2026-12-30', allot: '2026-12-31', list: '2027-01-04' },
+    band: F([252, 265], 'kotaktrans', '2026-12-23 12:00', 'verified', { note: 'Kotak Neo, India TV and Anand Rathi agree on ₹252–265.' }),
+    lot: F(56, 'kotaktrans', '2026-12-23 12:00', 'verified', { note: '56 shares a lot (₹14,840 at the upper band); Kotak Neo and Anand Rathi agree.' }),
+    size: F(429.07, 'kotaktrans', '2026-12-23 12:00', 'verified', { note: 'Pure offer for sale of 1.62 crore shares by promoters and an existing shareholder; no fresh issue. Two outlets agree.' }),
+    lead: 'Not captured yet'
+  }));
+  IP('transline').dates.note = 'Anchor bidding 24 Dec; allotment 31 Dec and listing 4 Jan 2027 are tentative.';
+  IP('carlsberg').gmp = { now: G(103, 'ipomastercarl', '2026-12-23 21:20', 425, 'IPOMaster, 23 Dec.', 'IPOWiz also ₹103; IPOMarket ₹98 and The IPO List ₹97, all 23 Dec. Four trackers within ₹6: +24%, green. Lists today.'), alt: [A(103, 'ipowizcarl', '2026-12-23 18:00'), A(98, 'ipomkt20', '2026-12-23 18:00'), A(97, 'theipolistcarl', '2026-12-23 12:00')], hist: [['13 Dec', 120], ['20 Dec', 89], ['21 Dec', 95], ['22 Dec', 98], ['23 Dec', 103]] };
+  IP('supreet').gmp = { now: G(12, 'ipomastersup', '2026-12-23 21:20', 142, 'IPOMaster, 23 Dec.', 'Trackers disagree on 23 Dec: IPOTrack ₹11, The IPO List ₹7, IPOWiz ₹5, Alphave ₹15 (10:30 AM). Range ₹5–15, red to yellow.'), alt: [A(11, 'ipotracksup', '2026-12-23 18:00'), A(5, 'ipowizsup', '2026-12-23 18:00'), A(15, 'alphave23', '2026-12-23 10:30')], hist: [['20 Dec', 10], ['22 Dec', 15], ['23 Dec', 12]] };
+  IP('supreet').gmp.now.st = 'conflict';
+  IP('supreet').sub = { asof: '2026-12-23 21:37', s: 'univestsup', label: 'Day 2 close (Wed, reports differ)', st: 'conflict', rows: [], total: 2.19, note: 'Day 2 reports differ: 1.43× (retail 0.99×), 2.19× and 2.44× (9:37 PM). Fully subscribed on every report. Closes today. ' + NEEDSUB };
+  IP('sagar').gmp = { now: G(1, 'alphave23', '2026-12-23 21:20', 98, 'Alphave, 23 Dec 9:20 PM.', 'FlickOnClick also ₹1 (3:55 PM). Two trackers agree; about flat, red. Closes today.'), alt: [A(1, 'flicksag', '2026-12-23 15:55')], hist: [['20 Dec', 4.5], ['22 Dec', 2.75], ['23 Dec', 1]] };
+  IP('krishna').gmp = { now: G(10, 'alphave23', '2026-12-23 21:20', 136, 'Alphave, 23 Dec 9:20 PM.', 'Single source (+7.4%, red). Closes today.'), alt: [], hist: [['21 Dec', 7], ['22 Dec', 10], ['23 Dec', 10]] };
+  IP('neptune').dates.allot = '2026-12-24'; IP('neptune').registrar = 'Bigshare Services';
+  IP('neptune').sub.note = 'Reports conflict: 0.54×, 0.59× and 1.11× on different trackers; retail about 0.09× on every report. Allotment today. ' + NEEDSUB;
+  IP('ecofuel').dates.list = '2026-12-29';
+
   const changes = [
-    ['svatantra', 'listing', 'Svatantra listed at ₹112 (+1.8%) vs last GMP ₹1.75: almost exact. Sillverton ₹71 (−1.4%) vs GMP ₹2: small miss', 'Upstox, Business Standard, HDFC Sky; IPOGuru', '2026-12-23 10:00'],
-    ['sagar', 'sub', 'Sagar Defence Day 2 0.25× (two outlets), QIBs not bid; GMP down to ₹1', 'HDFC Sky, IPOMarket; FlickOnClick', '2026-12-23 17:04'],
-    ['carlsberg', 'gmp', 'Carlsberg lists tomorrow; GMP about ₹90 (+21%, green), down from ₹98', 'IPO4U, IPOTrack', '2026-12-23 12:00'],
-    ['neptune', 'sub', 'Neptune and Ecofuel closed today; final subscription reports conflict, marked as conflict', 'Trackers', '2026-12-23 17:00'],
-    ['krishna', 'gmp', 'Krishna ₹10 (red) and Supreet ₹15 (yellow) GMP, single source today; Day 2 subscription not found', 'Alphave', '2026-12-23 17:10']
+    ['carlsberg', 'gmp', 'Carlsberg lists today; GMP ₹103 (+24%, green), four trackers within ₹6', 'IPOMaster, IPOWiz, IPOMarket, The IPO List', '2026-12-23 21:20'],
+    ['supreet', 'sub', 'Last day for Sagar, Krishna, Supreet, Maharaja. Supreet fully subscribed after Day 2 (1.4–2.4×, reports differ); GMP ₹5–15, trackers disagree', 'Univest, trackers', '2026-12-23 21:37'],
+    ['transline', 'data', 'Added Transline Technologies: mainboard, ₹252–265, lot 56, ₹429 Cr OFS, opens Mon 28 Dec', 'Kotak Neo, India TV, Anand Rathi', '2026-12-23 12:00'],
+    ['neptune', 'data', 'Neptune and Ecofuel allotment today; both list Tue 29 Dec. Neptune registrar Bigshare', 'IPOMarket, Alphave', '2026-12-23 18:00']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'krishna', at: ASOF, err: 'Only one GMP source today for Krishna and Supreet; Neptune/Ecofuel final subscription conflict; Day 2 subscription for Krishna and Supreet not found; Anjali GMP not refreshed today; IPO4U ₹27 Sagar GMP rejected', tries: 8, next: 'Retry at 8:00 AM' },
-    { id: 'l5', job: 'discovery', ipo: 'maharaja', at: ASOF, err: 'Maharaja Polyfab still without price, lot or subscription. Not tracked: Transline Technologies, Harit Industries (unconfirmed). No small/big HNI split reported today.', tries: 3, next: 'Retry at 8:00 AM' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'supreet', at: ASOF, err: 'Supreet GMP and Day 2 subscription conflict across trackers; Krishna single GMP source; no Day 2 subscription found for Krishna or Sagar; no reports dated 24 Dec yet', tries: 8, next: 'Retry at 8:00 PM' },
+    { id: 'l5', job: 'discovery', ipo: 'maharaja', at: ASOF, err: 'Maharaja Polyfab still without price, lot or subscription (closes today). Harit Industries unconfirmed. Transline GMP not yet reported.', tries: 3, next: 'Retry at 8:00 PM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
