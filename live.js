@@ -632,6 +632,19 @@ window.LIVE = (() => {
   IP('sagar').gmp = { now: G(1, 'alphave25', '2026-12-25 19:06', 98, 'Alphave, 25 Dec 7:06 PM.', 'MainboardGMP also about ₹1. Two trackers agree; about flat, red.'), alt: [A(1, 'mbgmp', '2026-12-24 12:00')], hist: [['20 Dec', 4.5], ['22 Dec', 2.75], ['23 Dec', 1], ['25 Dec', 1]] };
   IP('ecofuel').gmp = C({ now: G(12, 'ipomeco', '2026-12-24 13:30', 108, 'IPOMaster, 24 Dec 1:30 PM.', 'The IPO List also ₹12; Alphave ₹17, IPO360 ₹23. Range ₹12–23 (+11–21%); two trackers agree on ₹12, yellow.'), alt: [A(12, 'listeco', '2026-12-24 12:00'), A(17, 'alphave25', '2026-12-24 12:00'), A(23, 'ipo360eco', '2026-12-24 12:00')], hist: [['22 Dec', 17], ['24 Dec', 12]] });
 
+  // Discovery record (checked by tools/validate.js): every refresh lists the IPO names it saw in this week's calendars and GMP tables.
+  // Any name here that is not in the dataset fails the check, so a newly announced IPO can never be left out.
+  const discovery = {
+    at: '2026-12-25 23:00',
+    searched: ['upcoming IPOs next week 28 Dec mainboard SME', 'IPOs opening this week SME NSE Emerge BSE SME', 'IPO GMP today', 'per-IPO GMP searches'],
+    seen: ['Transline Technologies', 'Oswal Cables', 'Shriram Food Industry', 'Conceptia Technologies', 'Utazzo Services', 'Anjali Labtech', 'Ecofuel Systems', 'Neptune Holidays', 'Supreet Chemicals', 'Krishna Buildspace', 'Sagar Defence', 'Maharaja Polyfab']
+  };
+  // Trackers searched for an IPO whose GMP has fewer than 3 trackers quoting it (checked by tools/validate.js)
+  IP('utazzo').gmp.now.tried = ['Alphave', 'IPOMaster', 'IPOMarket', 'Zerodha list'];
+  IP('utazzo').gmp.now.note += ' Searched Alphave, IPOMaster and IPOMarket: all ₹0 or paused.';
+  IP('sagar').gmp.now.tried = ['Alphave', 'MainboardGMP', 'IPOMaster'];
+  IP('conceptia').gmp.now.st = 'conflict';   // reports range ₹20–50: shown as the consensus (the two trackers updated today)
+
   const changes = [
     ['supreet', 'gmp', 'GMP re-checked across 3–4 trackers each: Supreet now ₹6 (was ₹15, one tracker), Krishna ₹5, Transline ₹16, Ecofuel ₹12; Oswal, Supreet, Krishna, and Ecofuel use the middle tracker; Conceptia ₹50 (two trackers today, up from ₹20)', 'IPOMaster, Alphave, The IPO List, IPOGuru, MainboardGMP', '2026-12-25 23:00'],
     ['oswal', 'new', 'Added next week\'s new issues: Oswal Cables and Shriram Food (mainboard), Conceptia and Utazzo (SME), all opening 28 Dec', 'Business Today, Groww, Zerodha, Multibagg', '2026-12-25 20:05'],
@@ -662,5 +675,5 @@ window.LIVE = (() => {
       }
     }
   }
-  return { ASOF, F, sources, ipos, track, changes, connectors, failures, deliveries: window.SAMPLE.deliveries, live: true };
+  return { ASOF, F, sources, ipos, track, changes, connectors, failures, discovery, deliveries: window.SAMPLE.deliveries, live: true };
 })();

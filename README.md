@@ -28,6 +28,8 @@ Then open the printed URL. (Opening `index.html` directly works too, except the 
 
 ## Quality checks
 
+The owner's data rules (always a GMP, consensus of 3+ trackers, new IPOs added the same day) are listed in [docs/OWNER_RULES.md](docs/OWNER_RULES.md) and enforced by `node tools/validate.js`; `node tests/rules.js` proves each check bites.
+
 ```bash
 node tools/validate.js   # data rules: dates, sources, GMP freshness, consistency, no private topics
 node tests/e2e.js        # every page, live + demo, phone + desktop (needs Playwright)

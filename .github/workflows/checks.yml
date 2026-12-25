@@ -20,6 +20,8 @@ jobs:
           node-version: 20
       - name: Validate live and demo data
         run: node tools/validate.js
+      - name: Owner's rules are enforced
+        run: node tests/rules.js
       - name: Popup builds from the data
         run: node tools/popup.js evening
       - name: Snapshot freshness (scheduled runs only)

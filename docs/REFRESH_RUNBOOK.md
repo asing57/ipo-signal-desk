@@ -38,6 +38,7 @@ Steps:
    - `IP('x').sub = { asof, s, label: 'Day N close (Tue)', st, rows: [['QIB', x], ['NII', x], ['Retail', x]], total, note };` At 8 AM the figures are the previous day's close: say so in `label`.
    - Listing: `IP('x').listing = { price: F(open, s, t, 'verified', { note }), last: NA('...', '...') };` and add `['Name', 'Mainboard', issue, lastGMP, nseOpen]` to `track` once two outlets give the same opening price.
 5. Rewrite `const changes = [ ... ]`: 3–6 rows `[id, kind, text, source names, time]`, the most important first.
+5a. Update the `discovery` record in `live.js`: `at` = this refresh's time, `seen` = every IPO name found in this refresh's calendar and GMP-table searches (rule R3 in docs/OWNER_RULES.md). Run `node tests/rules.js` as well as the validator.
 6. Update the `failures` rows `l4` (GMP cross-check gaps) and `l5` (discovery gaps) with today's facts. Keep `l1`–`l3`.
 7. Do not remove the "Rule enforcement" block near the end: it marks any GMP older than 24 h as stale.
 

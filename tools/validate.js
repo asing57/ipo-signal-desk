@@ -73,6 +73,40 @@ function check(name, D, { live }) {
     // text hygiene
     const txt = JSON.stringify(i); for (const bad of ['undefined', 'NaN', '₹null']) if (txt.includes(bad)) E(`${p}: text contains "${bad}"`);
   }
+
+  // ---- Rules agreed with the owner on 25 Dec 2026 (enforced, not just documented) ----
+  if (live) {
+    const tracker = k => (src[k]?.name || k).replace(/\s*\(.*$/, '').trim();
+    const today = A, activeIpos = D.ipos.filter(i => { const l = pt(i.dates?.list); return isNaN(l) || l + 10 * HOUR > today; });
+    for (const i of activeIpos) {
+      const p = `${P} ${i.id}`, g = i.gmp || {}, n = g.now || {};
+      // R1: every active IPO always has a GMP figure, checked on at least 3 trackers
+      if (n.st === 'unavailable' || n.v == null) E(`${p}: no GMP figure (rule R1: every active IPO always shows a GMP; search 3–4 trackers by name)`);
+      const reps = [n, ...(g.alt || [])].filter(r => typeof r.v === 'number');
+      const trk = new Set(reps.map(r => tracker(r.via || r.s)));
+      const tried = new Set([...trk, ...(n.tried || [])]);
+      if (n.st !== 'stale' && tried.size < 3) E(`${p}: GMP checked on ${tried.size} tracker(s) (${[...tried].join(', ')}); rule R1 needs at least 3 (add alt reports, or gmp.now.tried listing the trackers searched)`);
+      // R2: when trackers disagree, the shown figure is the consensus (median, or the figure 2+ trackers updated in the last 24 h agree on) and marked 'conflict'
+      if (reps.length >= 2 && typeof n.v === 'number') {
+        const vs = reps.map(r => r.v).sort((a, b) => a - b), lo = vs[0], hi = vs[vs.length - 1], tol = Math.max(2, Math.abs(n.v) * 0.15);
+        if (hi - lo > tol) {
+          if (!['conflict', 'stale'].includes(n.st)) E(`${p}: trackers range ₹${lo}–${hi} but GMP status is '${n.st}' (rule R2: mark 'conflict' so it shows as the consensus)`);
+          const m1 = vs[Math.floor((vs.length - 1) / 2)], m2 = vs[Math.ceil((vs.length - 1) / 2)];
+          const fresh = reps.filter(r => A - pt(r.t) <= 24 * HOUR), freshAgree = new Set(fresh.filter(r => Math.abs(r.v - n.v) <= tol).map(r => tracker(r.via || r.s))).size >= 2;
+          if (!(n.v >= m1 && n.v <= m2) && !freshAgree) E(`${p}: shown GMP ₹${n.v} is neither the median (₹${m1}${m2 !== m1 ? '–' + m2 : ''}) nor a figure 2+ fresh trackers agree on (rule R2)`);
+        }
+      }
+    }
+    // R3: every IPO seen in this refresh's calendar and GMP searches is in the dataset (add new IPOs the same refresh)
+    const dsc = D.discovery;
+    if (!dsc || !Array.isArray(dsc.seen) || !dsc.seen.length) E(`${P} no discovery record (rule R3: list every IPO name seen in this refresh's calendar/GMP searches in live.js discovery.seen)`);
+    else {
+      if (isNaN(pt(dsc.at)) || Math.abs(A - pt(dsc.at)) > 2 * HOUR) E(`${P} discovery record from ${dsc.at} is not from this refresh (${D.ASOF}); rule R3 needs fresh calendar searches every refresh`);
+      const key = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ')[0];
+      const have = new Set(D.ipos.flatMap(i => [key(i.name), key(i.short)]));
+      for (const nm of dsc.seen) if (!have.has(key(nm))) E(`${P} "${nm}" was seen in this refresh's searches but is not in the dataset (rule R3: add new IPOs the same refresh)`);
+    }
+  }
   // changes / failures / track
   for (const c of D.changes || []) if (!ids.has(c[0])) E(`${P} change "${c[2]}" points at unknown IPO ${c[0]}`);
   for (const f of D.failures || []) if (f.ipo && !ids.has(f.ipo)) E(`${P} failure ${f.id} points at unknown IPO ${f.ipo}`);
