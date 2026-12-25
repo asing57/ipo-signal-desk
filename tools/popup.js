@@ -15,7 +15,9 @@ const note = args.includes('--note') ? args[args.indexOf('--note') + 1] : '';
 const PAGE = 'https://claude.ai/artifact/Lvp1QvccPqoGH6UtW3zXLZ';
 const ICON = 'https://raw.githubusercontent.com/asing57/ipo-signal-desk/main/icon.png';
 
-const today = L.ASOF.slice(0, 10);
+const nowIST = new Date((process.env.NOW ? Date.parse(process.env.NOW) : Date.now()) + 330 * 6e4);   // wall clock in India at send time
+const today = nowIST.toISOString().slice(0, 10), afterClose = nowIST.getUTCHours() >= 17;
+const snapDay = L.ASOF.slice(0, 10);
 const dayN = d => Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const when = d => { const n = dayN(d); if (n === 0) return 'today'; if (n === 1) return 'tomorrow'; if (n > 1 && n < 7) return WD[new Date(d + 'T00:00:00Z').getUTCDay()]; const [, m, dd] = d.split('-'); return `${+dd} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1]}`; };
@@ -30,24 +32,26 @@ for (const i of L.ipos) {
     const up = i.band.v[1], lp = (listed - up) / up * 100;
     ev = `listed ${lp >= 0 ? '+' : ''}${lp.toFixed(1)}%`; urgent = true;
   } else if (dayN(d.open) > 0) ev = `opens ${when(d.open)}`;
-  else if (dayN(d.close) >= 0) { ev = dayN(d.close) === 0 ? 'last day' : `closes ${when(d.close)}`; urgent = dayN(d.close) === 0; }
+  else if (dayN(d.close) > 0 || (dayN(d.close) === 0 && !afterClose)) { ev = dayN(d.open) === 0 ? (dayN(d.close) === 0 ? 'opens & closes today' : `opens today, closes ${when(d.close)}`) : dayN(d.close) === 0 ? 'last day, till 5 PM' : `open, closes ${when(d.close)}`; urgent = dayN(d.close) === 0 || dayN(d.open) === 0; }
   else if (d.allot && dayN(d.allot) >= 0) { ev = `allotment ${when(d.allot)}`; urgent = dayN(d.allot) === 0; }
   else if (d.list && dayN(d.list) >= 0) { ev = `lists ${when(d.list)}`; urgent = dayN(d.list) === 0; }
   else ev = 'closed';
   const g = i.gmp?.now, up = i.band?.v?.[1];
   const has = g && g.v != null && g.st !== 'unavailable';
   const pct = has ? (g.v === 0 ? 0 : up ? g.v / up * 100 : null) : null;
-  const old = has && (!g.t || g.t.slice(0, 10) !== today);
-  rows.push({ name: short(i.short) + (/^SME/i.test(i.board || '') ? ' (SME)' : ''), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
+  const newest = has ? [g.t, ...(i.gmp.alt || []).map(a => a.t)].filter(Boolean).sort().pop() : null; // freshest report of any tracker
+  const old = has && (g.st === 'stale' || !newest || newest.slice(0, 10) < snapDay);
+  const disputed = has && g.st === 'conflict';
+  rows.push({ disputed, name: short(i.short) + (/^SME/i.test(i.board || '') ? ' (SME)' : ''), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
 }
 rows.sort((a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
 const band = p => p == null ? '⚪' : p >= 20 ? '🟢' : p >= 10 ? '🟡' : p > 0 ? '🔴' : '⚪';
 const fp = p => `${p > 0 ? '+' : ''}${Math.round(p)}%`;
-const line = r => `${band(r.pct)} ${r.name} ${r.pct == null ? 'GMP n/a' : fp(r.pct)}${r.v ? ` ₹${r.v}` : ''}${r.old ? '*' : ''} · ${r.ev}`;
+const line = r => `${band(r.pct)} ${r.name} ${r.pct == null ? 'GMP n/a' : fp(r.pct)}${r.v ? ` ₹${r.v}` : ''}${r.old ? '*' : ''}${r.disputed ? '?' : ''} · ${r.ev}`;
 
 const top = rows.find(r => r.pct != null && r.pct > 0);
 const title = rows.length ? `${rows.length} IPO${rows.length === 1 ? '' : 's'}${top ? ` · Top: ${top.name} ${band(top.pct)} ${fp(top.pct)}` : ''}` : 'No active IPOs';
-const foot = [rows.some(r => r.old) ? '* GMP not updated today' : '', 'GMP unofficial', note].filter(Boolean).join(' · ');
+const foot = [rows.some(r => r.old) ? '* GMP not updated today' : '', rows.some(r => r.disputed) ? '? trackers disagree' : '', 'GMP unofficial', note].filter(Boolean).join(' · ');
 const body = (rows.length ? rows.map(line).join('\n') : 'Nothing open, closing or listing in the next days.') + '\n' + foot;
 const priority = rows.some(r => r.urgent) ? 4 : 3;               // ring loudly only when something happens today
 const lab = rows.find(r => /opens|last day|closes/.test(r.ev));

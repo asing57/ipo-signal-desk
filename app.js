@@ -13,6 +13,11 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const pd = s => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
 const pdt = s => { const d = pd(s); const [h, mi] = (s.slice(11) || '00:00').split(':').map(Number); d.setHours(h, mi); return d; };
 const TODAY = pd(D.ASOF), NOW = pdt(D.ASOF);
+/* Status (upcoming / open / closed / listed) follows the real clock in India, not the snapshot time, so an IPO moves
+   from Upcoming to Open at the start of its open date and to Closed at 5 PM on its close date even between refreshes. */
+const clockIST = () => new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 6e4);
+const SNOW = () => { const c = clockIST(); return MODE === 'sample' || c < NOW ? NOW : c; };
+const SDAY = () => { const n = SNOW(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const fD = d => `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`;
@@ -76,10 +81,10 @@ for (const ipo of D.ipos) {
 
 const byId = id => D.ipos.find(i => i.id === id);
 function stat(ipo) {
-  const d = ipo.dates, o = pd(d.open), c = d.close ? pd(d.close) : o, l = d.list ? pd(d.list) : null;
-  if (TODAY < o) return { k: 'up', t: 'Upcoming', n: `Opens ${fD(o)}` };
-  if (TODAY < c || (+TODAY === +c && NOW.getHours() < 17)) return { k: 'open', t: 'Open', n: `Closes ${fD(c)}` }; // bidding ends 5 PM on the close date
-  if (!l || TODAY < l) return { k: 'closed', t: 'Closed', n: l ? `Lists ${fD(l)}` : 'Listing date to be announced' };
+  const d = ipo.dates, o = pd(d.open), c = d.close ? pd(d.close) : o, l = d.list ? pd(d.list) : null, T = SDAY(), N = SNOW();
+  if (T < o) return { k: 'up', t: 'Upcoming', n: `Opens ${fD(o)}` };
+  if (T < c || (+T === +c && N.getHours() < 17)) return { k: 'open', t: 'Open', n: `Closes ${fD(c)}` }; // bidding ends 5 PM on the close date
+  if (!l || T < l) return { k: 'closed', t: 'Closed', n: l ? `Lists ${fD(l)}` : 'Listing date to be announced' };
   return { k: 'listed', t: 'Listed', n: `Listed ${fD(l)}` };
 }
 
@@ -584,7 +589,7 @@ const REG = [
 const EXCH = [['BSE', 'https://www.bseindia.com/investors/appli_check.aspx'], ['NSE', 'https://www.nseindia.com/invest/check-trades-bids-verify-ipo-bids']];
 function allotStatusCard(ipo) {
   const s = stat(ipo); if (s.k !== 'closed' || !ipo.dates.allot) return '';
-  const ad = pd(ipo.dates.allot), out = TODAY > ad || (+TODAY === +ad && NOW.getHours() >= 18);
+  const ad = pd(ipo.dates.allot), out = SDAY() > ad || (+SDAY() === +ad && SNOW().getHours() >= 18);
   const reg = typeof ipo.registrar === 'string' ? REG.find(r => r[1].test(ipo.registrar)) : null;
   const ex = EXCH.filter(([n]) => ipo.exch.includes(n) || (n === 'BSE' && /BSE/.test(ipo.board)) || (n === 'NSE' && /NSE/.test(ipo.board)));
   const link = (n, u, pri) => `<a class="btn${pri ? ' pri' : ''}" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a>`;
@@ -1126,7 +1131,8 @@ function fresh() {
   el.innerHTML = `<i class="dot d-verified"></i> Updated ${ago} · next refresh ${next} IST`;
   if (!el.isConnected) $('#modeline').after(el);
 }
-fresh(); setInterval(fresh, 60000);
+let statSig = D.ipos.map(i => stat(i).k).join();
+fresh(); setInterval(() => { fresh(); const sig = D.ipos.map(i => stat(i).k).join(); if (sig !== statSig) { statSig = sig; render(); } }, 60000); // move IPOs between tabs as their dates pass
 $('#mode-sw').addEventListener('click', () => { try { localStorage.setItem('isd.mode', MODE === 'sample' ? 'live' : 'sample'); } catch (e) { /* storage unavailable */ } location.hash = 'dashboard'; location.reload(); });
 render();
 }

@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 25 Dec 2026 20:05 IST (evening refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 25 Dec 2026 23:00 IST (GMP cross-check).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-25 20:05';
+  const ASOF = '2026-12-25 23:00';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -224,6 +224,24 @@ window.LIVE = (() => {
     multiconc: { name: 'Multibagg (Conceptia)', kind: 'Media report', url: 'https://www.multibagg.ai/market-pulse/articles/ipo/conceptia-technologies-ipo' },
     zerodhaipo: { name: 'Zerodha IPO list', kind: 'Broker listing', url: 'https://zerodha.com/ipo/' },
     zerodhautz: { name: 'Zerodha (Utazzo Services)', kind: 'Broker listing', url: 'https://zerodha.com/ipo/466110/utazzo-services' },
+    ipomtrans: { name: 'IPOMaster (Transline)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/transline-technologies-ipo/gmp' },
+    ipowiztrans: { name: 'IPOWiz (Transline)', kind: 'GMP tracker, via web search', url: 'https://www.ipowiz.in/ipo/gmp/transline-technologies-ipo' },
+    ipomoswal: { name: 'IPOMaster (Oswal Cables)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/oswal-cables-ipo/gmp' },
+    alphoswal: { name: 'Alphave (Oswal Cables)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo/oswal-cables/gmp' },
+    gyanioswal: { name: 'IPOGyani (Oswal Cables)', kind: 'GMP tracker, via web search', url: 'https://ipogyani.com/ipo/oswal-cables' },
+    ipomshri: { name: 'IPOMaster (Shriram Food)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/shriram-food-industry-ipo/gmp' },
+    alphshri: { name: 'Alphave (Shriram Food)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo/shriram-food-industry/gmp' },
+    ipomktshri: { name: 'IPOMarket (Shriram Food)', kind: 'GMP tracker, via web search', url: 'https://www.ipomarket.in/ipo/shriram-food-industry-ipo' },
+    alphconc: { name: 'Alphave (Conceptia)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo/conceptia-technologies/gmp' },
+    gurucon: { name: 'IPOGuru (Conceptia)', kind: 'GMP tracker, via web search', url: 'https://www.ipoguru.in/ipo-gmp/conceptia-technologies-sme-ipo' },
+    listconc: { name: 'The IPO List (Conceptia)', kind: 'GMP tracker, via web search', url: 'https://theipolist.in/ipo-details/conceptia-technologies' },
+    ipomconc: { name: 'IPOMaster (Conceptia)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/conceptia-technologies-ipo/gmp' },
+    ipomsup25: { name: 'IPOMaster (Supreet)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/supreet-chemicals-ipo/gmp' },
+    listsup: { name: 'The IPO List (Supreet)', kind: 'GMP tracker, via web search', url: 'https://theipolist.in/ipo-details/supreet-chemicals/gmp' },
+    mbgmp: { name: 'MainboardGMP', kind: 'GMP tracker, via web search', url: 'https://mainboardgmp.com/' },
+    ipomeco: { name: 'IPOMaster (Ecofuel)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/ecofuel-systems-india-ipo/gmp' },
+    listeco: { name: 'The IPO List (Ecofuel)', kind: 'GMP tracker, via web search', url: 'https://theipolist.in/ipo-details/eco-fuel-systems-(india)' },
+    ipo360eco: { name: 'IPO360 (Ecofuel)', kind: 'GMP tracker, via web search', url: 'https://www.ipo360.in/company/eco-fuel-systems-india-limited-ipo' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -601,7 +619,20 @@ window.LIVE = (() => {
     lead: 'Not captured yet'
   }));
 
+  // 25 Dec 23:00: GMP cross-check across trackers. When trackers disagree, the main value is the middle report and the GMP is marked as disputed.
+  const C = (g) => { g.now.st = 'conflict'; return g; };
+  IP('transline').gmp = { now: G(16, 'ipomtrans', '2026-12-25 21:30', 265, 'IPOMaster, 25 Dec 9:30 PM.', 'Alphave ₹18 (25 Dec 7:06 PM); IPOWiz, IPOGuru and GMPonIPO ₹18 earlier in the week. ₹16–18 on every tracker: +6–7%, red.'), alt: [A(18, 'alphave25', '2026-12-25 19:06'), A(18, 'ipowiztrans', '2026-12-23 18:00')], hist: [['22 Dec', 18], ['23 Dec', 18], ['25 Dec', 16]] };
+  IP('oswal').gmp = C({ now: G(1.75, 'gyanioswal', '2026-12-25 12:00', 106, 'IPOGyani (middle of three reports).', 'IPOMaster ₹5.47 (25 Dec), Alphave ₹0 (25 Dec 9:15 AM, unchanged since 22 Dec). Trackers disagree; all under 10%, red.'), alt: [A(5.47, 'ipomoswal', '2026-12-25 12:00'), A(0, 'alphoswal', '2026-12-25 09:15')], hist: [['22 Dec', 0], ['25 Dec', 1.75]] });
+  IP('shriram').gmp = { now: G(0, 'ipomshri', '2026-12-25 12:00', 57, 'IPOMaster, 25 Dec.', 'Alphave and IPOMarket also ₹0. Three trackers agree: no premium.'), alt: [A(0, 'alphshri', '2026-12-22 19:06'), A(0, 'ipomktshri', '2026-12-22 19:32')], hist: [['22 Dec', 0], ['25 Dec', 0]] };
+  IP('conceptia').gmp = C({ now: G(20, 'alphconc', '2026-12-24 09:15', 81, 'Alphave, 24 Dec 9:15 AM (middle of three reports).', 'IPOGuru also ₹20 (+25%). The IPO List shows ₹50 (25 Dec); IPOMaster ₹0 (says trading has not started). Trackers disagree widely; treat with caution.'), alt: [A(20, 'gurucon', '2026-12-24 12:00'), A(50, 'listconc', '2026-12-25 12:00'), A(0, 'ipomconc', '2026-12-25 12:00')], hist: [['24 Dec', 20]] });
+  IP('utazzo').gmp = { now: G(0, 'alphave25', '2026-12-25 19:06', 63, 'Alphave, 25 Dec.', 'Every tracker found shows ₹0 or "paused".'), alt: [], hist: [['25 Dec', 0]] };
+  IP('supreet').gmp = C({ now: G(6, 'listsup', '2026-12-24 18:00', 142, 'The IPO List, 24 Dec (middle of three reports).', 'IPOMaster ₹4 (25 Dec 1:30 PM), Alphave ₹15 (25 Dec 7:06 PM). Range ₹4–15: red to yellow; most trackers under 10%.'), alt: [A(4, 'ipomsup25', '2026-12-25 13:30'), A(15, 'alphave25', '2026-12-25 19:06')], hist: [['20 Dec', 10], ['22 Dec', 15], ['23 Dec', 12], ['24 Dec', 6], ['25 Dec', 6]] });
+  IP('krishna').gmp = C({ now: G(5, 'mbgmp', '2026-12-24 12:00', 136, 'MainboardGMP (middle of three reports).', 'IPOMaster ₹4.50 (25 Dec), Alphave ₹10 (25 Dec 7:06 PM). Range ₹4.50–10, all red.'), alt: [A(4.5, 'ipomaster25', '2026-12-25 12:00'), A(10, 'alphave25', '2026-12-25 19:06')], hist: [['22 Dec', 10], ['23 Dec', 10], ['25 Dec', 5]] });
+  IP('sagar').gmp = { now: G(1, 'alphave25', '2026-12-25 19:06', 98, 'Alphave, 25 Dec 7:06 PM.', 'MainboardGMP also about ₹1. Two trackers agree; about flat, red.'), alt: [A(1, 'mbgmp', '2026-12-24 12:00')], hist: [['20 Dec', 4.5], ['22 Dec', 2.75], ['23 Dec', 1], ['25 Dec', 1]] };
+  IP('ecofuel').gmp = C({ now: G(12, 'ipomeco', '2026-12-24 13:30', 108, 'IPOMaster, 24 Dec 1:30 PM.', 'The IPO List also ₹12; Alphave ₹17, IPO360 ₹23. Range ₹12–23 (+11–21%); two trackers agree on ₹12, yellow.'), alt: [A(12, 'listeco', '2026-12-24 12:00'), A(17, 'alphave25', '2026-12-24 12:00'), A(23, 'ipo360eco', '2026-12-24 12:00')], hist: [['22 Dec', 17], ['24 Dec', 12]] });
+
   const changes = [
+    ['supreet', 'gmp', 'GMP re-checked across 3–4 trackers each: Supreet now ₹6 (was ₹15, one tracker), Krishna ₹5, Transline ₹16, Ecofuel ₹12; Oswal, Supreet, Krishna, Conceptia and Ecofuel marked as disputed', 'IPOMaster, Alphave, The IPO List, IPOGuru, MainboardGMP', '2026-12-25 23:00'],
     ['oswal', 'new', 'Added next week\'s new issues: Oswal Cables and Shriram Food (mainboard), Conceptia and Utazzo (SME), all opening 28 Dec', 'Business Today, Groww, Zerodha, Multibagg', '2026-12-25 20:05'],
     ['krishna', 'sub', 'Final subscription: Krishna 6.52× (two trackers agree), Supreet 45.2× and Sagar 1.84× (one tracker each)', 'IPOMaster, IPOWiz', '2026-12-24 17:00'],
     ['supreet', 'gmp', 'GMP refreshed: Supreet ₹15 (yellow), Krishna ₹4.50–10, Sagar ₹1, Transline ₹18 (all red)', 'Alphave, IPOMaster', '2026-12-25 19:06'],
@@ -613,7 +644,7 @@ window.LIVE = (() => {
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
     { id: 'l4', job: 'gmp.crosscheck', ipo: 'supreet', at: ASOF, err: 'Market holiday: only one GMP list updated today (Alphave), so no IPO has 3 agreeing trackers. Supreet 45.24× and Sagar 1.84× finals need a second outlet. Supreet allotment 28 vs 29 Dec conflict.', tries: 6, next: 'Retry at 8:00 AM' },
-    { id: 'l5', job: 'discovery', ipo: 'transline', at: ASOF, err: 'No GMP yet for Oswal Cables, Shriram Food, Conceptia or Utazzo. Krishna allotment date not found.', tries: 3, next: 'Retry at 8:00 AM' },
+    { id: 'l5', job: 'discovery', ipo: 'transline', at: ASOF, err: 'Anjali GMP still ₹271 from 23 Dec on every tracker (no fresh report). Several trackers paused GMP after SEBI\'s 16 Dec advisory, so fewer fresh reports. Krishna allotment date not found.', tries: 3, next: 'Retry at 8:00 AM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 

@@ -101,6 +101,16 @@ const F = m => { fails.push(m); console.log('FAIL ' + m); };
       await p.clock.setFixedTime(new Date(next + 30 * 6e4)); await p.reload();
       if (await p.$('.stalebar')) F(`${tag}: delay notice shown only 30 minutes after the scheduled refresh`);
     }
+    if (mode === 'live') { // status follows the clock: an upcoming IPO shows as Open on its open date, Closed after 5 PM on its close date
+      const L = await p.evaluate(() => window.LIVE), up = L.ipos.find(i => i.dates.open > L.ASOF.slice(0, 10) && i.dates.close);
+      if (up) {
+        const at = (d, hm) => new Date(`${d}T${hm}:00+05:30`), label = async () => p.$eval(`tr[data-go="${up.id}"]`, e => e.textContent);
+        await p.clock.setFixedTime(at(up.dates.open, '11:00')); await p.goto(base + '#dashboard'); await p.waitForTimeout(150);
+        if (!/Closes/.test(await label())) F(`${tag}: ${up.short} not shown as Open on its open date`);
+        await p.clock.setFixedTime(at(up.dates.close, '17:30')); await p.reload(); await p.waitForTimeout(150);
+        if (/Closes/.test(await label())) F(`${tag}: ${up.short} still shown as Open after 5 PM on its close date`);
+      }
+    }
     if (mode === 'live') { // stale banner must appear when the refresh has not run for over a day
       await p.clock.setFixedTime(new Date(asofMs + 30 * 36e5)); await p.reload();
       if (!await p.$('.stalebar')) F(`${tag}: stale banner missing 30 hours after the snapshot`);
