@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 24 Dec 2026 20:05 IST (evening refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 25 Dec 2026 08:05 IST (morning refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-24 20:05';
+  const ASOF = '2026-12-25 08:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -210,11 +210,15 @@ window.LIVE = (() => {
     flicksup3: { name: 'FlickOnClick (Supreet Day 3)', kind: 'Media report', url: 'https://www.flickonclick.com/supreet-chemicals-ipo-day-3-hni-demand/' },
     gmptodaytrans: { name: 'GMPToday (Transline)', kind: 'GMP tracker, via web search', url: 'https://gmptoday.in/ipo/transline-technologies/' },
     btsme24: { name: 'Business Today (Ujin, Appl, Hotel Polo listings)', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/ujin-pharma-appl-containers-make-positive-market-debut-hotel-polo-towers-lists-at-10-discount-575440-2026-12-24' },
+    readertrans: { name: 'The Reader (Transline anchors)', kind: 'Media report', url: 'https://thereader.ai/news/market/transline-technologies-raises-rs-129-crore-from-anchor-investors-ahead-of-ipo-6b2d43348d467c95401cf5d0' },
+    nbtrans: { name: 'NewsBytes (Transline anchors)', kind: 'Media report', url: 'https://www.newsbytesapp.com/news/business/transline-technologies-raises-rs1287-crore-ahead-of-ipo-opening/tldr' },
+    flickmah: { name: 'FlickOnClick (Maharaja Polyfab Day 3)', kind: 'Media report', url: 'https://flickonclick.com/maharaja-polyfab-ipo-day-3-gmp-flat' },
+    iponestsup: { name: 'IPONest (Supreet schedule)', kind: 'IPO tracker, via web search', url: 'https://iponest.com/ipo/supreet-chemicals-limited' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
   // cross-checked GMP: main = most recent report, alt = other trackers' reports from the last 24 h
-  const G = (v, s, t, band, note, more = '') => F(v, s, t, 'unofficial', { note: `${note} GMP ₹${v} over upper band ₹${band}.` + (more ? ' ' + more : '') });
+  const G = (v, s, t, band, note, more = '') => F(v, s, t, 'unofficial', { note: `${note} GMP ₹${v}${band != null ? ` over upper band ₹${band}` : ''}.` + (more ? ' ' + more : '') });
   const A = (v, s, t) => ({ v, s, via: s, t });
   const STALE = (v, s, t, band, why) => F(v, s, t, 'stale', { note: `${why} Last reported GMP ₹${v}${band ? ` over upper band ₹${band}` : ''}. No report in the last 24 h, so it is not shown as current.` });
   const none = { strengths: [], risks: [], changes: [], questions: [] };
@@ -531,19 +535,28 @@ window.LIVE = (() => {
   IP('supreet').gmp = { now: G(15, 'flicksup3', '2026-12-24 12:00', 142, 'FlickOnClick, 24 Dec.', 'Single source today (+10.6%, yellow). Yesterday trackers ranged ₹5–15.'), alt: [], hist: [['20 Dec', 10], ['22 Dec', 15], ['23 Dec', 12], ['24 Dec', 15]] };
   IP('transline').gmp = { now: STALE(18, 'gmptodaytrans', '2026-12-22 19:32', 265, 'GMPToday ₹18 (+6.8%) on 22 Dec 7:32 PM; no report in the last 24 hours.'), alt: [], hist: [['22 Dec', 18]] };
 
+  // 25 Dec morning (market holiday)
+  IP('transline').anchor = F(128.7, 'readertrans', '2026-12-24 20:00', 'verified', { note: 'The Reader and NewsBytes agree: about ₹128.7 Cr from 10 anchor investors on 24 Dec, including Samsung India, Tiger Strategies Fund and Visionary Value Fund.' });
+  IP('supreet').dates.allot = '2026-12-28'; IP('supreet').dates.list = '2026-12-30';
+  IP('supreet').dates.note = 'Allotment 28 Dec and listing 30 Dec per IPONest and FlickOnClick (tentative; 25 Dec is a market holiday).';
+  IP('supreet').sub.note = 'Category split at 1:08 PM on the last day (FlickOnClick): QIB 2.08×, NII 27.6×, retail 6.57×, total 9.79×; The Reader 17.77× by 2:21 PM. Close-of-day figure not captured yet. ' + NEEDSUB;
+  IP('supreet').sub.rows = [['QIB', 2.08], ['NII', 27.6], ['Retail', 6.57]];
+  IP('sagar').dates.list = '2026-12-30';
+  IP('maharaja').gmp = { now: G(0, 'flickmah', '2026-12-24 17:00', null, 'FlickOnClick, 24 Dec.', 'No grey-market premium. Single source.'), alt: [], hist: [['24 Dec', 0]] };
+  IP('maharaja').sub = { asof: '2026-12-24 17:00', s: 'flickmah', label: 'Final day (fully booked)', st: 'estimated', rows: [], total: 1, note: 'FlickOnClick: fully subscribed on Day 3; exact multiple not reported. Shown as 1× (the floor). ' + NEEDSUB };
+
   const changes = [
-    ['carlsberg', 'listing', 'Carlsberg listed at ₹509 (+19.8%) vs last GMP ₹103 (~₹528): GMP about 3.6% too high', 'Groww, Free Press Journal, INVC', '2026-12-24 10:00'],
-    ['applcont', 'listing', 'Also listed: Appl Containers ₹850 (+3.8%), Ujin Pharma ₹166 (+8.5%), Hotel Polo ₹240 (−10.4%; GMP was ₹0)', 'Business Today, IndMoney', '2026-12-24 10:00'],
-    ['supreet', 'sub', 'Closing day: Supreet 17.8×, Krishna 3.4×, Sagar 1.3× by 2:24 PM (one outlet; close not captured)', 'The Reader', '2026-12-24 14:24'],
-    ['transline', 'gmp', 'Transline (opens Mon) GMP ₹18 last seen 22 Dec, marked stale; anchor book today', 'GMPToday', '2026-12-22 19:32']
+    ['transline', 'data', 'Transline raised ₹128.7 Cr from 10 anchors ahead of Monday opening (two outlets)', 'The Reader, NewsBytes', '2026-12-24 20:00'],
+    ['supreet', 'data', 'Supreet allotment Mon 28 Dec, lists Wed 30 Dec; last-day split NII 27.6×, retail 6.6×, QIB 2.1× (1:08 PM)', 'IPONest, FlickOnClick', '2026-12-24 13:08'],
+    ['maharaja', 'sub', 'Maharaja Polyfab fully booked on the last day; GMP nil', 'FlickOnClick', '2026-12-24 17:00']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'sub.final', ipo: 'supreet', at: ASOF, err: 'Closing figures for Supreet, Krishna, Sagar not found (only 2:24 PM, one outlet); no category split; Krishna and Sagar GMP not refreshed today; Supreet GMP single source', tries: 6, next: 'Retry at 8:00 AM' },
-    { id: 'l5', job: 'discovery', ipo: 'maharaja', at: ASOF, err: 'Maharaja Polyfab: no price, lot or subscription found (closed today). Transline anchor result not reported yet.', tries: 3, next: 'Retry at 8:00 AM' },
+    { id: 'l4', job: 'sub.final', ipo: 'supreet', at: ASOF, err: 'Market holiday (Christmas). Closing subscription for Supreet, Krishna and Sagar still not found; no GMP reports in the last 24 h for any open or upcoming IPO except Maharaja', tries: 6, next: 'Retry at 8:00 PM' },
+    { id: 'l5', job: 'discovery', ipo: 'krishna', at: ASOF, err: 'Krishna Buildspace allotment/listing dates not found; Anjali Labtech GMP not reported since 22 Dec; no new SME issues found for the week of 28 Dec', tries: 3, next: 'Retry at 8:00 PM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
