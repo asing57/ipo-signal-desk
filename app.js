@@ -39,6 +39,8 @@ let ops = ld('isd.ops.' + MODE, MODE !== 'sample' ? [[D.ASOF, 'System', 'Live sn
 let refresh = ld('isd.refresh', {});
 let jobs = ld('isd.jobs.' + MODE, clone(D.failures));
 let flt = 'all', q = '';
+let boards = ld('isd.boards', { main: true, sme: true });
+const isSme = i => /^SME/i.test(i.board || '');
 
 const CRIT = [
   { id: 'growth', name: 'Revenue growth, CAGR FY24–FY26', cls: 'Fact', w: 15, op: '>=', th: 12, unit: '%', req: true, on: true },
@@ -207,7 +209,7 @@ function ipoCard(i, s) {
   const fill = t.p != null ? Math.max(4, Math.min(100, t.p / 0.4 * 100)) : 0;
   const when = s.k === 'open' ? daysLeft(i.dates.close) : s.n;
   return `<article class="ipc t-${t.k}" data-go="${i.id}">
-    <div class="ipc-top">${tierPill(t)}${starBtn(i)}</div>
+    <div class="ipc-top">${tierPill(t)}<span class="bd ${isSme(i) ? 'bd-sme' : 'bd-main'}">${isSme(i) ? 'SME' : 'Mainboard'}</span>${starBtn(i)}</div>
     <h3><a href="#ipo-${i.id}">${esc(i.short)}</a></h3>
     <div class="src">${esc(i.board)} · ${esc(i.sector)}</div>
     <div class="ipc-gmp">
@@ -266,7 +268,8 @@ function vDashboard() {
   const first = open[0];
   const title = open.length ? `${words[open.length]} IPO${open.length > 1 ? 's' : ''} open now; ${first.i.short} closes ${+pd(first.i.dates.close) === +TODAY ? 'today at 5 PM' : WDL[pd(first.i.dates.close).getDay()]}` : 'No IPOs open today';
   const pub = fw.pub;
-  const shown = L.filter(x => (flt === 'all' || (flt === 'closed' ? ['closed', 'listed'].includes(x.s.k) : x.s.k === flt)) && (!q || (x.i.name + x.i.sector + x.i.board).toLowerCase().includes(q.toLowerCase())));
+  const nMain = L.filter(x => !isSme(x.i)).length, nSme = L.length - nMain;
+  const shown = L.filter(x => (isSme(x.i) ? boards.sme : boards.main)).filter(x => (flt === 'all' || (flt === 'closed' ? ['closed', 'listed'].includes(x.s.k) : x.s.k === flt)) && (!q || (x.i.name + x.i.sector + x.i.board).toLowerCase().includes(q.toLowerCase())));
   const rows = shown.map(({ i, s }) => `
     <tr class="row" data-go="${i.id}">
       <td>${starBtn(i)}</td>
@@ -303,13 +306,17 @@ function vDashboard() {
         <div class="pill-row">
           <div class="seg" role="group" aria-label="Filter by status">${[['all', 'All'], ['open', 'Open'], ['up', 'Upcoming'], ['closed', 'Closed']].map(([k, t]) => `<button data-flt="${k}" aria-pressed="${flt === k}">${t}</button>`).join('')}</div>
           <input type="search" id="q" placeholder="Search company or sector" value="${esc(q)}" aria-label="Search IPOs">
+          <fieldset class="boards"><legend>Show</legend>
+            <label class="bchk"><input type="checkbox" data-board="main"${boards.main ? ' checked' : ''}> Mainboard <span class="cnt">${nMain}</span></label>
+            <label class="bchk sme"><input type="checkbox" data-board="sme"${boards.sme ? ' checked' : ''}> SME <span class="cnt">${nSme}</span></label>
+          </fieldset>
         </div>
       </header>
       ${tierLegend()}
-      <div class="board">${cards || '<p class="mute">No IPOs match this filter.</p>'}</div>
+      <div class="board">${cards || `<p class="mute">${!boards.main && !boards.sme ? 'Tick Mainboard or SME to see IPOs.' : 'No IPOs match this filter.'}</p>`}</div>
       <div class="scroll desk"><table class="stack">
         <thead><tr><th><span class="mute" aria-label="Watch">★</span></th><th>Company</th><th>Status</th><th>Price band</th><th class="n">Issue size</th><th>GMP, unofficial</th><th>Subscription</th><th>Review</th></tr></thead>
-        <tbody>${rows || `<tr><td colspan="8" class="mute">No IPOs match this filter.</td></tr>`}</tbody>
+        <tbody>${rows || `<tr><td colspan="8" class="mute">${!boards.main && !boards.sme ? 'Tick Mainboard or SME to see IPOs.' : 'No IPOs match this filter.'}</td></tr>`}</tbody>
       </table></div>
       ${pub ? '' : `<p class="small mute">Review outcomes are not published: the review framework is awaiting approval by the product owner. Data and research notes are shown in the meantime.</p>`}
     </section>
@@ -1062,6 +1069,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.board) { boards[t.dataset.board] = t.checked; sv('isd.boards', boards); return render(); }
   if (t.id === 'role') { role = t.value; sv('isd.role', role); toast(`Viewing as ${roleName[role]}`); return render(); }
   if (t.dataset.wa) { const w = watch[t.dataset.wa]; w[t.dataset.k] = t.type === 'checkbox' ? t.checked : +t.value; sv('isd.watch.' + MODE, watch); toast('Alert preference saved'); return; }
   if (t.name === 'am') { alertPref.mode = t.value; sv('isd.alertpref', alertPref); return; }

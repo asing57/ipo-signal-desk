@@ -54,6 +54,16 @@ const F = m => { fails.push(m); console.log('FAIL ' + m); };
       });
       for (const a of a11y.slice(0, 3)) F(`${tag} #${r}: accessibility: ${a}`);
       const ip = ipos.find(i => 'ipo-' + i.id === r);
+      if (r === 'dashboard' && mode === 'live') { // Mainboard / SME checkboxes filter the cards
+        const sme0 = await p.$$eval('.board .bd-sme', e => e.length), main0 = await p.$$eval('.board .bd-main', e => e.length);
+        if (!sme0 || !main0) F(`${tag}: expected both Mainboard and SME cards (got ${main0}/${sme0})`);
+        await p.click('[data-board="sme"]'); await p.waitForTimeout(100);
+        if (await p.$$eval('.board .bd-sme', e => e.length)) F(`${tag}: SME cards still shown after unticking SME`);
+        await p.click('[data-board="main"]'); await p.waitForTimeout(100);
+        if (!/Tick Mainboard or SME/.test(await p.$eval('.board', e => e.textContent))) F(`${tag}: no hint when both boxes are unticked`);
+        await p.click('[data-board="sme"]'); await p.click('[data-board="main"]'); await p.waitForTimeout(100);
+        if ((await p.$$eval('.board .ipc', e => e.length)) !== sme0 + main0) F(`${tag}: cards not restored after re-ticking`);
+      }
       if (ip) { // calendar export must be a valid iCalendar file; allotment card must link only to official https sites
         const ics = await p.$eval('.cal-row a[download]', a => decodeURIComponent(a.href.split(',')[1])).catch(() => null);
         if (ics && !(/^BEGIN:VCALENDAR\r\n/.test(ics) && /END:VCALENDAR$/.test(ics) && (ics.match(/BEGIN:VEVENT/g) || []).length === (ics.match(/END:VEVENT/g) || []).length)) F(`${tag} #${r}: calendar file is malformed`);

@@ -38,7 +38,7 @@ for (const i of L.ipos) {
   const has = g && g.v != null && g.st !== 'unavailable';
   const pct = has ? (g.v === 0 ? 0 : up ? g.v / up * 100 : null) : null;
   const old = has && (!g.t || g.t.slice(0, 10) !== today);
-  rows.push({ name: short(i.short), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
+  rows.push({ name: short(i.short) + (/^SME/i.test(i.board || '') ? ' (SME)' : ''), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
 }
 rows.sort((a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
 const band = p => p == null ? '⚪' : p >= 20 ? '🟢' : p >= 10 ? '🟡' : p > 0 ? '🔴' : '⚪';
