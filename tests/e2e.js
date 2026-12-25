@@ -63,6 +63,12 @@ const F = m => { fails.push(m); console.log('FAIL ' + m); };
         if (!/Tick Mainboard or SME/.test(await p.$eval('.board', e => e.textContent))) F(`${tag}: no hint when both boxes are unticked`);
         await p.click('[data-board="sme"]'); await p.click('[data-board="main"]'); await p.waitForTimeout(100);
         if ((await p.$$eval('.board .ipc', e => e.length)) !== sme0 + main0) F(`${tag}: cards not restored after re-ticking`);
+        const cnt = async () => p.$$eval('.bchk .cnt', e => e.map(x => +x.textContent));
+        const [ma, sa] = await cnt(); await p.click('[data-flt="up"]'); await p.waitForTimeout(100);
+        const [mu, su] = await cnt(), upCards = await p.$$eval('.board .ipc', e => e.length);
+        if (mu + su !== upCards) F(`${tag}: Upcoming counts ${mu}+${su} do not match ${upCards} cards`);
+        if (mu === ma && su === sa) F(`${tag}: board counts did not change with the Upcoming tab`);
+        await p.click('[data-flt="all"]'); await p.waitForTimeout(100);
       }
       if (ip) { // calendar export must be a valid iCalendar file; allotment card must link only to official https sites
         const ics = await p.$eval('.cal-row a[download]', a => decodeURIComponent(a.href.split(',')[1])).catch(() => null);

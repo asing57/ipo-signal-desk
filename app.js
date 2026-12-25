@@ -268,8 +268,9 @@ function vDashboard() {
   const first = open[0];
   const title = open.length ? `${words[open.length]} IPO${open.length > 1 ? 's' : ''} open now; ${first.i.short} closes ${+pd(first.i.dates.close) === +TODAY ? 'today at 5 PM' : WDL[pd(first.i.dates.close).getDay()]}` : 'No IPOs open today';
   const pub = fw.pub;
-  const nMain = L.filter(x => !isSme(x.i)).length, nSme = L.length - nMain;
-  const shown = L.filter(x => (isSme(x.i) ? boards.sme : boards.main)).filter(x => (flt === 'all' || (flt === 'closed' ? ['closed', 'listed'].includes(x.s.k) : x.s.k === flt)) && (!q || (x.i.name + x.i.sector + x.i.board).toLowerCase().includes(q.toLowerCase())));
+  const byStatus = L.filter(x => (flt === 'all' || (flt === 'closed' ? ['closed', 'listed'].includes(x.s.k) : x.s.k === flt)) && (!q || (x.i.name + x.i.sector + x.i.board).toLowerCase().includes(q.toLowerCase())));
+  const nMain = byStatus.filter(x => !isSme(x.i)).length, nSme = byStatus.length - nMain; // counts follow the status tab and search
+  const shown = byStatus.filter(x => (isSme(x.i) ? boards.sme : boards.main));
   const rows = shown.map(({ i, s }) => `
     <tr class="row" data-go="${i.id}">
       <td>${starBtn(i)}</td>

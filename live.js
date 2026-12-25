@@ -217,6 +217,13 @@ window.LIVE = (() => {
     alphave25: { name: 'Alphave (IPO GMP list, 25 Dec)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo' },
     ipomaster25: { name: 'IPOMaster (home list, 25 Dec)', kind: 'GMP and subscription tracker, via web search', url: 'https://ipomaster.net/' },
     ipowiz25: { name: 'IPOWiz (home list, 25 Dec)', kind: 'Subscription tracker, via web search', url: 'https://www.ipowiz.in/' },
+    btoswal: { name: 'Business Today (Oswal Cables)', kind: 'Media report', url: 'https://www.businesstoday.in/markets/ipo-corner/story/oswal-cables-ipo-to-open-on-december-28-check-price-band-issue-size-more-574907-2026-12-22' },
+    growwoswal: { name: 'Groww (Oswal Cables)', kind: 'Broker blog', url: 'https://groww.in/blog/oswal-cables-ipo-to-open-on-december-28-2026' },
+    growwshri: { name: 'Groww (Shriram Food)', kind: 'Broker blog', url: 'https://groww.in/blog/shriram-food-industry-ipo-to-open-on-december-28-2026' },
+    fpjshri: { name: 'Free Press Journal (Shriram Food)', kind: 'Media report', url: 'https://freepressjournal.in/business/rice-exporter-shriram-food-industry-gears-up-for-1505-crore-ipo-price-band-set-at-52-57' },
+    multiconc: { name: 'Multibagg (Conceptia)', kind: 'Media report', url: 'https://www.multibagg.ai/market-pulse/articles/ipo/conceptia-technologies-ipo' },
+    zerodhaipo: { name: 'Zerodha IPO list', kind: 'Broker listing', url: 'https://zerodha.com/ipo/' },
+    zerodhautz: { name: 'Zerodha (Utazzo Services)', kind: 'Broker listing', url: 'https://zerodha.com/ipo/466110/utazzo-services' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -559,7 +566,43 @@ window.LIVE = (() => {
   IP('supreet').dates.note = 'Allotment 28 Dec per IPONest and FlickOnClick; one tracker says 29 Dec. Listing 30 Dec. Tentative.';
   IP('krishna').dates.list = '2026-12-30';
 
+  // 25 Dec evening: next week's new issues (two outlets each for price and dates)
+  ipos.push(base({
+    id: 'oswal', name: 'Oswal Cables', short: 'Oswal Cables', sector: 'Cables and wires', board: 'Mainboard', exch: 'NSE, BSE',
+    dates: { open: '2026-12-28', close: '2026-12-30', allot: '2026-12-31', list: '2027-01-04', note: 'Allotment 31 Dec and listing 4 Jan 2027 are tentative.' },
+    band: F([100, 106], 'btoswal', '2026-12-22 12:00', 'verified', { note: 'Business Today, Groww, 5paisa and News24 agree on ₹100–106.' }),
+    lot: F(141, 'growwoswal', '2026-12-22 12:00', 'verified', { note: '141 shares a lot (₹14,946 at the upper band); Groww and Alice Blue agree.' }),
+    size: F(435, 'btoswal', '2026-12-22 12:00', 'verified', { note: 'Up to ₹435 Cr: fresh issue up to ₹300 Cr plus offer for sale up to ₹135 Cr. Valuation about ₹2,303 Cr at the upper band.' }),
+    fresh: F(300, 'btoswal', '2026-12-22 12:00', 'verified'), ofs: F(135, 'btoswal', '2026-12-22 12:00', 'verified'),
+    lead: 'Not captured yet'
+  }));
+  ipos.push(base({
+    id: 'shriram', name: 'Shriram Food Industry', short: 'Shriram Food', sector: 'Rice processing and export', board: 'Mainboard', exch: 'NSE, BSE',
+    dates: { open: '2026-12-28', close: '2026-12-30', allot: '2026-12-31', list: '2027-01-04', note: 'Allotment 31 Dec is tentative; listing given as 4 Jan 2027 by most outlets, 1 Jan by one.' },
+    band: F([52, 57], 'growwshri', '2026-12-22 12:00', 'verified', { note: 'Groww, Free Press Journal and BusinessWorld agree on ₹52–57.' }),
+    lot: F(260, 'growwshri', '2026-12-22 12:00', 'verified', { note: '260 shares a lot (₹14,820 at the upper band).' }),
+    size: F(150.43, 'fpjshri', '2026-12-22 12:00', 'verified', { note: 'About ₹150.4 Cr (outlets give ₹150.43–150.48 Cr): fresh issue about ₹120.8 Cr plus offer for sale about ₹29.6 Cr.' }),
+    lead: 'Not captured yet'
+  }));
+  ipos.push(base({
+    id: 'conceptia', name: 'Conceptia Technologies', short: 'Conceptia Technologies', sector: 'Technology services', board: 'SME (NSE Emerge)', exch: 'NSE Emerge',
+    dates: { open: '2026-12-28', close: '2026-12-30', allot: '2026-12-31', list: '2027-01-04', note: 'Most outlets say NSE SME; one says NSE/BSE. Dates tentative.' },
+    band: F([77, 81], 'multiconc', '2026-12-24 12:00', 'verified', { note: 'Multibagg, Zerodha and Finology agree on ₹77–81.' }),
+    lot: F(1600, 'multiconc', '2026-12-24 12:00', 'verified', { note: '1,600 shares a lot; retail minimum is 2 lots (3,200 shares, ₹2,59,200) on most outlets.' }),
+    size: F(21.07, 'multiconc', '2026-12-24 12:00', 'verified', { note: '26,01,600 shares, fresh issue only, up to ₹21.07 Cr.' }),
+    lead: 'Not captured yet'
+  }));
+  ipos.push(base({
+    id: 'utazzo', name: 'Utazzo Services', short: 'Utazzo Services', sector: 'Services', board: 'SME (BSE SME)', exch: 'BSE SME',
+    dates: { open: '2026-12-28', close: '2026-12-30', allot: '2026-12-31', list: '2027-01-04', note: 'One tracker shows 27–29 Dec; Zerodha and Groww show 28–30 Dec. Tentative.' },
+    band: F([63, 63], 'zerodhautz', '2026-12-24 12:00', 'verified', { note: 'Fixed price ₹63; Zerodha and Groww agree.' }),
+    lot: F(2000, 'zerodhautz', '2026-12-24 12:00', 'verified', { note: '2,000 shares a lot; retail must apply for 2 lots (4,000 shares, ₹2,52,000).' }),
+    size: F(17.49, 'zerodhautz', '2026-12-24 12:00', 'conflict', { note: '₹17.49 Cr (about 27.76 lakh shares) on most outlets; one shows 33 lakh shares.' }),
+    lead: 'Not captured yet'
+  }));
+
   const changes = [
+    ['oswal', 'new', 'Added next week\'s new issues: Oswal Cables and Shriram Food (mainboard), Conceptia and Utazzo (SME), all opening 28 Dec', 'Business Today, Groww, Zerodha, Multibagg', '2026-12-25 20:05'],
     ['krishna', 'sub', 'Final subscription: Krishna 6.52× (two trackers agree), Supreet 45.2× and Sagar 1.84× (one tracker each)', 'IPOMaster, IPOWiz', '2026-12-24 17:00'],
     ['supreet', 'gmp', 'GMP refreshed: Supreet ₹15 (yellow), Krishna ₹4.50–10, Sagar ₹1, Transline ₹18 (all red)', 'Alphave, IPOMaster', '2026-12-25 19:06'],
     ['anjali', 'gmp', 'Anjali lists Mon; trackers still show ₹271 unchanged since 22 Dec, so it stays marked as not current', 'Alphave, IPOMaster', '2026-12-25 19:06']
@@ -570,7 +613,7 @@ window.LIVE = (() => {
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
     { id: 'l4', job: 'gmp.crosscheck', ipo: 'supreet', at: ASOF, err: 'Market holiday: only one GMP list updated today (Alphave), so no IPO has 3 agreeing trackers. Supreet 45.24× and Sagar 1.84× finals need a second outlet. Supreet allotment 28 vs 29 Dec conflict.', tries: 6, next: 'Retry at 8:00 AM' },
-    { id: 'l5', job: 'discovery', ipo: 'transline', at: ASOF, err: 'No week-ahead IPO calendar for 28 Dec – 1 Jan found yet; only Transline confirmed to open. Krishna allotment date not found.', tries: 3, next: 'Retry at 8:00 AM' },
+    { id: 'l5', job: 'discovery', ipo: 'transline', at: ASOF, err: 'No GMP yet for Oswal Cables, Shriram Food, Conceptia or Utazzo. Krishna allotment date not found.', tries: 3, next: 'Retry at 8:00 AM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
