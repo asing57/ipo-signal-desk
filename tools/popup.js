@@ -47,11 +47,11 @@ for (const i of L.ipos) {
 rows.sort((a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
 const band = p => p == null ? '⚪' : p >= 20 ? '🟢' : p >= 10 ? '🟡' : p > 0 ? '🔴' : '⚪';
 const fp = p => `${p > 0 ? '+' : ''}${Math.round(p)}%`;
-const line = r => `${band(r.pct)} ${r.name} ${r.pct == null ? 'GMP n/a' : fp(r.pct)}${r.v ? ` ₹${r.v}` : ''}${r.old ? '*' : ''}${r.disputed ? '?' : ''} · ${r.ev}`;
+const line = r => `${band(r.pct)} ${r.name} ${r.pct == null ? 'GMP n/a' : fp(r.pct)}${r.v ? ` ₹${r.v}` : ''}${r.old ? '*' : ''} · ${r.ev}`;
 
 const top = rows.find(r => r.pct != null && r.pct > 0);
 const title = rows.length ? `${rows.length} IPO${rows.length === 1 ? '' : 's'}${top ? ` · Top: ${top.name} ${band(top.pct)} ${fp(top.pct)}` : ''}` : 'No active IPOs';
-const foot = [rows.some(r => r.old) ? '* GMP not updated today' : '', rows.some(r => r.disputed) ? '? trackers disagree' : '', 'GMP unofficial', note].filter(Boolean).join(' · ');
+const foot = [rows.some(r => r.old) ? '* GMP not updated today' : '', 'GMP = consensus of trackers, unofficial', note].filter(Boolean).join(' · ');
 const body = (rows.length ? rows.map(line).join('\n') : 'Nothing open, closing or listing in the next days.') + '\n' + foot;
 const priority = rows.some(r => r.urgent) ? 4 : 3;               // ring loudly only when something happens today
 const lab = rows.find(r => /opens|last day|closes/.test(r.ev));

@@ -46,6 +46,8 @@ let jobs = ld('isd.jobs.' + MODE, clone(D.failures));
 let flt = 'all', q = '';
 let boards = ld('isd.boards', { main: true, sme: true });
 const isSme = i => /^SME/i.test(i.board || '');
+const minLots = i => i.minLots || (isSme(i) ? 2 : 1); // SME retail minimum application is 2 lots
+const minAmt = i => i.lot.v * minLots(i) * i.band.v[1];
 
 const CRIT = [
   { id: 'growth', name: 'Revenue growth, CAGR FY24–FY26', cls: 'Fact', w: 15, op: '>=', th: 12, unit: '%', req: true, on: true },
@@ -95,7 +97,7 @@ const ST = {
   estimated: 'Estimated or derived from cited inputs. See method.',
   unofficial: 'Unofficial grey-market report. Not regulated, not verified, changes often and can be wrong.',
   stale: 'Older than the freshness limit for this field. May be out of date.',
-  conflict: 'Sources disagree. All reports are shown and none is treated as verified.',
+  conflict: 'Reports differ. The value shown is the consensus (middle report); every report is listed.',
   unavailable: 'Not available yet.'
 };
 function V(f, text, label, ipo) {
@@ -145,7 +147,7 @@ function metrics(ipo) {
   m.fresh = ipo.size.v && ipo.fresh.v != null ? ipo.fresh.v / ipo.size.v : null;
   const qr = ipo.sub?.rows.find(r => r[0] === 'QIB'); m.qib = qr ? qr[1] : null;
   const rr = ipo.sub?.rows.find(r => /Retail|Individual/.test(r[0])); m.retail = rr ? rr[1] : null;
-  m.gmpPct = ipo.gmp.now.v != null && ipo.band.v && ['unofficial', 'stale'].includes(ipo.gmp.now.st) ? ipo.gmp.now.v / ipo.band.v[1] : null;
+  m.gmpPct = ipo.gmp.now.v != null && ipo.band.v && ['unofficial', 'stale', 'conflict'].includes(ipo.gmp.now.st) ? ipo.gmp.now.v / ipo.band.v[1] : null; // conflict = consensus value of several trackers
   return m;
 }
 function metric(id, ipo) {
@@ -201,7 +203,7 @@ const TIERS = {
 };
 function gmpTier(ipo) {
   const p = metrics(ipo).gmpPct;
-  if (p == null || ipo.gmp.now.st === 'conflict') return { ...TIERS.none, p: null };
+  if (p == null) return { ...TIERS.none, p: null };
   return { ...(p >= 0.2 ? TIERS.hot : p >= 0.1 ? TIERS.mid : TIERS.low), p };
 }
 const tierPill = t => `<span class="tier t-${t.k}"><span aria-hidden="true">${t.e}</span> ${t.t}${t.p != null ? ` · ${pct(t.p)}` : ''}</span>`;
@@ -224,7 +226,7 @@ function ipoCard(i, s) {
     <div class="meter" role="img" aria-label="Implied premium ${t.p != null ? pct(t.p) : 'not available'} on a 0 to 40% scale"><i style="width:${fill}%"></i><b style="left:25%"></b><b style="left:50%"></b></div>
     <dl class="ipc-figs">
       <div><dt>Price band</dt><dd>${i.band.v ? V(i.band, bandText(i), 'Price band', i.id) : '<span class="na">Awaited</span>'}</dd></div>
-      <div><dt>Min. invest</dt><dd>${i.lot.v && i.band.v ? '₹' + inr(i.lot.v * i.band.v[1]) : '<span class="na">—</span>'}</dd></div>
+      <div><dt>Min. invest</dt><dd>${i.lot.v && i.band.v ? '₹' + inr(minAmt(i)) + (minLots(i) > 1 ? `<div class="src">${minLots(i)} lots</div>` : '') : '<span class="na">—</span>'}</dd></div>
       <div><dt>Subscribed</dt><dd>${i.sub ? subCell(i).replace(/<div class="src">.*<\/div>$/, '') : '<span class="na">—</span>'}</dd></div>
     </dl>
     <div class="ipc-foot">${chip(s)}<span class="${s.k === 'open' && /today|1 day/.test(when) ? 'urgent' : 'mute'}">${esc(when)}</span><span class="go" aria-hidden="true">›</span></div>
@@ -236,16 +238,17 @@ function tierLegend() {
 /* GMP cross-check: compare the main report with every other report (gmp.alt) from a different source */
 function gmpCheck(ipo) {
   const n = ipo.gmp.now; if (n.v == null) return null;
-  if (n.st === 'conflict') return { k: 'differ', n: 0, t: 'Sources differ, see details' };
-  if (n.st === 'stale') return { k: 'stale', n: 0, t: `Stale: last report ${fT(n.t)}` };
+  if (n.st === 'stale') return { k: 'stale', n: 0, t: `Last report ${fT(n.t)}, not updated since` };
   const all = [n, ...(ipo.gmp.alt || [])].filter(r => r.v != null);
   const srcs = new Set(all.map(r => r.via || r.s)).size;
-  const vs = all.map(r => r.v), spread = Math.max(...vs) - Math.min(...vs);
+  const vs = all.map(r => r.v), lo = Math.min(...vs), hi = Math.max(...vs);
   const tol = Math.max(2, Math.abs(n.v) * 0.15); // agree if within ₹2 or 15%, whichever is larger
-  if (srcs < 2) return { k: 'single', n: srcs, t: 'Single source, not cross-checked' };
-  return spread <= tol ? { k: 'agree', n: srcs, t: `${srcs} sources agree` } : { k: 'differ', n: srcs, t: `${srcs} sources differ by ₹${inr(spread, 2)}` };
+  if (srcs < 2) return { k: 'single', n: srcs, t: 'One tracker so far' };
+  if (n.st !== 'conflict' && hi - lo <= tol) return { k: 'agree', n: srcs, t: `${srcs} trackers agree` };
+  // trackers differ: the value shown is the consensus (middle report, or the figure the latest trackers agree on)
+  return { k: 'cons', n: srcs, t: `Consensus of ${srcs} trackers · range ₹${inr(lo, 2)}–${inr(hi, 2)}` };
 }
-const checkTag = c => c ? `<span class="chk c-${c.k}">${c.k === 'agree' ? '✓' : c.k === 'differ' || c.k === 'stale' ? '⚠' : '•'} ${esc(c.t)}</span>` : '';
+const checkTag = c => c ? `<span class="chk c-${c.k}">${c.k === 'agree' ? '✓' : c.k === 'cons' ? '≈' : c.k === 'stale' ? '⏱' : '•'} ${esc(c.t)}</span>` : '';
 function gmpCell(ipo) {
   const g = ipo.gmp.now;
   if (g.st === 'unavailable') return V(g, '', 'GMP', ipo.id);
@@ -281,7 +284,7 @@ function vDashboard() {
       <td>${starBtn(i)}</td>
       <td class="co"><a href="#ipo-${i.id}">${esc(i.short)}</a><div class="src">${esc(i.board)} · ${esc(i.sector)}</div></td>
       <td>${chip(s)}<div class="src">${s.n}</div></td>
-      <td>${i.band.v ? V(i.band, bandText(i), 'Price band', i.id) : V({ ...i.band, short: 'Awaited' }, '', 'Price band', i.id)}<div class="src">${i.lot.v ? `Lot ${i.lot.v} · min ₹${inr(i.lot.v * i.band.v[1])}` : 'Lot with band'}</div></td>
+      <td>${i.band.v ? V(i.band, bandText(i), 'Price band', i.id) : V({ ...i.band, short: 'Awaited' }, '', 'Price band', i.id)}<div class="src">${i.lot.v ? `Lot ${i.lot.v} · min ₹${inr(minAmt(i))}${minLots(i) > 1 ? ` (${minLots(i)} lots)` : ''}` : 'Lot with band'}</div></td>
       <td class="n">${V(i.size, cr(i.size.v), 'Issue size', i.id)}</td>
       <td>${gmpCell(i)}</td>
       <td>${subCell(i)}</td>
@@ -353,7 +356,7 @@ function vIpo(id) {
   const ipo = byId(id); if (!ipo) return `<div class="wrap band"><h1>IPO not found</h1><p><a href="#dashboard">Back to dashboard</a></p></div>`;
   const s = stat(ipo), m = metrics(ipo), f = ipo.fin;
   const band = ipo.band.v ? V(ipo.band, bandText(ipo), 'Price band', id) : V(ipo.band, '', 'Price band', id);
-  const minInv = ipo.band.v && ipo.lot.v ? Vcalc(`₹${inr(ipo.lot.v * ipo.band.v[1])}`, 'Minimum investment', id, [['Lot size', ipo.lot.v + ' shares', ipo.lot.s, ipo.lot.t], ['Upper price band', '₹' + ipo.band.v[1], ipo.band.s, ipo.band.t]], 'One lot × upper price band', 'verified') : V(NA2('Needs price band and lot'), '', 'Minimum investment', id);
+  const minInv = ipo.band.v && ipo.lot.v ? Vcalc(`₹${inr(minAmt(ipo))}`, 'Minimum investment', id, [['Lot size', ipo.lot.v + ' shares', ipo.lot.s, ipo.lot.t], ['Upper price band', '₹' + ipo.band.v[1], ipo.band.s, ipo.band.t]], minLots(ipo) > 1 ? `${minLots(ipo)} lots × lot size × upper price band (SME retail minimum is 2 lots)` : 'One lot × upper price band', 'verified') : V(NA2('Needs price band and lot'), '', 'Minimum investment', id);
   const sp = ipo.split.v;
   return `
   <section class="hero band"><div class="wrap">
@@ -408,12 +411,12 @@ function gmpCard(ipo) {
   if (n.st === 'unavailable') {
     body = `<p class="big na" style="font-size:28px">No GMP reported</p><div class="warn gr">${esc(n.why)}. ${esc(n.need)}.</div>`;
   } else {
-    const est = m.gmpPct != null && n.st === 'unofficial' ? Vcalc(`₹${inr(ipo.band.v[1] + n.v)}`, 'Estimated listing price (from GMP)', id, [['Upper price band', '₹' + ipo.band.v[1], ipo.band.s, ipo.band.t], ['GMP (unofficial)', '₹' + n.v, n.s, n.t]], 'Upper band + GMP. Arithmetic on an unofficial input; not a forecast.') : null;
-    const why = n.st === 'conflict' ? 'Not calculated: sources disagree.' : n.st === 'stale' ? 'Not calculated: GMP is stale.' : '';
+    const est = m.gmpPct != null && ['unofficial', 'conflict'].includes(n.st) ? Vcalc(`₹${inr(ipo.band.v[1] + n.v)}`, 'Estimated listing price (from GMP)', id, [['Upper price band', '₹' + ipo.band.v[1], ipo.band.s, ipo.band.t], ['GMP (unofficial)', '₹' + n.v, n.s, n.t]], 'Upper band + GMP. Arithmetic on an unofficial input; not a forecast.') : null;
+    const why = n.st === 'stale' ? 'Not calculated: GMP is stale.' : '';
     sparks.push(g.hist);
     body = `<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end">
-        <div><div class="small mute">Latest reported</div><div class="big">${V(n, '₹' + n.v, 'GMP (unofficial)', id)}</div></div>
-        <div><div class="small mute">Implied premium</div><div style="font-size:22px;font-weight:600">${m.gmpPct != null && n.st !== 'conflict' ? Vcalc(pct(m.gmpPct), 'Implied premium', id, [['GMP (unofficial)', '₹' + n.v, n.s, n.t], ['Upper price band', '₹' + ipo.band.v[1], ipo.band.s, ipo.band.t]], 'GMP ÷ upper band') : '<span class="na">—</span>'}</div></div>
+        <div><div class="small mute">${n.st === 'conflict' ? 'Consensus GMP' : 'Latest reported'}</div><div class="big">${V(n, '₹' + n.v, 'GMP (unofficial)', id)}</div></div>
+        <div><div class="small mute">Implied premium</div><div style="font-size:22px;font-weight:600">${m.gmpPct != null ? Vcalc(pct(m.gmpPct), 'Implied premium', id, [['GMP (unofficial)', '₹' + n.v, n.s, n.t], ['Upper price band', '₹' + ipo.band.v[1], ipo.band.s, ipo.band.t]], 'GMP ÷ upper band') : '<span class="na">—</span>'}</div></div>
         <div><div class="small mute">Est. listing price</div><div style="font-size:22px;font-weight:600">${est || `<span class="na small">${why}</span>`}</div></div>
       </div>
       ${g.alt.length ? `<p class="small" style="margin-top:10px">Also reported: ${g.alt.map(a => `₹${a.v} on ${esc(D.sources[a.s]?.name || a.s)}${a.via ? ` (quoting ${esc(a.via)})` : ''}, ${fT(a.t)}`).join('; ')}.</p>` : ''}
@@ -789,7 +792,7 @@ function briefText() {
   const d = TODAY, L = D.ipos.filter(i => !brief.watchOnly || watch[i.id]);
   const open = L.filter(i => stat(i).k === 'open'), soon = L.filter(i => stat(i).k === 'up');
   const out = [`*IPO Signal Desk · ${fD(d)}*`, D.live ? `_Live snapshot ${fT(D.ASOF)} IST from IPO Premium and media reports. GMP is unofficial and can be wrong. Not investment advice._` : `_Demo data. GMP is unofficial and can be wrong. Not investment advice._`, ''];
-  const g = i => { const n = i.gmp.now; if (n.st === 'unavailable') return 'GMP: not reported'; const m = metrics(i); const tag = n.st === 'conflict' ? `conflicting reports (₹${[n.v, ...i.gmp.alt.map(a => a.v)].join(' / ₹')})` : n.st === 'stale' ? `₹${n.v}, stale` : `₹${n.v}${m.gmpPct != null ? ` (${pct(m.gmpPct)})` : ''}`; return `GMP ${tag} · ${D.sources[n.s].name}, ${fT(n.t)} · unofficial`; };
+  const g = i => { const n = i.gmp.now; if (n.st === 'unavailable') return 'GMP: not reported'; const m = metrics(i); const tag = n.st === 'conflict' ? `₹${n.v}${m.gmpPct != null ? ` (${pct(m.gmpPct)})` : ''}, consensus of trackers (range ₹${Math.min(n.v, ...i.gmp.alt.map(a => a.v))}–${Math.max(n.v, ...i.gmp.alt.map(a => a.v))})` : n.st === 'stale' ? `₹${n.v}, stale` : `₹${n.v}${m.gmpPct != null ? ` (${pct(m.gmpPct)})` : ''}`; return `GMP ${tag} · ${D.sources[n.s].name}, ${fT(n.t)} · unofficial`; };
   if (brief.sec.open) {
     out.push('*Open now*');
     if (!open.length) out.push('None today.');
