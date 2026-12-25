@@ -58,6 +58,13 @@ Fix every error before going on. Warnings are fine if they are real gaps (for ex
 
 ## 5. Phone popup
 
-One ntfy message to the private topic named in the scheduled task (never written here). Title `IPO Signal Desk · Morning|Evening · N IPOs open`, tags `sunrise` or `crescent_moon` plus `chart_with_upwards_trend`, priority high, click link the shared page. Body under 300 characters: what opens / closes / lists, the top GMP with its colour band (green 20%+, yellow 10–20%, red under 10%) and how many sources agree, and "GMP unofficial". Retry up to 3 times and check the reply contains `"event":"message"`.
+Built from `live.js` by `tools/popup.js`: every active IPO on one line, highest GMP first, with its colour band (🟢 20%+, 🟡 10–20%, 🔴 under 10%, ⚪ zero), GMP % and ₹, and the next event (opens, last day, allotment, lists, listed today). `*` marks a GMP not updated today. Priority is high only when something happens today (last day, allotment, listing); otherwise default. Two buttons: Open dashboard, Allotment chance.
+
+```bash
+node tools/popup.js morning                       # preview, sends nothing
+NTFY_TOPIC="$(cat <file holding the topic>)" node tools/popup.js morning --json | curl -sS -m 30 -d @- https://ntfy.sh/
+```
+
+Add `--note "market holiday"` (or similar) for a footer note. The topic comes only from the scheduled task's prompt or a local file outside the repo, never from the repo. Check the reply contains `"event":"message"`; retry up to 3 times. If ntfy answers 429 (daily limit), wait 15 minutes and retry once, then fall back to a Claude app push notification with the title and first three lines, and say so in the chat.
 
 If the refresh cannot be completed (search down, tests failing that cannot be fixed, push refused), send a popup titled `IPO Signal Desk · ⚠ refresh failed` saying what failed, so the owner knows the page is old.

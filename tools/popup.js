@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+/* Builds the phone popup from live.js: every active IPO on one line, highest GMP first.
+   Usage:
+     node tools/popup.js morning|evening            preview (title, body, priority) — sends nothing
+     NTFY_TOPIC=<topic> node tools/popup.js evening --json | curl -sS -m 30 -d @- https://ntfy.sh/
+       prints the ntfy JSON message; the topic comes only from the environment and is never stored in this repo.
+   Options: --note "text" adds a line to the footer (for example "market holiday").
+   Exit 1 if the data cannot be read. */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ctx = { window: {} }; vm.createContext(ctx);
+for (const f of ['data.js', 'live.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx);
+const L = ctx.window.LIVE;
+const args = process.argv.slice(2), slot = args.find(a => a === 'morning' || a === 'evening') || 'evening';
+const note = args.includes('--note') ? args[args.indexOf('--note') + 1] : '';
+const PAGE = 'https://claude.ai/artifact/Lvp1QvccPqoGH6UtW3zXLZ';
+const ICON = 'https://raw.githubusercontent.com/asing57/ipo-signal-desk/main/icon.png';
+
+const today = L.ASOF.slice(0, 10);
+const dayN = d => Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const when = d => { const n = dayN(d); if (n === 0) return 'today'; if (n === 1) return 'tomorrow'; if (n > 1 && n < 7) return WD[new Date(d + 'T00:00:00Z').getUTCDay()]; const [, m, dd] = d.split('-'); return `${+dd} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1]}`; };
+const short = s => { const w = s.replace(/\(.*?\)/g, '').trim().split(/\s+/); return w[0].length < 4 && w[1] ? `${w[0]} ${w[1]}` : w[0]; };
+
+const rows = [];
+for (const i of L.ipos) {
+  const d = i.dates, listed = i.listing?.price?.v;
+  if (d.list && dayN(d.list) < 0) continue;                       // listed before today: done
+  let ev, urgent = false;
+  if (listed != null && d.list && dayN(d.list) === 0) {
+    const up = i.band.v[1], lp = (listed - up) / up * 100;
+    ev = `listed ${lp >= 0 ? '+' : ''}${lp.toFixed(1)}%`; urgent = true;
+  } else if (dayN(d.open) > 0) ev = `opens ${when(d.open)}`;
+  else if (dayN(d.close) >= 0) { ev = dayN(d.close) === 0 ? 'last day' : `closes ${when(d.close)}`; urgent = dayN(d.close) === 0; }
+  else if (d.allot && dayN(d.allot) >= 0) { ev = `allotment ${when(d.allot)}`; urgent = dayN(d.allot) === 0; }
+  else if (d.list && dayN(d.list) >= 0) { ev = `lists ${when(d.list)}`; urgent = dayN(d.list) === 0; }
+  else ev = 'closed';
+  const g = i.gmp?.now, up = i.band?.v?.[1];
+  const has = g && g.v != null && g.st !== 'unavailable';
+  const pct = has ? (g.v === 0 ? 0 : up ? g.v / up * 100 : null) : null;
+  const old = has && (!g.t || g.t.slice(0, 10) !== today);
+  rows.push({ name: short(i.short), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
+}
+rows.sort((a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
+const band = p => p == null ? '⚪' : p >= 20 ? '🟢' : p >= 10 ? '🟡' : p > 0 ? '🔴' : '⚪';
+const fp = p => `${p > 0 ? '+' : ''}${Math.round(p)}%`;
+const line = r => `${band(r.pct)} ${r.name} ${r.pct == null ? 'GMP n/a' : fp(r.pct)}${r.v ? ` ₹${r.v}` : ''}${r.old ? '*' : ''} · ${r.ev}`;
+
+const top = rows.find(r => r.pct != null && r.pct > 0);
+const title = rows.length ? `${rows.length} IPO${rows.length === 1 ? '' : 's'}${top ? ` · Top: ${top.name} ${band(top.pct)} ${fp(top.pct)}` : ''}` : 'No active IPOs';
+const foot = [rows.some(r => r.old) ? '* GMP not updated today' : '', 'GMP unofficial', note].filter(Boolean).join(' · ');
+const body = (rows.length ? rows.map(line).join('\n') : 'Nothing open, closing or listing in the next days.') + '\n' + foot;
+const priority = rows.some(r => r.urgent) ? 4 : 3;               // ring loudly only when something happens today
+const lab = rows.find(r => /opens|last day|closes/.test(r.ev));
+
+const msg = {
+  title, message: body, priority,
+  tags: [slot === 'morning' ? 'sunrise' : 'crescent_moon'],
+  click: PAGE, icon: ICON,
+  actions: [{ action: 'view', label: 'Open dashboard', url: PAGE, clear: true },
+    { action: 'view', label: 'Allotment chance', url: lab ? `${PAGE}#ipo-${lab.id}` : PAGE, clear: true }]
+};
+
+if (args.includes('--json')) {
+  const topic = process.env.NTFY_TOPIC;
+  if (!topic) { console.error('Set NTFY_TOPIC in the environment; it is never stored in the repo.'); process.exit(1); }
+  process.stdout.write(JSON.stringify({ topic, ...msg }));
+} else {
+  console.log(`Title: ${title}\nPriority: ${priority === 4 ? 'high (something happens today)' : 'default'}\n\n${body}\n\n(${body.length} characters, ${rows.length} IPOs)`);
+}
