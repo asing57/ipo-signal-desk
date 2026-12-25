@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 25 Dec 2026 08:05 IST (morning refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 25 Dec 2026 20:05 IST (evening refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-25 08:05';
+  const ASOF = '2026-12-25 20:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -214,6 +214,9 @@ window.LIVE = (() => {
     nbtrans: { name: 'NewsBytes (Transline anchors)', kind: 'Media report', url: 'https://www.newsbytesapp.com/news/business/transline-technologies-raises-rs1287-crore-ahead-of-ipo-opening/tldr' },
     flickmah: { name: 'FlickOnClick (Maharaja Polyfab Day 3)', kind: 'Media report', url: 'https://flickonclick.com/maharaja-polyfab-ipo-day-3-gmp-flat' },
     iponestsup: { name: 'IPONest (Supreet schedule)', kind: 'IPO tracker, via web search', url: 'https://iponest.com/ipo/supreet-chemicals-limited' },
+    alphave25: { name: 'Alphave (IPO GMP list, 25 Dec)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo' },
+    ipomaster25: { name: 'IPOMaster (home list, 25 Dec)', kind: 'GMP and subscription tracker, via web search', url: 'https://ipomaster.net/' },
+    ipowiz25: { name: 'IPOWiz (home list, 25 Dec)', kind: 'Subscription tracker, via web search', url: 'https://www.ipowiz.in/' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -545,18 +548,29 @@ window.LIVE = (() => {
   IP('maharaja').gmp = { now: G(0, 'flickmah', '2026-12-24 17:00', null, 'FlickOnClick, 24 Dec.', 'No grey-market premium. Single source.'), alt: [], hist: [['24 Dec', 0]] };
   IP('maharaja').sub = { asof: '2026-12-24 17:00', s: 'flickmah', label: 'Final day (fully booked)', st: 'estimated', rows: [], total: 1, note: 'FlickOnClick: fully subscribed on Day 3; exact multiple not reported. Shown as 1× (the floor). ' + NEEDSUB };
 
+  // 25 Dec evening (market holiday)
+  IP('krishna').sub = { asof: '2026-12-24 17:00', s: 'ipomaster25', label: 'Final (Day 3 close)', st: 'verified', rows: [], total: 6.52, note: 'Two trackers agree on 6.52× at the close (24 Dec); category split not captured. ' + NEEDSUB };
+  IP('supreet').sub = { asof: '2026-12-24 17:00', s: 'ipowiz25', label: 'Final (Day 3 close, one source)', st: 'estimated', rows: [['QIB', 2.08], ['NII', 27.6], ['Retail', 6.57]], total: 45.24, note: 'One tracker gives 45.24× at the close; not yet confirmed by a second outlet. Category rows are from 1:08 PM on the last day (FlickOnClick), before the final surge. ' + NEEDSUB };
+  IP('sagar').sub = { asof: '2026-12-24 17:00', s: 'ipowiz25', label: 'Final (Day 3 close, one source)', st: 'estimated', rows: [], total: 1.84, note: 'One tracker gives 1.84× at the close (1.32× at 2:24 PM per The Reader). ' + NEEDSUB };
+  IP('supreet').gmp = { now: G(15, 'alphave25', '2026-12-25 19:06', 142, 'Alphave, 25 Dec 7:06 PM.', 'FlickOnClick ₹15 on 24 Dec (older than 24 h for agreement purposes). +10.6%, yellow.'), alt: [], hist: [['20 Dec', 10], ['22 Dec', 15], ['23 Dec', 12], ['24 Dec', 15], ['25 Dec', 15]] };
+  IP('krishna').gmp = { now: G(10, 'alphave25', '2026-12-25 19:06', 136, 'Alphave, 25 Dec 7:06 PM.', 'IPOMaster ₹4.50 (+3.3%). Two trackers, ₹5.50 apart; both red.'), alt: [A(4.5, 'ipomaster25', '2026-12-25 12:00')], hist: [['22 Dec', 10], ['23 Dec', 10], ['25 Dec', 10]] };
+  IP('sagar').gmp = { now: G(1, 'alphave25', '2026-12-25 19:06', 98, 'Alphave, 25 Dec 7:06 PM.', 'Single source today; about flat, red.'), alt: [], hist: [['20 Dec', 4.5], ['22 Dec', 2.75], ['23 Dec', 1], ['25 Dec', 1]] };
+  IP('transline').gmp = { now: G(18, 'alphave25', '2026-12-25 19:06', 265, 'Alphave, 25 Dec 7:06 PM.', 'Single source; unchanged from GMPToday ₹18 on 22 Dec. +6.8%, red. Opens Mon.'), alt: [], hist: [['22 Dec', 18], ['25 Dec', 18]] };
+  IP('supreet').dates.note = 'Allotment 28 Dec per IPONest and FlickOnClick; one tracker says 29 Dec. Listing 30 Dec. Tentative.';
+  IP('krishna').dates.list = '2026-12-30';
+
   const changes = [
-    ['transline', 'data', 'Transline raised ₹128.7 Cr from 10 anchors ahead of Monday opening (two outlets)', 'The Reader, NewsBytes', '2026-12-24 20:00'],
-    ['supreet', 'data', 'Supreet allotment Mon 28 Dec, lists Wed 30 Dec; last-day split NII 27.6×, retail 6.6×, QIB 2.1× (1:08 PM)', 'IPONest, FlickOnClick', '2026-12-24 13:08'],
-    ['maharaja', 'sub', 'Maharaja Polyfab fully booked on the last day; GMP nil', 'FlickOnClick', '2026-12-24 17:00']
+    ['krishna', 'sub', 'Final subscription: Krishna 6.52× (two trackers agree), Supreet 45.2× and Sagar 1.84× (one tracker each)', 'IPOMaster, IPOWiz', '2026-12-24 17:00'],
+    ['supreet', 'gmp', 'GMP refreshed: Supreet ₹15 (yellow), Krishna ₹4.50–10, Sagar ₹1, Transline ₹18 (all red)', 'Alphave, IPOMaster', '2026-12-25 19:06'],
+    ['anjali', 'gmp', 'Anjali lists Mon; trackers still show ₹271 unchanged since 22 Dec, so it stays marked as not current', 'Alphave, IPOMaster', '2026-12-25 19:06']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'sub.final', ipo: 'supreet', at: ASOF, err: 'Market holiday (Christmas). Closing subscription for Supreet, Krishna and Sagar still not found; no GMP reports in the last 24 h for any open or upcoming IPO except Maharaja', tries: 6, next: 'Retry at 8:00 PM' },
-    { id: 'l5', job: 'discovery', ipo: 'krishna', at: ASOF, err: 'Krishna Buildspace allotment/listing dates not found; Anjali Labtech GMP not reported since 22 Dec; no new SME issues found for the week of 28 Dec', tries: 3, next: 'Retry at 8:00 PM' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'supreet', at: ASOF, err: 'Market holiday: only one GMP list updated today (Alphave), so no IPO has 3 agreeing trackers. Supreet 45.24× and Sagar 1.84× finals need a second outlet. Supreet allotment 28 vs 29 Dec conflict.', tries: 6, next: 'Retry at 8:00 AM' },
+    { id: 'l5', job: 'discovery', ipo: 'transline', at: ASOF, err: 'No week-ahead IPO calendar for 28 Dec – 1 Jan found yet; only Transline confirmed to open. Krishna allotment date not found.', tries: 3, next: 'Retry at 8:00 AM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
