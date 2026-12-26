@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 25 Dec 2026 23:00 IST (GMP cross-check).
+/* IPO Signal Desk — LIVE dataset, snapshot 26 Dec 2026 08:15 IST (morning refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-25 23:00';
+  const ASOF = '2026-12-26 08:15';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -243,6 +243,11 @@ window.LIVE = (() => {
     ipomeco: { name: 'IPOMaster (Ecofuel)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/ecofuel-systems-india-ipo/gmp' },
     listeco: { name: 'The IPO List (Ecofuel)', kind: 'GMP tracker, via web search', url: 'https://theipolist.in/ipo-details/eco-fuel-systems-(india)' },
     ipo360eco: { name: 'IPO360 (Ecofuel)', kind: 'GMP tracker, via web search', url: 'https://www.ipo360.in/company/eco-fuel-systems-india-limited-ipo' },
+    arthapar: { name: 'Arthneeti (Apar Advertisers)', kind: 'IPO tracker', url: 'https://www.arthneeti.com/ipo/apar-advertisers-ipo/listing' },
+    alphapar: { name: 'Alphave (Apar Advertisers)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo/apar-advertisers' },
+    platapar: { name: 'IPO Platform (Apar Advertisers)', kind: 'IPO tracker', url: 'https://www.ipoplatform.com/ipo/apar-advertisers-ipo/4740' },
+    plapar: { name: 'PL India (Apar Advertisers)', kind: 'Broker page', url: 'https://www.plindia.com/ipo/apar-advertisers-limited-ipo/' },
+    kotaksup: { name: 'Kotak Neo (Supreet Chemicals)', kind: 'Broker page', url: 'https://www.kotakneo.com/ipo/supreet-chemicals-ltd-ipo/' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -635,9 +640,9 @@ window.LIVE = (() => {
   // Discovery record (checked by tools/validate.js): every refresh lists the IPO names it saw in this week's calendars and GMP tables.
   // Any name here that is not in the dataset fails the check, so a newly announced IPO can never be left out.
   const discovery = {
-    at: '2026-12-25 23:00',
-    searched: ['upcoming IPOs next week 28 Dec mainboard SME', 'IPOs opening this week SME NSE Emerge BSE SME', 'IPO GMP today', 'per-IPO GMP searches'],
-    seen: ['Transline Technologies', 'Oswal Cables', 'Shriram Food Industry', 'Conceptia Technologies', 'Utazzo Services', 'Anjali Labtech', 'Ecofuel Systems', 'Neptune Holidays', 'Supreet Chemicals', 'Krishna Buildspace', 'Sagar Defence', 'Maharaja Polyfab']
+    at: '2026-12-26 08:15',
+    searched: ['upcoming IPO next week 28 December mainboard SME list', 'SME IPO opening 29 30 31 December NSE Emerge BSE SME', 'IPO GMP today 26 December', 'Utazzo withdrawn or postponed', 'per-IPO GMP and allotment searches'],
+    seen: ['Transline Technologies', 'Oswal Cables', 'Shriram Food Industry', 'Conceptia Technologies', 'Utazzo Services', 'Apar Advertisers', 'Anjali Labtech', 'Ecofuel Systems', 'Neptune Holidays', 'Supreet Chemicals', 'Krishna Buildspace', 'Sagar Defence', 'Maharaja Polyfab']
   };
   // Trackers searched for an IPO whose GMP has fewer than 3 trackers quoting it (checked by tools/validate.js)
   IP('utazzo').gmp.now.tried = ['Alphave', 'IPOMaster', 'IPOMarket', 'Zerodha list'];
@@ -645,20 +650,34 @@ window.LIVE = (() => {
   IP('sagar').gmp.now.tried = ['Alphave', 'MainboardGMP', 'IPOMaster'];
   IP('conceptia').gmp.now.st = 'conflict';   // reports range ₹20–50: shown as the consensus (the two trackers updated today)
 
+  // 26 Dec morning (Saturday): Apar Advertisers found in this refresh's calendar search, added the same refresh (rule R3)
+  ipos.push(base({
+    id: 'apar', name: 'Apar Advertisers', short: 'Apar Advertisers', sector: 'Advertising', board: 'SME (BSE SME)', exch: 'BSE SME',
+    dates: { open: '2026-12-18', close: '2026-12-22', allot: '2026-12-23', list: '2026-12-28', note: 'Listing on BSE SME Mon 28 Dec per Arthneeti and IPO Platform; one page header says 22 Dec (error).' },
+    band: F([71, 75], 'plapar', '2026-12-18 10:00', 'verified', { note: 'PL India, Alphave and IPO Platform agree on ₹71–75; one page lists ₹75 only.' }),
+    lot: F(1600, 'plapar', '2026-12-18 10:00', 'verified', { note: '1,600 shares a lot; retail minimum 2 lots (3,200 shares, ₹2,40,000).' }),
+    size: F(18.74, 'alphapar', '2026-12-18 10:00', 'verified', { note: 'About ₹18.74 Cr, all fresh issue (one outlet ₹18.80 Cr).' }),
+    lead: 'Not captured yet'
+  }));
+  IP('apar').sub = { asof: '2026-12-22 17:00', s: 'platapar', label: 'Final (Day 3 close, one source)', st: 'estimated', rows: [['QIB', 4.93], ['NII', 11.85], ['Retail', 10.57]], total: 9.42, note: 'One tracker gives 9.42× at the close; not yet confirmed by a second outlet. ' + NEEDSUB };
+  IP('apar').gmp = { now: G(0, 'alphapar', '2026-12-25 19:06', 75, 'Alphave.', 'IPO Platform and GMP IPO Watch also show ₹0 / unquoted.'), alt: [A(0, 'platapar', '2026-12-25 12:00')], hist: [['25 Dec', 0]] };
+  IP('apar').gmp.now.tried = ['Alphave', 'IPO Platform', 'GMP IPO Watch'];
+  IP('supreet').dates.allot = '2026-12-28'; IP('supreet').registrar = 'MUFG Intime India';
+  IP('supreet').dates.note = 'Allotment Mon 28 Dec (Kotak Neo and Arthneeti agree); listing Wed 30 Dec.';
+  IP('utazzo').dates.note = 'Most outlets (Zerodha, Groww, IPO Watch, INDmoney) show bidding 28–30 Dec; Dhan and Alphave say it closed 24 Dec. No withdrawal reported. Tentative.';
+
   const changes = [
-    ['supreet', 'gmp', 'GMP re-checked across 3–4 trackers each: Supreet now ₹6 (was ₹15, one tracker), Krishna ₹5, Transline ₹16, Ecofuel ₹12; Oswal, Supreet, Krishna, and Ecofuel use the middle tracker; Conceptia ₹50 (two trackers today, up from ₹20)', 'IPOMaster, Alphave, The IPO List, IPOGuru, MainboardGMP', '2026-12-25 23:00'],
-    ['oswal', 'new', 'Added next week\'s new issues: Oswal Cables and Shriram Food (mainboard), Conceptia and Utazzo (SME), all opening 28 Dec', 'Business Today, Groww, Zerodha, Multibagg', '2026-12-25 20:05'],
-    ['krishna', 'sub', 'Final subscription: Krishna 6.52× (two trackers agree), Supreet 45.2× and Sagar 1.84× (one tracker each)', 'IPOMaster, IPOWiz', '2026-12-24 17:00'],
-    ['supreet', 'gmp', 'GMP refreshed: Supreet ₹15 (yellow), Krishna ₹4.50–10, Sagar ₹1, Transline ₹18 (all red)', 'Alphave, IPOMaster', '2026-12-25 19:06'],
-    ['anjali', 'gmp', 'Anjali lists Mon; trackers still show ₹271 unchanged since 22 Dec, so it stays marked as not current', 'Alphave, IPOMaster', '2026-12-25 19:06']
+    ['apar', 'new', 'Added Apar Advertisers (SME, BSE): closed 22 Dec at 9.42×, lists Mon 28 Dec, GMP ₹0', 'Arthneeti, PL India, Alphave, IPO Platform', '2026-12-26 08:15'],
+    ['supreet', 'dates', 'Supreet allotment confirmed for Mon 28 Dec (registrar MUFG Intime); lists Wed 30 Dec', 'Kotak Neo, Arthneeti', '2026-12-26 08:15'],
+    ['transline', 'gmp', 'Saturday: no tracker moved overnight. Transline ₹16–18, Conceptia ₹50 consensus, Oswal ₹0–5.5, Shriram and Utazzo ₹0', 'IPOMaster, Alphave, IPO Watch list', '2026-12-26 08:15']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'supreet', at: ASOF, err: 'Market holiday: only one GMP list updated today (Alphave), so no IPO has 3 agreeing trackers. Supreet 45.24× and Sagar 1.84× finals need a second outlet. Supreet allotment 28 vs 29 Dec conflict.', tries: 6, next: 'Retry at 8:00 AM' },
-    { id: 'l5', job: 'discovery', ipo: 'transline', at: ASOF, err: 'Anjali GMP still ₹271 from 23 Dec on every tracker (no fresh report). Several trackers paused GMP after SEBI\'s 16 Dec advisory, so fewer fresh reports. Krishna allotment date not found.', tries: 3, next: 'Retry at 8:00 AM' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'anjali', at: ASOF, err: 'Saturday: no GMP tracker updated overnight. Anjali still ₹271 from 23 Dec on every tracker. Apar, Supreet and Sagar final subscriptions have one source each.', tries: 6, next: 'Retry at 8:00 PM' },
+    { id: 'l5', job: 'discovery', ipo: 'utazzo', at: ASOF, err: 'Utazzo dates conflict (28–30 Dec on most outlets, closed 24 Dec on two). Pipeline names without dates seen on Angel One (Ask Food & Beverages, Bhagya Machine Tools, Solitario, Saffron Speciality Papers, Battery Smart, Kasliwal Projects): added once dates are announced. Krishna allotment date not found.', tries: 4, next: 'Retry at 8:00 PM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
