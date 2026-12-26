@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 26 Dec 2026 08:15 IST (morning refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 26 Dec 2026 20:05 IST (evening refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-26 08:15';
+  const ASOF = '2026-12-26 20:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -248,6 +248,14 @@ window.LIVE = (() => {
     platapar: { name: 'IPO Platform (Apar Advertisers)', kind: 'IPO tracker', url: 'https://www.ipoplatform.com/ipo/apar-advertisers-ipo/4740' },
     plapar: { name: 'PL India (Apar Advertisers)', kind: 'Broker page', url: 'https://www.plindia.com/ipo/apar-advertisers-limited-ipo/' },
     kotaksup: { name: 'Kotak Neo (Supreet Chemicals)', kind: 'Broker page', url: 'https://www.kotakneo.com/ipo/supreet-chemicals-ltd-ipo/' },
+    alphave26: { name: 'Alphave (IPO GMP list, 26 Dec)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo' },
+    ipomsag: { name: 'IPOMaster (Sagar Defence)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/sagar-defence-engineering-ipo/gmp' },
+    zerodhamah: { name: 'Zerodha (Maharaja Polyfab)', kind: 'Broker listing', url: 'https://zerodha.com/ipo/465727/maharaja-polyfab' },
+    ipojimah: { name: 'IPO Ji (Maharaja Polyfab)', kind: 'IPO tracker', url: 'https://www.ipoji.com/ipo-gmp/maharaja-polyfab-ipo' },
+    gyanimah: { name: 'IPOGyani (Maharaja Polyfab)', kind: 'IPO tracker', url: 'https://ipogyani.com/ipo/maharaja-polyfab' },
+    indiaipomah: { name: 'IndiaIPO (Maharaja Polyfab)', kind: 'GMP tracker, via web search', url: 'https://www.indiaipo.in/ipo-blogs/maharaja-polyfab-ipo' },
+    inshorts26: { name: 'Inshorts (IPOs next week, 26 Dec)', kind: 'Media report', url: 'https://inshorts.com/en/news/which-ipos-will-open-for-subscription-next-week--1798287366193' },
+    zeebiz26: { name: 'Zee Business (IPOs next week)', kind: 'Media report', url: 'https://www.zeebiz.com/markets/ipo/news-upcoming-ipos-next-week-dec-28-3-mainboard-issues-worth-rs-1015-crore-to-open-check-price-band-lot-size-407695' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -640,8 +648,8 @@ window.LIVE = (() => {
   // Discovery record (checked by tools/validate.js): every refresh lists the IPO names it saw in this week's calendars and GMP tables.
   // Any name here that is not in the dataset fails the check, so a newly announced IPO can never be left out.
   const discovery = {
-    at: '2026-12-26 08:15',
-    searched: ['upcoming IPO next week 28 December mainboard SME list', 'SME IPO opening 29 30 31 December NSE Emerge BSE SME', 'IPO GMP today 26 December', 'Utazzo withdrawn or postponed', 'per-IPO GMP and allotment searches'],
+    at: '2026-12-26 20:05',
+    searched: ['upcoming IPOs next week 28 December list mainboard SME', 'SME IPOs opening 29–31 December', 'IPO GMP today 26 December', 'nine IPOs to list next week', 'per-IPO GMP searches'],
     seen: ['Transline Technologies', 'Oswal Cables', 'Shriram Food Industry', 'Conceptia Technologies', 'Utazzo Services', 'Apar Advertisers', 'Anjali Labtech', 'Ecofuel Systems', 'Neptune Holidays', 'Supreet Chemicals', 'Krishna Buildspace', 'Sagar Defence', 'Maharaja Polyfab']
   };
   // Trackers searched for an IPO whose GMP has fewer than 3 trackers quoting it (checked by tools/validate.js)
@@ -666,18 +674,35 @@ window.LIVE = (() => {
   IP('supreet').dates.note = 'Allotment Mon 28 Dec (Kotak Neo and Arthneeti agree); listing Wed 30 Dec.';
   IP('utazzo').dates.note = 'Most outlets (Zerodha, Groww, IPO Watch, INDmoney) show bidding 28–30 Dec; Dhan and Alphave say it closed 24 Dec. No withdrawal reported. Tentative.';
 
+  // 26 Dec evening: GMP refreshed from trackers updated today
+  IP('anjali').gmp = { now: G(271, 'alphave26', '2026-12-26 13:00', 539, 'Alphave, 26 Dec 1 PM.', 'IPOMaster ₹264.50 (26 Dec). Two trackers updated today agree: about +49–50%, green. Lists Mon 28 Dec.'), alt: [A(264.5, 'ipomasteranj', '2026-12-26 12:00'), A(271, 'theipolistanj', '2026-12-23 12:00')], hist: [['20 Dec', 255], ['22 Dec', 271], ['23 Dec', 271], ['26 Dec', 271]] };
+  IP('conceptia').gmp.now = G(50, 'alphave26', '2026-12-26 13:00', 81, 'Alphave, 26 Dec 1 PM.', 'The IPO List and IPOMaster also ₹50 (25 Dec). Earlier ₹20 (24 Dec) and ₹0 (22 Dec). Three trackers now at ₹50: +62%, green.');
+  IP('conceptia').gmp.now.st = 'conflict'; IP('conceptia').gmp.alt.unshift(A(50, 'listconc', '2026-12-25 18:00')); IP('conceptia').gmp.hist.push(['26 Dec', 50]);
+  IP('ecofuel').gmp = C({ now: G(17, 'alphave26', '2026-12-26 13:00', 108, 'Alphave, 26 Dec 1 PM (the only tracker updated today).', 'IPOMaster and The IPO List ₹12, IPO360 ₹23 (24 Dec). Range ₹12–23; consensus ₹17, +15.7%, yellow. Lists Tue 29 Dec.'), alt: [A(12, 'ipomeco', '2026-12-24 13:30'), A(12, 'listeco', '2026-12-24 12:00'), A(23, 'ipo360eco', '2026-12-24 12:00')], hist: [['22 Dec', 17], ['24 Dec', 12], ['26 Dec', 17]] });
+  IP('oswal').gmp = C({ now: G(6, 'alphave26', '2026-12-26 13:00', 106, 'Alphave, 26 Dec 1 PM.', 'IPOMaster ₹5.47: two trackers agree today (+5–6%, red). IPOGyani ₹1.75 and Alphave ₹0 earlier in the week.'), alt: [A(5.47, 'ipomoswal', '2026-12-26 12:00'), A(1.75, 'gyanioswal', '2026-12-25 12:00')], hist: [['22 Dec', 0], ['25 Dec', 1.75], ['26 Dec', 6]] });
+  IP('sagar').gmp = { now: G(1, 'alphave26', '2026-12-26 13:00', 98, 'Alphave, 26 Dec 1 PM.', 'IPOMaster ₹0.45 (26 Dec), MainboardGMP about ₹1. All about flat, red. Lists Wed 30 Dec.'), alt: [A(0.45, 'ipomsag', '2026-12-26 12:00'), A(1, 'mbgmp', '2026-12-24 12:00')], hist: [['20 Dec', 4.5], ['22 Dec', 2.75], ['23 Dec', 1], ['26 Dec', 1]] };
+  IP('supreet').gmp = C({ now: G(6, 'ipomsup25', '2026-12-26 12:00', 142, 'IPOMaster, 26 Dec.', 'The IPO List also ₹6; Alphave ₹15 (25 Dec). Consensus ₹6, +4.2%, red. Allotment Mon, lists Wed.'), alt: [A(6, 'listsup', '2026-12-24 18:00'), A(15, 'alphave25', '2026-12-25 19:06')], hist: [['20 Dec', 10], ['22 Dec', 15], ['23 Dec', 12], ['24 Dec', 6], ['26 Dec', 6]] });
+  IP('shriram').gmp = { now: G(0, 'ipomshri', '2026-12-26 12:00', 57, 'IPOMaster, 26 Dec.', 'Alphave and IPOMarket also ₹0. No premium.'), alt: [A(0, 'alphshri', '2026-12-22 19:06'), A(0, 'ipomktshri', '2026-12-22 19:32')], hist: [['22 Dec', 0], ['26 Dec', 0]] };
+  // Maharaja Polyfab: price and dates now reported by several outlets
+  IP('maharaja').band = F([84, 84], 'ipojimah', '2026-12-26 12:00', 'verified', { note: 'Fixed price ₹84 (IPO Ji and ETV Bharat).' });
+  IP('maharaja').lot = F(1600, 'ipojimah', '2026-12-26 12:00', 'estimated', { note: '1,600 shares a lot (IPO Ji); retail minimum 2 lots.' });
+  Object.assign(IP('maharaja').dates, { allot: '2026-12-28', list: '2026-12-30', note: 'Allotment 28 Dec, listing 30 Dec on BSE SME (Zerodha, IPOGyani and GMP IPO Watch agree). Tentative.' });
+  IP('maharaja').registrar = 'Purva Sharegistry'; IP('maharaja').board = 'SME (BSE SME)'; IP('maharaja').exch = 'BSE SME';
+  IP('maharaja').gmp = { now: G(0, 'indiaipomah', '2026-12-26 12:00', 84, 'IndiaIPO.', 'GMP IPO Watch shows TBA; IPO Ji publishes no GMP. No premium.'), alt: [], hist: [['22 Dec', 0], ['26 Dec', 0]] };
+  IP('maharaja').gmp.now.tried = ['IndiaIPO', 'GMP IPO Watch', 'IPO Ji', 'Alphave'];
+
   const changes = [
-    ['apar', 'new', 'Added Apar Advertisers (SME, BSE): closed 22 Dec at 9.42×, lists Mon 28 Dec, GMP ₹0', 'Arthneeti, PL India, Alphave, IPO Platform', '2026-12-26 08:15'],
-    ['supreet', 'dates', 'Supreet allotment confirmed for Mon 28 Dec (registrar MUFG Intime); lists Wed 30 Dec', 'Kotak Neo, Arthneeti', '2026-12-26 08:15'],
-    ['transline', 'gmp', 'Saturday: no tracker moved overnight. Transline ₹16–18, Conceptia ₹50 consensus, Oswal ₹0–5.5, Shriram and Utazzo ₹0', 'IPOMaster, Alphave, IPO Watch list', '2026-12-26 08:15']
+    ['anjali', 'gmp', 'Anjali GMP refreshed by two trackers today: ₹264.50–271 (+49–50%), lists Monday', 'Alphave, IPOMaster', '2026-12-26 13:00'],
+    ['oswal', 'gmp', 'Oswal Cables GMP up to ₹6 (+5.7%) on two trackers; Ecofuel ₹17 (yellow); Conceptia ₹50 on three trackers', 'Alphave, IPOMaster', '2026-12-26 13:00'],
+    ['maharaja', 'dates', 'Maharaja Polyfab: ₹84, allotment Mon 28 Dec, lists Wed 30 Dec on BSE SME', 'Zerodha, IPOGyani, IPO Ji', '2026-12-26 12:00']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'anjali', at: ASOF, err: 'Saturday: no GMP tracker updated overnight. Anjali still ₹271 from 23 Dec on every tracker. Apar, Supreet and Sagar final subscriptions have one source each.', tries: 6, next: 'Retry at 8:00 PM' },
-    { id: 'l5', job: 'discovery', ipo: 'utazzo', at: ASOF, err: 'Utazzo dates conflict (28–30 Dec on most outlets, closed 24 Dec on two). Pipeline names without dates seen on Angel One (Ask Food & Beverages, Bhagya Machine Tools, Solitario, Saffron Speciality Papers, Battery Smart, Kasliwal Projects): added once dates are announced. Krishna allotment date not found.', tries: 4, next: 'Retry at 8:00 PM' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'krishna', at: ASOF, err: 'Saturday: only Alphave and IPOMaster updated today. Krishna, Neptune, Utazzo and Apar had no fresh GMP report; Transline unchanged since 25 Dec night.', tries: 6, next: 'Retry at 8:00 AM' },
+    { id: 'l5', job: 'discovery', ipo: 'utazzo', at: ASOF, err: 'Inshorts (26 Dec) and Zee Business agree on 5 IPOs opening 28 Dec, all in the app. NDR InvIT (an InvIT, not an IPO) lists 31 Dec, not tracked. Utazzo dates conflict on two outlets. Krishna allotment date not found.', tries: 4, next: 'Retry at 8:00 AM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
