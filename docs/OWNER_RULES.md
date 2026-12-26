@@ -10,5 +10,5 @@ These are enforced in code. `node tools/validate.js` refuses to pass (so nothing
 | R4 | IPOs move Upcoming → Open → Closed by the Indian clock (open date; 5 PM on close date), without waiting for a refresh. | app.js, tools/popup.js, e2e test |
 | R5 | SME minimum investment is shown as the retail minimum of 2 lots. | app.js |
 | R6 | Mainboard / SME checkboxes filter the list; their counts follow the selected tab and search. | app.js, e2e test |
-| R7 | Phone popup: every active IPO, highest GMP first, one line each, (SME) tag, consensus GMP, `*` when no tracker updated it today, Open dashboard / Allotment chance buttons. Built only by `tools/popup.js` from the published data. | tools/popup.js |
+| R7 | Phone popup: IPOs you can still apply for first (one line each, highest GMP first), then all closed IPOs waiting to list in one "📅 Listing" line grouped by day (agreed 26 Dec 2026, so nothing open is cut off on Android); (SME) tag, consensus GMP, `*` when no tracker updated it today, Open dashboard / Allotment chance buttons. Built only by `tools/popup.js` from the published data. | tools/popup.js |
 | R8 | If a sent popup turns out to be wrong, send one corrected popup. | refresh instructions |

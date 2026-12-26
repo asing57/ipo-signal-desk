@@ -42,19 +42,29 @@ for (const i of L.ipos) {
   const newest = has ? [g.t, ...(i.gmp.alt || []).map(a => a.t)].filter(Boolean).sort().pop() : null; // freshest report of any tracker
   const old = has && (g.st === 'stale' || !newest || newest.slice(0, 10) < snapDay);
   const disputed = has && g.st === 'conflict';
-  rows.push({ disputed, name: short(i.short) + (/^SME/i.test(i.board || '') ? ' (SME)' : ''), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
+  rows.push({ list: d.list, allot: d.allot, disputed, name: short(i.short) + (/^SME/i.test(i.board || '') ? ' (SME)' : ''), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
 }
 rows.sort((a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
 const band = p => p == null ? '⚪' : p >= 20 ? '🟢' : p >= 10 ? '🟡' : p > 0 ? '🔴' : '⚪';
 const fp = p => `${p > 0 ? '+' : ''}${Math.round(p)}%`;
 const line = r => `${band(r.pct)} ${r.name} ${r.pct == null ? 'GMP n/a' : fp(r.pct)}${r.v ? ` ₹${r.v}` : ''}${r.old ? '*' : ''} · ${r.ev}`;
 
-const top = rows.find(r => r.pct != null && r.pct > 0);
-const title = rows.length ? `${rows.length} IPO${rows.length === 1 ? '' : 's'}${top ? ` · Top: ${top.name} ${band(top.pct)} ${fp(top.pct)}` : ''}` : 'No active IPOs';
+// Open first: IPOs you can still apply for, one line each (highest GMP first). Closed ones waiting to list share one line, by listing day.
+const canApply = r => /^opens|^open,|^last day/.test(r.ev);
+const apply = rows.filter(canApply), waiting = rows.filter(r => !canApply(r));
+const short2 = r => `${r.name.replace(' (SME)', '')} ${r.pct == null ? 'n/a' : fp(r.pct)}`;
+const groups = new Map();
+for (const r of [...waiting].sort((a, b) => (a.list || '9999').localeCompare(b.list || '9999') || (b.pct ?? -1e9) - (a.pct ?? -1e9))) {
+  const k = /^listed/.test(r.ev) ? 'Listed today' : r.list && dayN(r.list) >= 0 ? when(r.list).replace(/^./, c => c.toUpperCase()) : 'Date awaited';
+  if (!groups.has(k)) groups.set(k, []); groups.get(k).push(/^allotment today/.test(r.ev) ? short2(r) + ' (allotment today)' : /^listed/.test(r.ev) ? `${r.name.replace(' (SME)', '')} ${r.ev}` : short2(r));
+}
+const listingLine = groups.size ? '📅 Listing: ' + [...groups].map(([k, v]) => `${k} ${v.join(', ')}`).join(' · ') : '';
+const top = (apply.length ? apply : rows).find(r => r.pct != null && r.pct > 0);
+const title = apply.length ? `${apply.length} to apply${top ? ` · Top: ${top.name} ${band(top.pct)} ${fp(top.pct)}` : ''}` : rows.length ? `No IPO open · ${waiting.length} awaiting listing` : 'No active IPOs';
 const foot = [rows.some(r => r.old) ? '* GMP not updated today' : '', 'GMP = consensus of trackers, unofficial', note].filter(Boolean).join(' · ');
-const body = (rows.length ? rows.map(line).join('\n') : 'Nothing open, closing or listing in the next days.') + '\n' + foot;
+const body = [apply.length ? apply.map(line).join('\n') : 'No IPO open for bidding right now.', listingLine, foot].filter(Boolean).join('\n');
 const priority = rows.some(r => r.urgent) ? 4 : 3;               // ring loudly only when something happens today
-const lab = rows.find(r => /opens|last day|closes/.test(r.ev));
+const lab = apply[0];
 
 const msg = {
   title, message: body, priority,

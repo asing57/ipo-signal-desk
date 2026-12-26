@@ -59,7 +59,7 @@ Fix every error before going on. Warnings are fine if they are real gaps (for ex
 
 ## 5. Phone popup
 
-Built from `live.js` by `tools/popup.js`: every active IPO on one line, highest GMP first, with its colour band (🟢 20%+, 🟡 10–20%, 🔴 under 10%, ⚪ zero), GMP % and ₹, and the next event (opens, last day, allotment, lists, listed today). `*` marks a GMP not updated today. Priority is high only when something happens today (last day, allotment, listing); otherwise default. Two buttons: Open dashboard, Allotment chance.
+Built from `live.js` by `tools/popup.js`: IPOs open or opening first, one line each, highest GMP first; closed IPOs waiting to list share one "📅 Listing" line by day. Each open line has with its colour band (🟢 20%+, 🟡 10–20%, 🔴 under 10%, ⚪ zero), GMP % and ₹, and the next event (opens, last day, allotment, lists, listed today). `*` marks a GMP not updated today. Priority is high only when something happens today (last day, allotment, listing); otherwise default. Two buttons: Open dashboard, Allotment chance.
 
 ```bash
 node tools/popup.js morning                       # preview, sends nothing
