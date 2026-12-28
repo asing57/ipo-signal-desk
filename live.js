@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 28 Dec 2026 08:15 IST (morning refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 28 Dec 2026 20:05 IST (evening refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-28 08:15';
+  const ASOF = '2026-12-28 20:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -271,6 +271,21 @@ window.LIVE = (() => {
     mbgmpnep: { name: 'MainboardGMP (Neptune Holidays)', kind: 'GMP tracker, via web search', url: 'https://mainboardgmp.com/ipo-details/neptune-holidays-ltd' },
     outlook28: { name: 'Outlook Money (IPOs this week)', kind: 'Media report', url: 'https://www.outlookmoney.com/invest/upcoming-ipos-oswal-cables-and-shriram-foods-among-four-ipos-to-open-this-week' },
     iporise: { name: 'IPORise (IPO table)', kind: 'IPO tracker', url: 'https://www.iporise.com/' },
+    angelanjl: { name: 'Angel One (Anjali listing)', kind: 'Broker news', url: 'https://www.angelone.in/news/ipos/anjali-labtech-share-price-stock-lists-at-807-40-with-a-49-80-premium-on-nse' },
+    nbanjl: { name: 'NewsBytes (Anjali listing)', kind: 'Media report', url: 'https://www.newsbytesapp.com/news/business/anjali-labtech-shares-debut-at-50-premium-to-ipo-price/story' },
+    hdfcapar: { name: 'HDFC Sky (Apar listing)', kind: 'Broker news', url: 'https://hdfcsky.com/news/apar-advertisers-shares-rise-6-67-percent-on-bse-sme-debut' },
+    lapaasapar: { name: 'Lapaas Voice (Apar listing)', kind: 'Media report', url: 'https://lapaasvoice.com/apar-advertisers-shares-list-at-%E2%82%B980-gain-6-67-on-bse-sme' },
+    hdfctrans1: { name: 'HDFC Sky (Transline Day 1)', kind: 'Broker news', url: 'https://hdfcsky.com/news/transline-technologies-ipo-subscription-status-day-1-issue-subscribed-1-55-times' },
+    flicktrans1: { name: 'FlickOnClick (Transline Day 1)', kind: 'Media report', url: 'https://www.flickonclick.com/transline-technologies-ipo-fully-subscribed-day-one/' },
+    hdfcoswal1: { name: 'HDFC Sky (Oswal Day 1)', kind: 'Broker news', url: 'https://hdfcsky.com/news/oswal-cables-ipo-subscription-status-day-1-issue-subscribed-0-33-times' },
+    flickoswal1: { name: 'FlickOnClick (Oswal Day 1)', kind: 'Media report', url: 'https://flickonclick.com/oswal-cables-ipo-slow-start-day-one' },
+    flickshri1: { name: 'FlickOnClick (Shriram Day 1)', kind: 'Media report', url: 'https://www.flickonclick.com/shriram-food-ipo-qib-demand-day-one/' },
+    kotakshri1: { name: 'Kotak Neo (Shriram Day 1)', kind: 'Broker news', url: 'https://www.kotakneo.com/news/ipos/shriram-food-industry-ipo-subscription-status/' },
+    ipomconc: { name: 'IPOMaster (Conceptia details)', kind: 'Subscription tracker, via web search', url: 'https://ipomaster.net/ipos/conceptia-technologies-ipo' },
+    alphconc: { name: 'Alphave (Conceptia)', kind: 'GMP and subscription tracker, via web search', url: 'https://www.alphave.in/ipo/conceptia-technologies' },
+    alphtrans: { name: 'Alphave (Transline GMP)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo/transline-technologies/gmp' },
+    ipowiztrans: { name: 'IPOWiz (Transline)', kind: 'GMP tracker, via web search', url: 'https://www.ipowiz.in/ipo/gmp/transline-technologies-ipo' },
+    listtrans: { name: 'The IPO List (Transline)', kind: 'GMP tracker, via web search', url: 'https://theipolist.in/ipo-details/transline-technologies' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -663,7 +678,7 @@ window.LIVE = (() => {
   // Discovery record (checked by tools/validate.js): every refresh lists the IPO names it saw in this week's calendars and GMP tables.
   // Any name here that is not in the dataset fails the check, so a newly announced IPO can never be left out.
   const discovery = {
-    at: '2026-12-28 08:15',
+    at: '2026-12-28 20:05',
     searched: ['IPOs next week 28 Dec to 1 Jan new SME IPO', 'IPO GMP today 27 December', '12 IPOs opening next week (Subkuz: turned out to be the 14–20 Dec week)', 'Krishna allotment, Neptune listing', 'Apar, Utazzo, Shriram GMP'],
     seen: ['Transline Technologies', 'Oswal Cables', 'Shriram Food Industry', 'Conceptia Technologies', 'Utazzo Services', 'Apar Advertisers', 'Anjali Labtech', 'Ecofuel Systems', 'Neptune Holidays', 'Supreet Chemicals', 'Krishna Buildspace', 'Sagar Defence', 'Maharaja Polyfab']
   };
@@ -731,18 +746,32 @@ window.LIVE = (() => {
   IP('apar').gmp.now = G(0, 'trackhome28', '2026-12-28 07:00', 75, 'IPOTrack, 28 Dec.', 'Most trackers show ₹0. An older ₹24 report labelled Apar as mainboard and was rejected. Lists today.');
   IP('apar').gmp.now.tried = ['IPOTrack', 'IPOWiz', 'Alphave', 'IPO4U'];
 
+  // 28 Dec evening: listings and Day 1 subscription
+  IP('anjali').listing = { last: NA('Closing price not captured yet', 'Exchange end-of-day price'), price: F(807.4, 'angelanjl', '2026-12-28 10:00', 'verified', { note: 'NSE open ₹807.40 (+49.8%); BSE ₹805.40 (+49.4%). Angel One, NewsBytes and Daily Jagran agree. Last GMP ₹263 pointed to ~₹802: right on. Intraday high ₹853 reported.' }) };
+  IP('apar').listing = { last: NA('Closing price not captured yet', 'Exchange end-of-day price'), price: F(80, 'hdfcapar', '2026-12-28 10:00', 'verified', { note: 'BSE SME open ₹80 (+6.7%). HDFC Sky and Lapaas Voice agree. Last GMP ₹0 pointed to ₹75: listed a little better.' }) };
+  track.push(['Anjali Labtech', 'Mainboard', 539, 263, 807.4], ['Apar Advertisers', 'SME', 75, 0, 80]);
+  IP('transline').sub = { asof: '2026-12-28 17:20', s: 'flicktrans1', label: 'Day 1 close', st: 'verified', rows: [['QIB', 0.66], ['NII', 4.99], ['bNII', 7.25], ['Retail', 0.64]], total: 1.63, note: 'FlickOnClick 1.63× at 5:20 PM; HDFC Sky 1.55× at 5:10 PM (within 5%). NII led, retail under 1×. QIB/NII from HDFC Sky. ' + NEEDSUB };
+  IP('oswal').sub = { asof: '2026-12-28 17:20', s: 'flickoswal1', label: 'Day 1 close', st: 'estimated', rows: [['QIB', 0.17], ['NII', 0.41], ['Retail', 0.56]], total: 0.42, note: 'FlickOnClick 0.42× at 5:20 PM; HDFC Sky 0.33× at 5:04 PM. Slow start; retail leads. ' + NEEDSUB };
+  IP('shriram').sub = { asof: '2026-12-28 17:20', s: 'flickshri1', label: 'Day 1 close', st: 'estimated', rows: [['QIB', 7.82]], total: 2.82, note: 'FlickOnClick 2.82× at 5:20 PM; Kotak Neo 1.86× (earlier, QIB 7.82×). Outlets differ by more than 15%; QIB and big HNI demand led. ' + NEEDSUB };
+  IP('conceptia').sub = { asof: '2026-12-28 17:00', s: 'ipomconc', label: 'Day 1 close', st: 'verified', rows: [['Retail', 48.04]], total: 37.07, note: 'IPOMaster 37.07×, IPOTrack 36.95×, FlickOnClick 37× (all within 1%); Alphave 33.2× at 4:38 PM with retail 48.04×. ' + NEEDSUB };
+  IP('conceptia').gmp = C({ now: G(47.5, 'alphconc', '2026-12-28 16:30', 81, 'Alphave, 28 Dec (middle of three reports today).', 'IPOWiz ₹42 and IPOMaster ₹50 today. Range ₹42–50; consensus ₹47.5, +58.6%, green. 37× subscribed on Day 1.'), alt: [A(42, 'ipowizconc', '2026-12-28 12:00'), A(50, 'ipomconc', '2026-12-28 12:00')], hist: [['22 Dec', 0], ['24 Dec', 20], ['25 Dec', 50], ['27 Dec', 50], ['28 Dec', 47.5]] });
+  IP('transline').gmp = C({ now: G(11.25, 'alphtrans', '2026-12-28 10:55', 265, 'Alphave, 28 Dec 10:55 AM (middle of five reports today).', 'The IPO List ₹12 agrees; IPOWiz ₹18, others ₹7 and ₹5 (4:20 PM). Range ₹5–18; consensus ₹11.25, +4.2%, red. 1.6× on Day 1.'), alt: [A(12, 'listtrans', '2026-12-28 12:00'), A(18, 'ipowiztrans', '2026-12-28 12:00'), A(7, 'otherlist27', '2026-12-28 12:00')], hist: [['22 Dec', 18], ['25 Dec', 16], ['27 Dec', 14.25], ['28 Dec', 11.25]] });
+  IP('utazzo').gmp.now = G(0, 'trackhome28', '2026-12-28 12:00', 63, 'No tracker quotes a premium.', 'Multibagg notes no Utazzo GMP on 28 Dec. Alphave still says its bidding closed 24 Dec; IPO Trend lists 28–30 Dec.');
+  IP('utazzo').gmp.now.tried = ['IPOTrack', 'Alphave', 'IPOWiz', 'IPOMaster', 'Multibagg'];
+
   const changes = [
-    ['conceptia', 'status', 'Open today until Wed 30 Dec: Conceptia, Transline, Oswal Cables, Shriram Food, Utazzo', 'Outlook Money, IPORise, NiftyTrader', '2026-12-28 08:15'],
-    ['anjali', 'listing', 'Listing today: Anjali Labtech (GMP ₹263, +49%) and Apar Advertisers (₹0)', 'Alphave, IPOTrack', '2026-12-28 08:15'],
-    ['oswal', 'gmp', 'Oswal ₹6 on IPOWiz and Alphave (fresh agreement); Ecofuel premium fading to ₹12 consensus (₹0–23)', 'IPOWiz, Alphave, IPOTrack', '2026-12-28 07:00']
+    ['anjali', 'listing', 'Anjali Labtech listed at ₹807.40 (+49.8%) on NSE; last GMP ₹263 pointed to ₹802', 'Angel One, NewsBytes', '2026-12-28 10:00'],
+    ['apar', 'listing', 'Apar Advertisers listed at ₹80 (+6.7%) on BSE SME; GMP had shown ₹0', 'HDFC Sky, Lapaas Voice', '2026-12-28 10:00'],
+    ['conceptia', 'sub', 'Day 1: Conceptia 37×, Shriram 2.8×, Transline 1.6×, Oswal 0.4×', 'IPOMaster, FlickOnClick, HDFC Sky', '2026-12-28 17:20'],
+    ['transline', 'gmp', 'Transline GMP slips to ₹11.25 consensus (+4.2%); Conceptia ₹47.5 (+59%)', 'Alphave, IPOWiz, The IPO List', '2026-12-28 16:30']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'shriram', at: ASOF, err: 'Only IPOWiz and IPOTrack updated overnight. Conceptia, Shriram, Utazzo, Supreet, Krishna and Sagar have no report in the last 24 h (shown with *).', tries: 6, next: 'Retry at 8:00 PM' },
-    { id: 'l5', job: 'discovery', ipo: 'utazzo', at: ASOF, err: 'No IPO opening 29 Dec – 2 Jan found. Outlook Money counts four issues this week (Utazzo not named); Chanakya and Zerodha still list Utazzo 28–30 Dec. Anjali listing: 28 Dec on most outlets, one calendar says 29 Dec.', tries: 4, next: 'Retry at 8:00 PM' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'utazzo', at: ASOF, err: 'Utazzo: no tracker quotes a GMP and no Day 1 subscription found. Shriram GMP not refreshed today. Supreet, Krishna, Sagar allotment results not yet reported.', tries: 6, next: 'Retry at 8:00 AM' },
+    { id: 'l5', job: 'discovery', ipo: 'utazzo', at: ASOF, err: 'No new IPO announced for 29 Dec – 2 Jan. Utazzo dates still conflict (Alphave: closed 24 Dec; IPO Trend, Chanakya: 28–30 Dec). Shriram Day 1 total differs between outlets (1.86× vs 2.82×).', tries: 4, next: 'Retry at 8:00 AM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 

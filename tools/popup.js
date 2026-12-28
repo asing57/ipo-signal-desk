@@ -16,7 +16,7 @@ const PAGE = 'https://claude.ai/artifact/Lvp1QvccPqoGH6UtW3zXLZ';
 const ICON = 'https://raw.githubusercontent.com/asing57/ipo-signal-desk/main/icon.png';
 
 const nowIST = new Date((process.env.NOW ? Date.parse(process.env.NOW) : Date.now()) + 330 * 6e4);   // wall clock in India at send time
-const today = nowIST.toISOString().slice(0, 10), afterClose = nowIST.getUTCHours() >= 17;
+const today = nowIST.toISOString().slice(0, 10), afterClose = nowIST.getUTCHours() >= 17, afterOpen = nowIST.getUTCHours() >= 10;
 const snapDay = L.ASOF.slice(0, 10);
 const dayN = d => Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -32,7 +32,7 @@ for (const i of L.ipos) {
     const up = i.band.v[1], lp = (listed - up) / up * 100;
     ev = `listed ${lp >= 0 ? '+' : ''}${lp.toFixed(1)}%`; urgent = true;
   } else if (dayN(d.open) > 0) ev = `opens ${when(d.open)}`;
-  else if (dayN(d.close) > 0 || (dayN(d.close) === 0 && !afterClose)) { ev = dayN(d.open) === 0 ? (dayN(d.close) === 0 ? 'opens & closes today' : `opens today, closes ${when(d.close)}`) : dayN(d.close) === 0 ? 'last day, till 5 PM' : `open, closes ${when(d.close)}`; urgent = dayN(d.close) === 0 || dayN(d.open) === 0; }
+  else if (dayN(d.close) > 0 || (dayN(d.close) === 0 && !afterClose)) { ev = dayN(d.open) === 0 ? (dayN(d.close) === 0 ? 'opens & closes today' : afterOpen ? `opened today, closes ${when(d.close)}` : `opens today, closes ${when(d.close)}`) : dayN(d.close) === 0 ? 'last day, till 5 PM' : `open, closes ${when(d.close)}`; urgent = dayN(d.close) === 0 || dayN(d.open) === 0; }
   else if (d.allot && dayN(d.allot) >= 0) { ev = `allotment ${when(d.allot)}`; urgent = dayN(d.allot) === 0; }
   else if (d.list && dayN(d.list) >= 0) { ev = `lists ${when(d.list)}`; urgent = dayN(d.list) === 0; }
   else ev = 'closed';
@@ -50,7 +50,7 @@ const fp = p => `${p > 0 ? '+' : ''}${Math.round(p)}%`;
 const line = r => `${band(r.pct)} ${r.name} ${r.pct == null ? 'GMP n/a' : fp(r.pct)}${r.v ? ` ₹${r.v}` : ''}${r.old ? '*' : ''} · ${r.ev}`;
 
 // Open first: IPOs you can still apply for, one line each (highest GMP first). Closed ones waiting to list share one line, by listing day.
-const canApply = r => /^opens|^open,|^last day/.test(r.ev);
+const canApply = r => /^opens|^opened|^open,|^last day/.test(r.ev);
 const apply = rows.filter(canApply), waiting = rows.filter(r => !canApply(r));
 const short2 = r => `${r.name.replace(' (SME)', '')} ${r.pct == null ? 'n/a' : fp(r.pct)}`;
 const groups = new Map();
