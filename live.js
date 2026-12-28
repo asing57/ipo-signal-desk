@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 27 Dec 2026 20:05 IST (evening refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 28 Dec 2026 08:15 IST (morning refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-27 20:05';
+  const ASOF = '2026-12-28 08:15';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -266,6 +266,11 @@ window.LIVE = (() => {
     alphave27: { name: 'Alphave (IPO GMP list, 27 Dec)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo' },
     alphanj: { name: 'Alphave (Anjali Labtech)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo/anjali-labtech' },
     otherlist27: { name: 'IPOVEST / IPO4U GMP list (27 Dec)', kind: 'GMP tracker, via web search', url: 'https://www.ipo4u.in/ipo-grey-market' },
+    ipowizoswal: { name: 'IPOWiz (Oswal Cables)', kind: 'GMP tracker, via web search', url: 'https://www.ipowiz.in/ipo/gmp/oswal-cables-ipo' },
+    trackhome28: { name: 'IPOTrack (home list, 28 Dec)', kind: 'GMP tracker, via web search', url: 'https://ipotrack.in/' },
+    mbgmpnep: { name: 'MainboardGMP (Neptune Holidays)', kind: 'GMP tracker, via web search', url: 'https://mainboardgmp.com/ipo-details/neptune-holidays-ltd' },
+    outlook28: { name: 'Outlook Money (IPOs this week)', kind: 'Media report', url: 'https://www.outlookmoney.com/invest/upcoming-ipos-oswal-cables-and-shriram-foods-among-four-ipos-to-open-this-week' },
+    iporise: { name: 'IPORise (IPO table)', kind: 'IPO tracker', url: 'https://www.iporise.com/' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -658,7 +663,7 @@ window.LIVE = (() => {
   // Discovery record (checked by tools/validate.js): every refresh lists the IPO names it saw in this week's calendars and GMP tables.
   // Any name here that is not in the dataset fails the check, so a newly announced IPO can never be left out.
   const discovery = {
-    at: '2026-12-27 20:05',
+    at: '2026-12-28 08:15',
     searched: ['IPOs next week 28 Dec to 1 Jan new SME IPO', 'IPO GMP today 27 December', '12 IPOs opening next week (Subkuz: turned out to be the 14–20 Dec week)', 'Krishna allotment, Neptune listing', 'Apar, Utazzo, Shriram GMP'],
     seen: ['Transline Technologies', 'Oswal Cables', 'Shriram Food Industry', 'Conceptia Technologies', 'Utazzo Services', 'Apar Advertisers', 'Anjali Labtech', 'Ecofuel Systems', 'Neptune Holidays', 'Supreet Chemicals', 'Krishna Buildspace', 'Sagar Defence', 'Maharaja Polyfab']
   };
@@ -718,18 +723,26 @@ window.LIVE = (() => {
   IP('conceptia').gmp.now = Object.assign(G(50, 'alphave27', '2026-12-27 18:00', 81, 'Alphave, 27 Dec.', 'IPOWiz, IPOMaster and The IPO List also ₹50. Steady at +62%, green. Opens tomorrow.'), { st: 'conflict' });
   IP('oswal').gmp = C({ now: G(5.47, 'ipomoswal', '2026-12-26 12:00', 106, 'IPOMaster (middle of the reports).', 'Alphave ₹6 today (27 Dec); IPOGyani ₹1.75 earlier. Consensus ₹5.47, +5.2%, red. Opens tomorrow.'), alt: [A(6, 'alphave27', '2026-12-27 18:00'), A(1.75, 'gyanioswal', '2026-12-25 12:00')], hist: [['22 Dec', 0], ['25 Dec', 1.75], ['26 Dec', 6], ['27 Dec', 5.47]] });
 
+  // 28 Dec morning
+  IP('oswal').gmp = { now: G(6, 'ipowizoswal', '2026-12-28 07:00', 106, 'IPOWiz, 28 Dec.', 'Alphave ₹5.47 (27 Dec evening), IPOMaster ₹6. Two trackers updated in the last 24 h agree: +5–6%, red. Open today.'), alt: [A(5.47, 'alphave27', '2026-12-27 18:00'), A(6, 'ipomoswal', '2026-12-26 12:00')], hist: [['22 Dec', 0], ['25 Dec', 1.75], ['26 Dec', 6], ['27 Dec', 5.47], ['28 Dec', 6]] };
+  IP('ecofuel').gmp = C({ now: G(12, 'ipomeco', '2026-12-24 13:30', 108, 'IPOMaster (middle of five reports).', 'IPOTrack ₹0 (28 Dec), The IPO List ₹12, Alphave ₹17 (26 Dec), IPO360 ₹23. Reports ₹0–23; consensus ₹12, +11%, yellow, and fading. Lists Tue 29 Dec.'), alt: [A(0, 'trackhome28', '2026-12-28 07:00'), A(12, 'listeco', '2026-12-24 12:00'), A(17, 'alphave26', '2026-12-26 13:00'), A(23, 'ipo360eco', '2026-12-24 12:00')], hist: [['22 Dec', 17], ['24 Dec', 12], ['26 Dec', 17], ['28 Dec', 12]] });
+  IP('neptune').gmp = { now: G(0, 'mbgmpnep', '2026-12-28 07:00', 72, 'MainboardGMP, 28 Dec.', 'IPOTrack also ₹0. No premium. Lists Tue 29 Dec.'), alt: [A(0, 'trackhome28', '2026-12-28 07:00')], hist: [['28 Dec', 0]] };
+  IP('neptune').gmp.now.tried = ['MainboardGMP', 'IPOTrack', 'Alphave', 'IPOMaster'];
+  IP('apar').gmp.now = G(0, 'trackhome28', '2026-12-28 07:00', 75, 'IPOTrack, 28 Dec.', 'Most trackers show ₹0. An older ₹24 report labelled Apar as mainboard and was rejected. Lists today.');
+  IP('apar').gmp.now.tried = ['IPOTrack', 'IPOWiz', 'Alphave', 'IPO4U'];
+
   const changes = [
-    ['transline', 'gmp', 'Transline GMP easing: ₹14.25 consensus (₹7–18 across trackers), +5.4% red; opens tomorrow', 'Alphave, IPOMaster, IPO4U', '2026-12-27 18:00'],
-    ['anjali', 'gmp', 'Anjali GMP ₹263 (+49%) on the eve of listing; three trackers within ₹8', 'Alphave, IPOMaster, The IPO List', '2026-12-27 18:00'],
-    ['conceptia', 'gmp', 'Conceptia steady at ₹50 (+62%); Oswal consensus ₹5.47 (+5.2%)', 'Alphave, IPOWiz, IPOMaster', '2026-12-27 18:00']
+    ['conceptia', 'status', 'Open today until Wed 30 Dec: Conceptia, Transline, Oswal Cables, Shriram Food, Utazzo', 'Outlook Money, IPORise, NiftyTrader', '2026-12-28 08:15'],
+    ['anjali', 'listing', 'Listing today: Anjali Labtech (GMP ₹263, +49%) and Apar Advertisers (₹0)', 'Alphave, IPOTrack', '2026-12-28 08:15'],
+    ['oswal', 'gmp', 'Oswal ₹6 on IPOWiz and Alphave (fresh agreement); Ecofuel premium fading to ₹12 consensus (₹0–23)', 'IPOWiz, Alphave, IPOTrack', '2026-12-28 07:00']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'utazzo', at: ASOF, err: 'Sunday: only Alphave refreshed today. Utazzo, Apar, Neptune and Shriram have no report in the last 24 h (shown with *).', tries: 6, next: 'Retry at 8:00 AM' },
-    { id: 'l5', job: 'discovery', ipo: 'utazzo', at: ASOF, err: 'No new IPO with a price band announced for 29 Dec – early Jan (Zerodha, Finology, NiftyTrader, onlinenifm January calendar empty). Utazzo dates conflict on two outlets.', tries: 4, next: 'Retry at 8:00 AM' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'shriram', at: ASOF, err: 'Only IPOWiz and IPOTrack updated overnight. Conceptia, Shriram, Utazzo, Supreet, Krishna and Sagar have no report in the last 24 h (shown with *).', tries: 6, next: 'Retry at 8:00 PM' },
+    { id: 'l5', job: 'discovery', ipo: 'utazzo', at: ASOF, err: 'No IPO opening 29 Dec – 2 Jan found. Outlook Money counts four issues this week (Utazzo not named); Chanakya and Zerodha still list Utazzo 28–30 Dec. Anjali listing: 28 Dec on most outlets, one calendar says 29 Dec.', tries: 4, next: 'Retry at 8:00 PM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
