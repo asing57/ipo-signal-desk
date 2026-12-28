@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /* Builds the phone popup from live.js: every active IPO on one line, highest GMP first.
+   Open IPOs also show subscription so far: total and QIB ("Sub 1.6× (QIB 0.66×)").
    Usage:
      node tools/popup.js morning|evening            preview (title, body, priority) — sends nothing
      NTFY_TOPIC=<topic> node tools/popup.js evening --json | curl -sS -m 30 -d @- https://ntfy.sh/
@@ -23,6 +24,7 @@ const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const when = d => { const n = dayN(d); if (n === 0) return 'today'; if (n === 1) return 'tomorrow'; if (n > 1 && n < 7) return WD[new Date(d + 'T00:00:00Z').getUTCDay()]; const [, m, dd] = d.split('-'); return `${+dd} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1]}`; };
 const short = s => { const w = s.replace(/\(.*?\)/g, '').trim().split(/\s+/); return w[0].length < 4 && w[1] ? `${w[0]} ${w[1]}` : w[0]; };
 
+const fx = x => `${x >= 10 ? Math.round(x) : x >= 1 ? x.toFixed(1) : x.toFixed(2)}×`;
 const rows = [];
 for (const i of L.ipos) {
   const d = i.dates, listed = i.listing?.price?.v;
@@ -42,15 +44,19 @@ for (const i of L.ipos) {
   const newest = has ? [g.t, ...(i.gmp.alt || []).map(a => a.t)].filter(Boolean).sort().pop() : null; // freshest report of any tracker
   const old = has && (g.st === 'stale' || !newest || newest.slice(0, 10) < snapDay);
   const disputed = has && g.st === 'conflict';
-  rows.push({ list: d.list, allot: d.allot, disputed, name: short(i.short) + (/^SME/i.test(i.board || '') ? ' (SME)' : ''), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
+  // Subscription so far (open IPOs): total and QIB, from today's or the last trading day's figures only
+  const sb = i.sub, fresh = sb && sb.total != null && sb.asof && dayN(sb.asof.slice(0, 10)) >= -3 && dayN(sb.asof.slice(0, 10)) <= 0 && sb.asof.slice(0, 10) >= d.open;
+  const qib = fresh ? (sb.rows || []).find(r => r[0] === 'QIB')?.[1] : null;
+  const subTxt = fresh ? `Sub ${fx(sb.total)} (QIB ${qib != null ? fx(qib) : 'n/a'})` : '';
+  rows.push({ subTxt, list: d.list, allot: d.allot, disputed, name: short(i.short) + (/^SME/i.test(i.board || '') ? ' (SME)' : ''), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
 }
 rows.sort((a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
 const band = p => p == null ? '⚪' : p >= 20 ? '🟢' : p >= 10 ? '🟡' : p > 0 ? '🔴' : '⚪';
 const fp = p => `${p > 0 ? '+' : ''}${Math.round(p)}%`;
-const line = r => `${band(r.pct)} ${r.name} ${r.pct == null ? 'GMP n/a' : fp(r.pct)}${r.v ? ` ₹${r.v}` : ''}${r.old ? '*' : ''} · ${r.ev}`;
+const canApply = r => /^opens|^opened|^open,|^last day/.test(r.ev);
+const line = r => `${band(r.pct)} ${r.name} ${r.pct == null ? 'GMP n/a' : fp(r.pct)}${r.v ? ` ₹${r.v}` : ''}${r.old ? '*' : ''} · ${r.ev}${r.subTxt && canApply(r) ? ` · ${r.subTxt}` : ''}`;
 
 // Open first: IPOs you can still apply for, one line each (highest GMP first). Closed ones waiting to list share one line, by listing day.
-const canApply = r => /^opens|^opened|^open,|^last day/.test(r.ev);
 const apply = rows.filter(canApply), waiting = rows.filter(r => !canApply(r));
 const short2 = r => `${r.name.replace(' (SME)', '')} ${r.pct == null ? 'n/a' : fp(r.pct)}`;
 const groups = new Map();
