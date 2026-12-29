@@ -47,7 +47,7 @@ for (const i of L.ipos) {
   // Subscription so far (open IPOs): total and QIB, from today's or the last trading day's figures only
   const sb = i.sub, fresh = sb && sb.total != null && sb.asof && dayN(sb.asof.slice(0, 10)) >= -3 && dayN(sb.asof.slice(0, 10)) <= 0 && sb.asof.slice(0, 10) >= d.open;
   const qib = fresh ? (sb.rows || []).find(r => r[0] === 'QIB')?.[1] : null;
-  const subTxt = fresh ? `Sub ${fx(sb.total)} (QIB ${qib != null ? fx(qib) : 'n/a'})` : '';
+  const subTxt = fresh ? `Sub ${fx(sb.total)} (${i.noQIB ? 'no QIB quota' : `QIB ${qib != null ? fx(qib) : 'n/a'}`})` : '';
   rows.push({ subTxt, list: d.list, allot: d.allot, disputed, name: short(i.short) + (/^SME/i.test(i.board || '') ? ' (SME)' : ''), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
 }
 rows.sort((a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
