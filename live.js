@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 29 Dec 2026 08:15 IST (morning refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 29 Dec 2026 20:05 IST (evening refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-29 08:15';
+  const ASOF = '2026-12-29 20:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -291,6 +291,19 @@ window.LIVE = (() => {
     ipomaster28: { name: 'IPOMaster (GMP list, 28 Dec)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/' },
     watchutz: { name: 'IPO Watch (Utazzo Services)', kind: 'IPO tracker', url: 'https://ipowatch.in/utazzo-services-ipo-details/' },
     angelweek: { name: 'Angel One (IPOs this week, 28 Dec – 1 Jan)', kind: 'Broker news', url: 'https://www.angelone.in/news/ipos/upcoming-ipos-this-week-december-28-january-1-2027-in-india-oswal-cables-shriram-food-industry-and-others' },
+    hdfceco: { name: 'HDFC Sky (Ecofuel listing)', kind: 'Broker news', url: 'https://hdfcsky.com/news/ecofuel-systems-india-falls-16-7percent-on-nse-sme-debut' },
+    hdfcnep: { name: 'HDFC Sky (Neptune listing)', kind: 'Broker news', url: 'https://hdfcsky.com/news/neptune-holidays-shares-make-flat-debut' },
+    hdfctrans2: { name: 'HDFC Sky (Transline Day 2)', kind: 'Broker news', url: 'https://hdfcsky.com/news/transline-technologies-ipo-subscription-status-day-2-issue-subscribed-3-30-times' },
+    flicktrans2: { name: 'FlickOnClick (Transline Day 2)', kind: 'Media report', url: 'https://www.flickonclick.com/transline-technologies-ipo-retail-demand-day-two/' },
+    hdfcoswal2: { name: 'HDFC Sky (Oswal Day 2)', kind: 'Broker news', url: 'https://hdfcsky.com/news/oswal-cables-ipo-subscription-status-day-2-issue-subscribed-1-40-times' },
+    kotakoswal2: { name: 'Kotak Neo (Oswal Day 2)', kind: 'Broker news', url: 'https://www.kotakneo.com/news/ipos/oswal-cables-ipo-subscription-status/' },
+    alphsub29: { name: 'Alphave (subscription list, 29 Dec)', kind: 'Subscription tracker, via web search', url: 'https://www.alphave.in/ipo' },
+    ipoplatsub: { name: 'IPO Platform (subscription status)', kind: 'Subscription tracker, via web search', url: 'https://www.ipoplatform.com/ipo/subscription-status' },
+    flickconc2: { name: 'FlickOnClick (Conceptia Day 2)', kind: 'Media report', url: 'https://www.flickonclick.com/conceptia-technologies-ipo-bids-pour-in-day-two/' },
+    listconc29: { name: 'The IPO List (Conceptia)', kind: 'GMP tracker, via web search', url: 'https://theipolist.in/ipo-details/conceptia-technologies' },
+    ipomtrans29: { name: 'IPOMaster (Transline)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/transline-technologies-ipo/gmp' },
+    ipo4utrans: { name: 'IPO4U (Transline)', kind: 'GMP tracker, via web search', url: 'https://www.ipo4u.in/ipo-grey-market/transline-technologies-gmp' },
+    alphoswal: { name: 'Alphave (Oswal GMP)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo/oswal-cables/gmp' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -683,7 +696,7 @@ window.LIVE = (() => {
   // Discovery record (checked by tools/validate.js): every refresh lists the IPO names it saw in this week's calendars and GMP tables.
   // Any name here that is not in the dataset fails the check, so a newly announced IPO can never be left out.
   const discovery = {
-    at: '2026-12-29 08:15',
+    at: '2026-12-29 20:05',
     searched: ['IPOs next week 28 Dec to 1 Jan new SME IPO', 'IPO GMP today 27 December', '12 IPOs opening next week (Subkuz: turned out to be the 14–20 Dec week)', 'Krishna allotment, Neptune listing', 'Apar, Utazzo, Shriram GMP'],
     seen: ['Transline Technologies', 'Oswal Cables', 'Shriram Food Industry', 'Conceptia Technologies', 'Utazzo Services', 'Apar Advertisers', 'Anjali Labtech', 'Ecofuel Systems', 'Neptune Holidays', 'Supreet Chemicals', 'Krishna Buildspace', 'Sagar Defence', 'Maharaja Polyfab']
   };
@@ -773,18 +786,30 @@ window.LIVE = (() => {
   IP('conceptia').sub = { asof: '2026-12-28 17:05', s: 'hdfcconc1', label: 'Day 1 close', st: 'verified', rows: [['QIB', 0.01], ['NII', 56.96], ['Retail', 50]], total: 37.14, note: 'HDFC Sky 37.14× at 5:05 PM; IPOMaster 37.07×, IPOTrack 36.95×, FlickOnClick 37.55× at 5:54 PM. QIB about 0.01× on every outlet, NII about 57×, individual investors about 49.5–50.4× (shown as 50). ' + NEEDSUB };
   IP('utazzo').noQIB = true; IP('utazzo').dates.note += ' No QIB quota (50% retail, 50% HNI). No Day 1 subscription published yet.';
 
+  // 29 Dec evening: listings and Day 2 subscription
+  IP('ecofuel').listing = { last: NA('Closing price not captured yet', 'Exchange end-of-day price'), price: F(90, 'hdfceco', '2026-12-29 10:00', 'estimated', { note: 'NSE SME open ₹90 (−16.7%); traded ₹85.50 at 10:43 AM. HDFC Sky; one aggregator page shows the same ₹90 but is otherwise inconsistent. Not added to the track record until a second outlet confirms. Last GMP ₹3 pointed to ~₹111.' }) };
+  IP('neptune').listing = { last: NA('Closing price not captured yet', 'Exchange end-of-day price'), price: F(72, 'hdfcnep', '2026-12-29 10:00', 'estimated', { note: 'BSE SME open ₹72 (flat), ₹73.90 at 11:06 AM. HDFC Sky only so far; not added to the track record until a second outlet confirms. GMP ₹0 pointed to ₹72.' }) };
+  IP('transline').sub = { asof: '2026-12-29 17:05', s: 'hdfctrans2', label: 'Day 2 close', st: 'verified', rows: [['QIB', 0.79], ['NII', 9.12], ['Retail', 2.24]], total: 3.3, note: 'HDFC Sky 3.30× at 5:05 PM; FlickOnClick 3.23× at 4:37 PM (QIB 0.79×, NII 8.94×, retail 2.18×). Day 1 was 1.6×. ' + NEEDSUB };
+  IP('oswal').sub = { asof: '2026-12-29 17:04', s: 'hdfcoswal2', label: 'Day 2 close', st: 'verified', rows: [['QIB', 0.46], ['NII', 1.83], ['Retail', 1.75]], total: 1.4, note: 'HDFC Sky 1.40× at 5:04 PM; another tracker about 1.3×. Fully subscribed on Day 2; Kotak Neo had 0.97× at 1:45 PM. ' + NEEDSUB };
+  IP('shriram').sub = { asof: '2026-12-29 16:28', s: 'alphsub29', label: 'Day 2 close', st: 'verified', rows: [['QIB', 15.74], ['NII', 13.39], ['Retail', 2.13]], total: 5.52, note: 'Alphave 5.52× at 4:28 PM; IPO Platform 5.05× (QIB 15.74×, NII 12.34×). Within 9%. QIB-led. ' + NEEDSUB };
+  IP('conceptia').sub = { asof: '2026-12-29 16:28', s: 'alphsub29', label: 'Day 2 close', st: 'verified', rows: [['NII', 205.91], ['Retail', 232.88]], total: 164.06, note: 'Alphave 164.06× at 4:28 PM; FlickOnClick 160.34× at 4:20 PM (individual investors 228×). Day 2 QIB figure not reported (Day 1 was 0.01×). ' + NEEDSUB };
+  IP('conceptia').gmp = { now: G(45, 'listconc29', '2026-12-29 15:55', 81, 'The IPO List, 29 Dec 3:55 PM.', 'Alphave ₹47.5 (28 Dec night), IPOWiz ₹42: three trackers within 15%. About +56%, green. 164× subscribed.'), alt: [A(47.5, 'alphconc', '2026-12-28 21:20'), A(42, 'ipowizconc', '2026-12-28 12:00')], hist: [['24 Dec', 20], ['25 Dec', 50], ['27 Dec', 50], ['28 Dec', 47.5], ['29 Dec', 45]] };
+
+  IP('transline').gmp = C({ now: G(5, 'alphtrans', '2026-12-29 15:55', 265, 'Alphave, 29 Dec 3:55 PM.', 'IPOMaster ₹4 and IPO4U ₹7 today: consensus of three trackers, range ₹4–7. About +2%, red. Down from ₹18 a week ago.'), alt: [A(4, 'ipomtrans29', '2026-12-29 12:00'), A(7, 'ipo4utrans', '2026-12-29 12:00'), A(6, 'listtrans', '2026-12-28 18:00')], hist: [['22 Dec', 18], ['25 Dec', 16], ['27 Dec', 14.25], ['28 Dec', 11.25], ['29 Dec', 5]] });
+  IP('oswal').gmp = { now: G(4, 'alphoswal', '2026-12-29 10:30', 106, 'Alphave, 29 Dec 10:30 AM.', 'IPOWiz ₹3 today, IPOMaster ₹5 (28 Dec): three trackers within ₹2. About +4%, red.'), alt: [A(3, 'ipowizoswal', '2026-12-29 12:00'), A(5, 'ipomaster28', '2026-12-28 12:00')], hist: [['22 Dec', 0], ['26 Dec', 6], ['27 Dec', 5.47], ['28 Dec', 6], ['29 Dec', 4]] };
+
   const changes = [
-    ['transline', 'gmp', 'Transline GMP falls to ₹5 (+1.9%); Oswal ₹4 (+3.8%); Ecofuel ₹3 before listing today', 'Alphave, IPOMaster, IPOWiz', '2026-12-28 21:20'],
-    ['conceptia', 'sub', 'Conceptia Day 1: 37× overall, NII 57×, retail 50×, QIB just 0.01×', 'HDFC Sky, IPOMaster, FlickOnClick', '2026-12-28 17:05'],
-    ['ecofuel', 'listing', 'Listing today: Ecofuel Systems and Neptune Holidays. Bidding closes tomorrow for the five open IPOs', 'Alphave, IPO Trend', '2026-12-29 08:15']
+    ['conceptia', 'sub', 'Day 2: Conceptia 164× (retail 233×), Shriram 5.5× (QIB 15.7×), Transline 3.3×, Oswal 1.4×', 'Alphave, HDFC Sky, FlickOnClick', '2026-12-29 17:05'],
+    ['ecofuel', 'listing', 'Ecofuel opened ₹90 (−16.7%) on NSE SME despite a ₹3 GMP; Neptune flat at ₹72. Single outlet so far', 'HDFC Sky', '2026-12-29 10:00'],
+    ['conceptia', 'gmp', 'Conceptia GMP ₹45 (+56%) on three agreeing trackers. Bidding closes tomorrow 5 PM', 'The IPO List, Alphave, IPOWiz', '2026-12-29 15:55']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'neptune', at: ASOF, err: 'Neptune and Utazzo: no tracker quotes a GMP in the last 24 h. Supreet, Krishna, Sagar and Maharaja allotment results not found yet.', tries: 6, next: 'Retry at 8:00 PM' },
-    { id: 'l5', job: 'discovery', ipo: 'utazzo', at: ASOF, err: 'No IPO with a January 2027 opening date found (Zerodha, Angel One, IPOGuru, onlinenifm). Utazzo Day 1 subscription not published anywhere.', tries: 4, next: 'Retry at 8:00 PM' },
+    { id: 'l4', job: 'listing.verify', ipo: 'ecofuel', at: ASOF, err: 'Ecofuel ₹90 and Neptune ₹72 listing prices on one outlet each (HDFC Sky); kept out of the track record. Utazzo: no subscription or GMP anywhere.', tries: 4, next: 'Retry at 8:00 AM' },
+    { id: 'l5', job: 'discovery', ipo: 'utazzo', at: ASOF, err: 'No new IPO announced. Utazzo status still conflicts (Alphave: closed 24 Dec; others: closes 30 Dec). Supreet, Krishna, Sagar and Maharaja allotment results and listing-day GMP not found.', tries: 4, next: 'Retry at 8:00 AM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
