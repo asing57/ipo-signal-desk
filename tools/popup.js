@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Builds the phone popup from live.js: every active IPO on one line, highest GMP first.
-   Open IPOs also show subscription so far: total and QIB ("Sub 1.6× (QIB 0.66×)").
+   Open IPOs also show subscription so far: total and QIB ("Sub 1.6× (QIB 0.66×)"); closed IPOs not yet listed get one "📊 Final sub" line.
    Usage:
      node tools/popup.js morning|evening            preview (title, body, priority) — sends nothing
      NTFY_TOPIC=<topic> node tools/popup.js evening --json | curl -sS -m 30 -d @- https://ntfy.sh/
@@ -48,7 +48,7 @@ for (const i of L.ipos) {
   const sb = i.sub, fresh = sb && sb.total != null && sb.asof && dayN(sb.asof.slice(0, 10)) >= -3 && dayN(sb.asof.slice(0, 10)) <= 0 && sb.asof.slice(0, 10) >= d.open;
   const qib = fresh ? (sb.rows || []).find(r => r[0] === 'QIB')?.[1] : null;
   const subTxt = fresh ? `Sub ${fx(sb.total)} (${i.noQIB ? 'no QIB quota' : `QIB ${qib != null ? fx(qib) : 'n/a'}`})` : '';
-  rows.push({ subTxt, list: d.list, allot: d.allot, disputed, name: short(i.short) + (/^SME/i.test(i.board || '') ? ' (SME)' : ''), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
+  rows.push({ subTxt, subX: fresh ? sb.total : 0, list: d.list, allot: d.allot, disputed, name: short(i.short) + (/^SME/i.test(i.board || '') ? ' (SME)' : ''), pct, v: has ? g.v : null, old, ev, urgent, id: i.id });
 }
 rows.sort((a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9));
 const band = p => p == null ? '⚪' : p >= 20 ? '🟢' : p >= 10 ? '🟡' : p > 0 ? '🔴' : '⚪';
@@ -58,17 +58,20 @@ const line = r => `${band(r.pct)} ${r.name} ${r.pct == null ? 'GMP n/a' : fp(r.p
 
 // Open first: IPOs you can still apply for, one line each (highest GMP first). Closed ones waiting to list share one line, by listing day.
 const apply = rows.filter(canApply), waiting = rows.filter(r => !canApply(r));
-const short2 = r => `${r.name.replace(' (SME)', '')} ${r.pct == null ? 'n/a' : fp(r.pct)}`;
+const short2 = r => `${r.name.replace(' (SME)', '')} ${r.pct == null ? 'n/a' : fp(r.pct)}${r.old ? '*' : ''}`;
 const groups = new Map();
 for (const r of [...waiting].sort((a, b) => (a.list || '9999').localeCompare(b.list || '9999') || (b.pct ?? -1e9) - (a.pct ?? -1e9))) {
   const k = /^listed/.test(r.ev) ? 'Listed today' : r.list && dayN(r.list) >= 0 ? when(r.list).replace(/^./, c => c.toUpperCase()) : 'Date awaited';
   if (!groups.has(k)) groups.set(k, []); groups.get(k).push(/^allotment today/.test(r.ev) ? short2(r) + ' (allotment today)' : /^listed/.test(r.ev) ? `${r.name.replace(' (SME)', '')} ${r.ev}` : short2(r));
 }
+// Final subscription (with QIB) for IPOs that have closed but not listed yet: what decides allotment odds
+const subDone = rows.filter(r => r.subTxt && !canApply(r) && !/^listed/.test(r.ev)).sort((a, b) => b.subX - a.subX);
+const subLine = subDone.length ? '📊 Final sub: ' + subDone.map(r => `${r.name.replace(' (SME)', '')} ${r.subTxt.replace(/^Sub /, '')}`).join(' · ') : '';
 const listingLine = groups.size ? '📅 Listing: ' + [...groups].map(([k, v]) => `${k} ${v.join(', ')}`).join(' · ') : '';
 const top = (apply.length ? apply : rows).find(r => r.pct != null && r.pct > 0);
 const title = apply.length ? `${apply.length} to apply${top ? ` · Top: ${top.name} ${band(top.pct)} ${fp(top.pct)}` : ''}` : rows.length ? `No IPO open · ${waiting.length} awaiting listing` : 'No active IPOs';
 const foot = [rows.some(r => r.old) ? '* GMP not updated today' : '', 'GMP = consensus of trackers, unofficial', note].filter(Boolean).join(' · ');
-const body = [apply.length ? apply.map(line).join('\n') : 'No IPO open for bidding right now.', listingLine, foot].filter(Boolean).join('\n');
+const body = [apply.length ? apply.map(line).join('\n') : 'No IPO open for bidding right now.', listingLine, subLine, foot].filter(Boolean).join('\n');
 const priority = rows.some(r => r.urgent) ? 4 : 3;               // ring loudly only when something happens today
 const lab = apply[0];
 
