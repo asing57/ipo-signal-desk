@@ -67,7 +67,8 @@ for (const r of [...waiting].sort((a, b) => (a.list || '9999').localeCompare(b.l
 // Final subscription (with QIB) for IPOs that have closed but not listed yet: what decides allotment odds
 const subDone = rows.filter(r => r.subTxt && !canApply(r) && !/^listed/.test(r.ev)).sort((a, b) => b.subX - a.subX);
 const subLine = subDone.length ? '📊 Final sub: ' + subDone.map(r => `${r.name.replace(' (SME)', '')} ${r.subTxt.replace(/^Sub /, '')}`).join(' · ') : '';
-const listingLine = groups.size ? '📅 Listing: ' + [...groups].map(([k, v]) => `${k} ${v.join(', ')}`).join(' · ') : '';
+const AT = ' (allotment today)';
+const listingLine = groups.size ? '📅 Listing: ' + [...groups].map(([k, v]) => v.length > 1 && v.every(x => x.endsWith(AT)) ? `${k}${AT}: ${v.map(x => x.slice(0, -AT.length)).join(', ')}` : `${k} ${v.join(', ')}`).join(' · ') : '';
 const top = (apply.length ? apply : rows).find(r => r.pct != null && r.pct > 0);
 const title = apply.length ? `${apply.length} to apply${top ? ` · Top: ${top.name} ${band(top.pct)} ${fp(top.pct)}` : ''}` : rows.length ? `No IPO open · ${waiting.length} awaiting listing` : 'No active IPOs';
 const foot = [rows.some(r => r.old) ? '* GMP not updated today' : '', 'GMP = consensus of trackers, unofficial', note].filter(Boolean).join(' · ');

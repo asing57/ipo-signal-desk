@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 30 Dec 2026 20:05 IST (evening refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 31 Dec 2026 08:15 IST (morning refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2026-12-30 20:05';
+  const ASOF = '2026-12-31 08:15';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -317,6 +317,8 @@ window.LIVE = (() => {
     hdfcshri3: { name: 'HDFC Sky (Shriram Day 3)', kind: 'Broker news', url: 'https://hdfcsky.com/news/shriram-food-industry-ipo-subscription-status-day-3-issue-subscribed-12-53-times' },
     hdfcconc3: { name: 'HDFC Sky (Conceptia Day 3)', kind: 'Broker news', url: 'https://hdfcsky.com/news/conceptia-technologies-ipo-subscription-status-day-3' },
     alphave30: { name: 'Alphave (IPO GMP list, 30 Dec)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo' },
+    ipomktlist: { name: 'IPOMarket (listing today) and 5paisa (recently listed)', kind: 'Listing tracker', url: 'https://www.ipomarket.in/listing-today' },
+    univest31: { name: 'Univest (IPO calendar 28–31 Dec)', kind: 'Broker blog', url: 'https://univest.in/blogs/initial-public-offering-calendar-this-week-28-to-31-december-2026-four-issues-eight-listings-price-bands-lot-sizes' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -709,7 +711,7 @@ window.LIVE = (() => {
   // Discovery record (checked by tools/validate.js): every refresh lists the IPO names it saw in this week's calendars and GMP tables.
   // Any name here that is not in the dataset fails the check, so a newly announced IPO can never be left out.
   const discovery = {
-    at: '2026-12-30 20:05',
+    at: '2026-12-31 08:15',
     searched: ['IPOs next week 28 Dec to 1 Jan new SME IPO', 'IPO GMP today 27 December', '12 IPOs opening next week (Subkuz: turned out to be the 14–20 Dec week)', 'Krishna allotment, Neptune listing', 'Apar, Utazzo, Shriram GMP'],
     seen: ['Transline Technologies', 'Oswal Cables', 'Shriram Food Industry', 'Conceptia Technologies', 'Utazzo Services', 'Apar Advertisers', 'Anjali Labtech', 'Ecofuel Systems', 'Neptune Holidays', 'Supreet Chemicals', 'Krishna Buildspace', 'Sagar Defence', 'Maharaja Polyfab']
   };
@@ -840,18 +842,24 @@ window.LIVE = (() => {
   IP('shriram').gmp.now = G(0, 'alphave30', '2026-12-30 14:15', 57, 'Alphave, 30 Dec.', 'IPO4U list and IPOMaster also ₹0. No premium despite 12.5× subscription (QIB 23×).');
   IP('shriram').gmp.now.tried = ['Alphave', 'IPO4U', 'IPOMaster', 'IPOMarket'];
 
+  // 31 Dec morning: second outlet confirms four listings
+  for (const [id, px, old, first] of [['krishna', 138.99, 'Upstox', 'NSE open ₹138.99 (+2.2%)'], ['maharaja', 84, 'HDFC Sky', 'BSE SME open ₹84 (flat)'], ['neptune', 72, 'HDFC Sky', 'BSE SME open ₹72 (flat)'], ['ecofuel', 90, 'HDFC Sky', 'NSE SME open ₹90 (−16.7%)']]) {
+    const i = IP(id); i.listing.price.st = 'verified'; i.listing.price.note = `${first}. ${old} and the IPOMarket/5paisa listing tracker agree. Added to the track record.`;
+    track.push([i.name, /SME/i.test(i.board) ? 'SME' : 'Mainboard', i.band.v[1], i.gmp.now.v, px]);
+  }
+
   const changes = [
-    ['conceptia', 'sub', 'Bidding closed. Final: Conceptia 1,037× (QIB 239×), Shriram 12.5× (QIB 23×), Transline 12.2× (QIB 1.6×), Oswal 6.1× (QIB 1.5×). Allotment tomorrow', 'HDFC Sky', '2026-12-30 17:05'],
-    ['supreet', 'listing', 'Listed today: Supreet ₹153 (+7.75%), Sagar ₹105 (+7.1%), Krishna ₹138.99 (+2.2%), Maharaja ₹84 (flat)', 'Upstox, HDFC Sky, Zee Business, Free Press Journal', '2026-12-30 10:00'],
-    ['transline', 'gmp', 'Transline GMP down to ₹2.75 and Oswal ₹2 on the last day; Conceptia steady at ₹45', 'Alphave, IPOMaster, IPOWiz', '2026-12-30 14:15']
+    ['conceptia', 'dates', 'Allotment today for Conceptia, Transline, Oswal, Shriram (and Utazzo); all list Mon 4 Jan. Check your status on the registrar site this evening', 'Univest, Alphave', '2026-12-31 08:15'],
+    ['krishna', 'listing', 'Second outlet confirms listings: Krishna ₹138.99, Maharaja ₹84, Neptune ₹72, Ecofuel ₹90; all added to the track record', 'Upstox, HDFC Sky, IPOMarket, 5paisa', '2026-12-31 08:15'],
+    ['conceptia', 'gmp', 'No tracker updated GMP overnight; last readings Conceptia ₹45, Transline ₹2.75, Oswal ₹2, Shriram ₹0', 'Alphave', '2026-12-30 14:15']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'listing.verify', ipo: 'krishna', at: ASOF, err: 'Krishna ₹138.99 and Maharaja ₹84 on one outlet each; Ecofuel ₹90 and Neptune ₹72 still single-outlet. Final subscription for Transline, Oswal and Shriram from one end-of-day report each.', tries: 4, next: 'Retry at 8:00 AM' },
-    { id: 'l5', job: 'discovery', ipo: 'utazzo', at: ASOF, err: 'No IPO announced for January 2027 yet. Utazzo: no subscription figures published anywhere; dates still conflict.', tries: 4, next: 'Retry at 8:00 AM' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'utazzo', at: ASOF, err: 'No tracker updated GMP since 30 Dec afternoon. Utazzo: no GMP or subscription published anywhere. Final subscription for Transline, Oswal, Shriram still from one end-of-day report each.', tries: 6, next: 'Retry at 8:00 PM' },
+    { id: 'l5', job: 'discovery', ipo: 'transline', at: ASOF, err: 'No IPO announced for the week of 4 Jan 2027 (Angel One, Zerodha, IPOGuru). One tracker gives Transline allotment as Fri 1 Jan instead of 31 Dec.', tries: 4, next: 'Retry at 8:00 PM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
