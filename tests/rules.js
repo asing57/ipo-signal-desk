@@ -5,7 +5,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), { execFile
 const root = path.join(__dirname, '..'), live = fs.readFileSync(path.join(root, 'live.js'), 'utf8');
 const cases = [
   ['R1 no GMP', `IP('${'oswal'}').gmp = { now: NA('x', 'y'), alt: [], hist: [] };`, /R1/],
-  ['R1 under 3 trackers', `IP('oswal').gmp.alt = []; delete IP('oswal').gmp.now.tried;`, /R1/],
+  ['R1 under 3 trackers', `{ const t = ipos.filter(i => !(i.listing && i.listing.price && i.listing.price.v != null)).pop(); t.gmp = { now: G(5, 'alphave30', ASOF, 100, 'x'), alt: [], hist: [] }; }`, /R1/],
   ['R2 one tracker sets the band', `{ const t = ipos.filter(i => !(i.listing && i.listing.price && i.listing.price.v != null)).pop(); t.gmp = { now: G(150, 'alphave30', ASOF, (t.band && t.band.v && t.band.v[1]) || 100, 'x'), alt: [A(40, 'ipowizconc', ASOF), A(45, 'listconc29', ASOF)], hist: [] }; }`, /R2/],
   ['R3 new IPO left out', `discovery.seen.push('Brandnew Widgets Ltd');`, /R3/]
 ];

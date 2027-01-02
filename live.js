@@ -1,4 +1,4 @@
-/* IPO Signal Desk — LIVE dataset, snapshot 2 Jan 2027 08:15 IST (morning refresh).
+/* IPO Signal Desk — LIVE dataset, snapshot 2 Jan 2027 20:05 IST (evening refresh).
    Compiled by automated web search of public news and GMP tracker reports. GMP cross-checked across
    independent trackers (IPO Premium, IPOGuru, InvestorGain, IPOWatch, IPOKey); issue facts need two outlets. Exchange (NSE/BSE) confirmation is pending a
    licensed feed, so nothing here is marked "verified" unless two independent sources agree.
@@ -6,7 +6,7 @@
 window.LIVE = (() => {
   const F = (v, s, t, st = 'verified', x = {}) => ({ v, s, t, st, ...x });
   const NA = (why, need) => ({ v: null, s: null, t: null, st: 'unavailable', why, need });
-  const ASOF = '2027-01-02 08:15';
+  const ASOF = '2027-01-02 20:05';
   const T = '2026-12-12 13:45'; // IPO Premium table timestamp (as viewed)
   const X2 = 'Cross-checked: IPO Premium and independent media reports agree. Exchange confirmation pending.';
   const X1 = 'Single third-party source. Not yet cross-checked.';
@@ -338,6 +338,8 @@ window.LIVE = (() => {
     ipomoswal0101: { name: 'IPOMaster (Oswal Cables GMP)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo/oswal-cables-ipo/gmp' },
     ipomgmp0101: { name: 'IPOMaster (live GMP table, 1 Jan)', kind: 'GMP tracker, via web search', url: 'https://ipomaster.net/ipo-gmp' },
     indiaipoall: { name: 'IndiaIPO (all IPOs)', kind: 'IPO tracker', url: 'https://www.indiaipo.in/all-ipos' },
+    alphave0201: { name: 'Alphave (IPO GMP list, 2 Jan)', kind: 'GMP tracker, via web search', url: 'https://www.alphave.in/ipo' },
+    ipoinsights: { name: 'The IPO Insights', kind: 'GMP tracker, via web search', url: 'https://www.theipoinsights.in/' },
     bt: { name: 'Business Today', kind: 'Media report', url: 'https://www.businesstoday.in/markets/trending-stocks/story/fibe-ipo-opens-for-bidding-today-should-you-subscribe-to-social-worth-technologies-issue-572264-2026-12-10' }
   };
   const gmp = (unl, upper, t = T) => F(+(unl - upper).toFixed(2), 'ipp', t, 'unofficial', { note: `Unlisted price ₹${unl} on IPO Premium minus upper price band ₹${upper}` });
@@ -730,7 +732,7 @@ window.LIVE = (() => {
   // Discovery record (checked by tools/validate.js): every refresh lists the IPO names it saw in this week's calendars and GMP tables.
   // Any name here that is not in the dataset fails the check, so a newly announced IPO can never be left out.
   const discovery = {
-    at: '2027-01-02 08:15',
+    at: '2027-01-02 20:05',
     searched: ['IPO GMP today 1 January 2027', 'upcoming IPOs 4–8 January 2027', 'IPOs next week 4 January 2027 new IPO opening', 'Nexa Defence IPO price band lot size', 'allotment status 31 December', 'Utazzo final subscription', 'GMP today 31 December'],
     seen: ['Nexa Defence (I)', 'Transline Technologies', 'Oswal Cables', 'Shriram Food Industry', 'Conceptia Technologies', 'Utazzo Services']
   };
@@ -912,17 +914,20 @@ window.LIVE = (() => {
   IP('conceptia').gmp = C({ now: G(52, 'ipomgmp0101', '2027-01-01 18:00', 81, 'IPOMaster live table, 1 Jan (+64.2%).', 'NeoGreeks ₹52 (1 Jan) agrees; Alphave ₹45 (31 Dec). Range ₹45–52; consensus ₹52, +64%, green. Lists Mon 4 Jan on NSE SME.'), alt: [A(52, 'neogreeks', '2027-01-01 12:00'), A(45, 'alphave31', '2026-12-31 13:25')], hist: [['25 Dec', 50], ['28 Dec', 47.5], ['29 Dec', 45], ['31 Dec', 45], ['1 Jan', 52]] });
   IP('nexa').dates.note = 'Opens Thu 7 Jan, closes Mon 11 Jan (IPO Watch, Kotak Neo, IPO Index, UnlistedGain, IPOTrack agree; IndiaIPO shows 6–10 Jan). Listing 13 or 14 Jan on NSE SME. Tentative.';
 
+  // 2 Jan evening
+  IP('conceptia').gmp = C({ now: G(52, 'alphave0201', '2027-01-02 12:00', 81, 'GMP list, 2 Jan: ₹52 (+64.2%), estimated listing ₹133.', 'IPOMaster and NeoGreeks ₹52 (1 Jan); Alphave ₹45 (31 Dec). Range ₹45–52; consensus ₹52, +64%, green. Lists Mon 4 Jan on NSE SME.'), alt: [A(52, 'ipomgmp0101', '2027-01-01 18:00'), A(52, 'neogreeks', '2027-01-01 12:00'), A(45, 'alphave31', '2026-12-31 13:25')], hist: [['25 Dec', 50], ['28 Dec', 47.5], ['29 Dec', 45], ['31 Dec', 45], ['1 Jan', 52], ['2 Jan', 52]] });
+
   const changes = [
-    ['oswal', 'gmp', 'Oswal GMP ₹3 (+2.8%) on IPOMaster; Conceptia ₹52 (+64%) on two trackers; Transline ₹1.75', 'IPOMaster, NeoGreeks, Alphave', '2027-01-01 18:00'],
-    ['nexa', 'dates', 'Nexa Defence opens Thu 7 Jan (one site says 6 Jan); listing 13 or 14 Jan. No other new IPO announced', 'IPOTrack, IPOMarket, IndiaIPO', '2027-01-02 08:15']
+    ['conceptia', 'gmp', 'Conceptia holds at ₹52 (+64%, est. listing ₹133) for Monday. Oswal ₹2–3, Transline ₹1.5–5, Shriram ₹0 across trackers (1–2 Jan)', 'Alphave, IPO Insights, IPOMaster', '2027-01-02 12:00'],
+    ['nexa', 'dates', 'No new IPO announced; Nexa Defence (7–11 Jan) still the only January issue', 'IPOMarket, UnlistedGain, IPOGuru', '2027-01-02 20:05']
   ];
 
   const connectors = window.SAMPLE.connectors.map(c => c.id === 'ipp' ? { ...c, last: T, access: c.access + ' Today\'s values entered from the public open-IPO table with a citation.' } : c);
   const failures = [
     { id: 'l1', job: 'nse.subscription.poll', ipo: 'oyo', at: ASOF, err: 'No permitted live feed: subscription shows only Day 1 media figures', tries: 0, next: 'Needs licensed exchange or vendor feed' },
     { id: 'l2', job: 'fetch.chittorgarh', ipo: 'atomberg', at: ASOF, err: 'Not fetched: robots.txt disallows AI agents; IPO Premium not fetched: bot check', tries: 0, next: 'Figures used only as quoted by other outlets' },
-    { id: 'l4', job: 'gmp.crosscheck', ipo: 'shriram', at: ASOF, err: 'Shriram: no tracker updated in the last 24 h (₹0 last seen 1 Jan morning). Utazzo: no data. Transline on Alphave only in the last 24 h.', tries: 5, next: 'Retry at 8:00 PM' },
-    { id: 'l5', job: 'discovery', ipo: 'nexa', at: ASOF, err: 'Nexa open date 7 Jan on five outlets vs 6 Jan on IndiaIPO (page looks stale); listing 13 vs 14 Jan. IndiaIPO gives Conceptia listing 3 Feb (stale). No mainboard January dates.', tries: 4, next: 'Retry at 8:00 PM' },
+    { id: 'l4', job: 'gmp.crosscheck', ipo: 'oswal', at: ASOF, err: 'Weekend: 2 Jan search results give ranges (Oswal ₹2–3, Transline ₹1.5–5, Shriram ₹0) without a dated figure per tracker, so those keep their 1 Jan values (marked stale). Utazzo: no data.', tries: 5, next: 'Retry at 8:00 AM' },
+    { id: 'l5', job: 'discovery', ipo: 'nexa', at: ASOF, err: 'One calendar shows no January dates at all, conflicting with IPOMarket, UnlistedGain and others on Nexa (7–11 Jan). Nexa allotment 12 Jan, listing 13/14 Jan.', tries: 4, next: 'Retry at 8:00 AM' },
     { id: 'l3', job: 'rhp.parse', ipo: 'atomberg', at: ASOF, err: 'RHP financials not parsed yet for any live IPO', tries: 0, next: 'Pilot phase' }
   ];
 
